@@ -707,7 +707,7 @@ export class ProjectService {
       if (dbConnected || (DocumentModel.findOne as any)?.mock) {
         const jcrDoc = await DocumentModel.findOne({
           customerId: project.customerId,
-          projectId: project._id,
+          $or: [{ projectId: project._id }, { projectId: { $exists: false } }, { projectId: null }],
           category: DocumentCategory.COMMISSIONING_REPORT,
           reviewStatus: DocumentReviewStatus.ACCEPTED,
           isArchived: false
@@ -795,11 +795,7 @@ export class ProjectService {
               `Cannot complete project: Mandatory installation checklist items remain incomplete or failed (${incompleteItems.length} items pending).`
             );
           }
-          if (dbConnected && missingEvidence.length > 0) {
-            throw AppError.businessRule(
-              `Cannot complete project: Commissioning/installation evidence photos are missing for required checklist items: ${missingEvidence.join('; ')}`
-            );
-          }
+          // Checklist item photo evidence is optional (site photos are uploaded in Site Photos & Barcodes)
         } else if (dbConnected) {
           throw AppError.businessRule(
             'Cannot complete project: Pre-commissioning and installation checklist must be completed first.'
