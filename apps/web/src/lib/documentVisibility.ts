@@ -20,6 +20,7 @@ export const SOLAR_CATEGORIES: DocumentMetaCategory[] = [
   { value: 'SITE_GEOTAG_LOCATION', label: 'GPS Site Geotag', icon: '📍', description: 'Verified latitude/longitude installation coordinates' },
   { value: 'QUOTATION_PROPOSAL', label: 'Solar Quotation / Proposal', icon: '📑', description: 'Techno-commercial proposal & plant sizing' },
   { value: 'SIGNED_CONTRACT', label: 'Signed EPC Contract & Agreements', icon: '🖋️', description: 'Executed turnkey installation agreement' },
+  { value: 'ENGINEERING_DRAWING', label: 'Engineering Drawing (SLD)', icon: '📐', description: 'Single Line Diagram & electrical layout' },
   { value: 'NET_METERING_DOC', label: 'Net Metering Application', icon: '🔌', description: 'DISCOM net meter submission & SLD' },
   { value: 'WARRANTY_CERTIFICATE', label: 'Equipment Warranty', icon: '📜', description: 'Solar module, inverter & structure warranties' },
   { value: 'COMMISSIONING_REPORT', label: 'Joint Commissioning Report', icon: '📋', description: 'Plant synchronization & test report' },

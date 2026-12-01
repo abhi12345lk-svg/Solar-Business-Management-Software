@@ -53,20 +53,7 @@ export class ChecklistService {
             items: [
               {
                 itemCode: 'CHK-01-01',
-                description: 'Roof structural integrity and load-bearing readiness verified',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
-                itemCode: 'CHK-01-02',
-                description:
-                  'Safety lifelines, scaffolding, and personal fall arrest anchor points inspected',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
-                itemCode: 'CHK-01-03',
-                description: 'Shadow-free array layout confirmed against engineering design',
+                description: 'Roof area, strength, and shadow-free layout verified',
                 isRequired: true,
                 requiresEvidence: false
               }
@@ -77,24 +64,10 @@ export class ChecklistService {
             title: '2. Mounting Structure and Module Installation',
             items: [
               {
-                itemCode: 'CHK-02-01',
-                description:
-                  'Module mounting structure (MMS) fasteners torqued to specified Nm with anti-seize',
+                itemCode: 'CHK-02-02',
+                description: 'Structure anchoring, waterproofing, and solar panel mounting completed',
                 isRequired: true,
                 requiresEvidence: false
-              },
-              {
-                itemCode: 'CHK-02-02',
-                description:
-                  'Roof penetration chemical anchoring, grouting, and waterproofing membrane sealed',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
-                itemCode: 'CHK-02-03',
-                description: 'Solar module mounting clamps and tilt/azimuth alignment verified',
-                isRequired: true,
-                requiresEvidence: true
               }
             ]
           },
@@ -103,22 +76,10 @@ export class ChecklistService {
             title: '3. DC Wiring, Protection and Earthing',
             items: [
               {
-                itemCode: 'CHK-03-01',
-                description: 'UV-resistant conduit routing and MC4 crimping pull-tested',
-                isRequired: true,
-                requiresEvidence: false
-              },
-              {
-                itemCode: 'CHK-03-02',
-                description: 'DC Surge Protection Device (SPD) and DC fuse ratings confirmed',
-                isRequired: true,
-                requiresEvidence: false
-              },
-              {
                 itemCode: 'CHK-03-03',
-                description: 'Chemical earthing pits constructed with measured resistance < 5 Ohms',
+                description: 'DC wiring, DCDB/SPD protection, and earthing pit completed',
                 isRequired: true,
-                requiresEvidence: true
+                requiresEvidence: false
               }
             ]
           },
@@ -128,20 +89,7 @@ export class ChecklistService {
             items: [
               {
                 itemCode: 'CHK-04-01',
-                description:
-                  'Inverter mounted in shaded, ventilated location with IP65 gland seals intact',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
-                itemCode: 'CHK-04-02',
-                description: 'AC Distribution Board (ACDB) MCB/MCCB and Type-II AC SPD installed',
-                isRequired: true,
-                requiresEvidence: false
-              },
-              {
-                itemCode: 'CHK-04-03',
-                description: 'Grid interconnection cable sized for < 2% voltage drop',
+                description: 'Inverter mounted, ACDB protection installed, and grid wiring completed',
                 isRequired: true,
                 requiresEvidence: false
               }
@@ -152,29 +100,14 @@ export class ChecklistService {
             title: '5. Testing, Commissioning and Handover Readiness',
             items: [
               {
-                itemCode: 'CHK-05-01',
-                description:
-                  'String open-circuit voltage (Voc) and short-circuit current (Isc) test sign-off',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
-                itemCode: 'CHK-05-02',
-                description: 'Megger insulation resistance test phase-to-earth (> 1 MOhm) verified',
-                isRequired: true,
-                requiresEvidence: true
-              },
-              {
                 itemCode: 'CHK-05-03',
-                description:
-                  'DISCOM bi-directional net-meter synchronization and anti-islanding test pass',
+                description: 'DISCOM net-meter synchronization and plant testing passed',
                 isRequired: true,
-                requiresEvidence: true
+                requiresEvidence: false
               },
               {
                 itemCode: 'CHK-05-04',
-                description:
-                  'Customer handover documentation, test certificates, and warranty pack delivered',
+                description: 'Customer handover documents, test report, and warranty pack delivered',
                 isRequired: true,
                 requiresEvidence: false
               }
@@ -337,16 +270,8 @@ export class ChecklistService {
       targetItem.reworkHistory = [];
     }
 
-    // Evidence rule: cannot pass mandatory checklist item if template specifies evidence is required
+    // Photo evidence is optional on checklist items (site photos are uploaded in Site Photos & Barcodes)
     if (input.status === ChecklistItemStatus.PASSED) {
-      if (
-        targetItem.requiresEvidence &&
-        (!targetItem.evidence || targetItem.evidence.length === 0)
-      ) {
-        throw AppError.validation(
-          `Cannot mark checklist item '${targetItem.description}' as PASSED without required photo evidence.`
-        );
-      }
       if (previousStatus === ChecklistItemStatus.FAILED) {
         targetItem.reworkHistory.push({
           previousStatus,

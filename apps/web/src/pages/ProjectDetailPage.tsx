@@ -348,7 +348,7 @@ export const ProjectDetailPage: React.FC = () => {
 
     try {
       const res = await apiClient<any>('/employees?limit=100');
-      const emps = res?.items || res?.employees || (Array.isArray(res) ? res : []);
+      const emps = Array.isArray(res) ? res : res?.data || res?.items || res?.employees || [];
       setEmployeesList(emps);
     } catch {
       // fallback
@@ -2205,7 +2205,7 @@ export const ProjectDetailPage: React.FC = () => {
                   <option value="">-- Unassigned (No PM) --</option>
                   {employeesList.map((emp: any) => {
                     const u = emp.userId || emp;
-                    const uId = u._id || emp._id;
+                    const uId = String(u._id || u.id || emp._id || emp.id || '');
                     const name = u.firstName ? `${u.firstName} ${u.lastName || ''}` : emp.fullName || 'Employee';
                     return (
                       <option key={uId} value={uId}>
@@ -2229,7 +2229,7 @@ export const ProjectDetailPage: React.FC = () => {
                   ) : (
                     employeesList.map((emp: any) => {
                       const u = emp.userId || emp;
-                      const uId = u._id || emp._id;
+                      const uId = String(u._id || u.id || emp._id || emp.id || '');
                       const name = u.firstName ? `${u.firstName} ${u.lastName || ''}` : emp.fullName || 'Employee';
                       const isChecked = assignTeamIds.includes(uId);
 

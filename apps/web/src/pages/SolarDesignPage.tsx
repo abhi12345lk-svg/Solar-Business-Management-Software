@@ -292,31 +292,31 @@ export const SolarDesignPage: React.FC = () => {
         leadId: saveLeadId.trim() || undefined,
         designName: saveDesignName.trim(),
         systemTopology: calcTopology,
+        proposedCapacityKwp: calcResult.proposedCapacityKwp || Number((calcResult.panelQuantity * calcResult.moduleWattageWp / 1000).toFixed(2)),
         module: {
-          productId: panelProd?._id || '507f1f77bcf86cd799439011',
+          productId: panelProd?.id || panelProd?._id || '507f1f77bcf86cd799439011',
           wattageWp: calcResult.moduleWattageWp,
           quantity: calcResult.panelQuantity
         },
         inverter: {
-          productId: inverterProd?._id || '507f1f77bcf86cd799439022',
+          productId: inverterProd?.id || inverterProd?._id || '507f1f77bcf86cd799439022',
           ratedCapacityKw: calcResult.recommendedInverterKw,
           quantity: 1
         },
         structure: {
-          roofType: RoofType.RCC_FLAT,
-          structureType: 'Elevated Aluminum HDGI MMS',
-          tiltAngleDegrees: 25,
-          azimuthOrientation: 'South Facing (180°)'
+          structureType: RoofType.RCC_FLAT,
+          tiltDegrees: 25,
+          azimuthDegrees: 180,
+          notes: 'Elevated Aluminum HDGI MMS (South Facing)'
         },
         engineeringNotes: saveNotes.trim() || undefined
       };
 
       if (calcResult.batteryStorage) {
         payload.battery = {
-          productId: batteryProd?._id || '507f1f77bcf86cd799439033',
-          batteryType: 'LiFePO4 Lithium Ion',
-          unitVoltageV: Number(batteryUnitVoltageV),
-          unitCapacityAh: Number(batteryUnitAh),
+          productId: batteryProd?.id || batteryProd?._id || '507f1f77bcf86cd799439033',
+          nominalVoltageV: Number(batteryUnitVoltageV),
+          capacityAh: Number(batteryUnitAh),
           quantity: calcResult.batteryStorage.batteryQuantity,
           totalStorageKwh: calcResult.batteryStorage.requiredStorageKwh,
           autonomyDays: calcTopology === SolarTopology.OFF_GRID ? Number(autonomyDays) : 1

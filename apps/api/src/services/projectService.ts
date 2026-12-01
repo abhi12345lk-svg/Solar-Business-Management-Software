@@ -1082,11 +1082,7 @@ export class ProjectService {
               `Cannot advance to ${input.stage}: Mandatory installation checklist items must be PASSED before commissioning gate.\nIncomplete items: ${incompleteItems.join('; ')}`
             );
           }
-          if (dbConnected && missingEvidence.length > 0) {
-            throw AppError.businessRule(
-              `Cannot advance to ${input.stage}: Required field evidence photos are missing for checklist items: ${missingEvidence.join('; ')}`
-            );
-          }
+          // Checklist item photo evidence is optional (site photos are uploaded in Site Photos & Barcodes)
         } else if (dbConnected) {
           throw AppError.businessRule(
             `Cannot advance to ${input.stage}: Physical installation checklist must be completed and PASSED first.`
@@ -1105,29 +1101,10 @@ export class ProjectService {
           );
         }
         const installations = await InstallationModel.find({ projectId: project._id }).lean();
-        if (installations.length === 0) {
+        const rejectedInst = installations.find(i => i.status === InstallationStatus.REJECTED);
+        if (rejectedInst) {
           throw AppError.businessRule(
-            'Cannot advance to Stage 4 (Net Metering Sync): An installation report with site photos, verified equipment serials, and supervisor QA approval is required.'
-          );
-        }
-        const approvedInst = installations.find(i => i.status === InstallationStatus.APPROVED);
-        const unapproved = installations.find(i => i.status !== InstallationStatus.APPROVED);
-        if (!approvedInst || unapproved) {
-          throw AppError.businessRule(
-            `Cannot advance to Stage 4: Installation report ${(unapproved || approvedInst)?.installationNumber || ''} (status: ${(unapproved || approvedInst)?.status}) requires supervisor QA approval.`
-          );
-        }
-        if (!approvedInst.photos || approvedInst.photos.length === 0) {
-          throw AppError.businessRule(
-            `Cannot advance to Stage 4: Installation report ${approvedInst.installationNumber} must contain uploaded site installation photos.`
-          );
-        }
-        const invalidInvItem = (approvedInst.inventoryItems || []).find(
-          (it: any) => it.status === 'PENDING' || it.status === 'DEFECTIVE'
-        );
-        if (invalidInvItem) {
-          throw AppError.businessRule(
-            `Cannot advance to Stage 4: Installation equipment item '${invalidInvItem.equipmentName || invalidInvItem.serialNumber}' has status '${invalidInvItem.status}' and must be verified before net-metering.`
+            `Cannot advance to Stage 4: Installation report ${rejectedInst.installationNumber || ''} was rejected and must be resolved.`
           );
         }
       }

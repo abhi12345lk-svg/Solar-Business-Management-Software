@@ -175,7 +175,8 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
     setOverridePaymentBlock(false);
     setOverrideReason('');
     if (warehouses.length > 0 && !sourceWarehouseId) {
-      setSourceWarehouseId(warehouses[0]!._id);
+      const firstWh: any = warehouses[0];
+      setSourceWarehouseId(firstWh?._id || firstWh?.id || '');
     }
     // Pre-populate with order products if available
     if (summary.length > 0) {
@@ -673,11 +674,14 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                     className="w-full text-sm rounded-lg border bg-background px-3 py-2 text-foreground"
                   >
                     <option value="">Select Warehouse...</option>
-                    {warehouses.map(w => (
-                      <option key={w._id} value={w._id}>
-                        {w.name} ({w.code})
-                      </option>
-                    ))}
+                    {warehouses.map(w => {
+                      const whId = (w as any)._id || (w as any).id;
+                      return (
+                        <option key={whId} value={whId}>
+                          {w.name} ({w.code})
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
 

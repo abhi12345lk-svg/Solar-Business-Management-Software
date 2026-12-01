@@ -209,8 +209,9 @@ export function CustomerInvoicesPage() {
   const loadConfirmedOrders = async () => {
     setOrdersLoading(true);
     try {
-      const res = await apiClient<any>('/orders?status=CONFIRMED&limit=100');
-      const orderList = res.data?.orders || res.orders || [];
+      const res = await apiClient<any>('/orders?limit=100');
+      const rawList = res?.data?.orders || res?.data?.items || res?.orders || res?.items || res?.data || (Array.isArray(res) ? res : []);
+      const orderList = Array.isArray(rawList) ? rawList.filter((o: any) => o.status !== 'CANCELLED') : [];
       setOrders(orderList);
       if (orderList.length > 0 && !selectedOrderId) {
         setSelectedOrderId(orderList[0]._id);
@@ -321,7 +322,7 @@ export function CustomerInvoicesPage() {
   }, [invoices]);
 
   const selectedOrderObj = useMemo(() => {
-    return orders.find(o => o._id === selectedOrderId);
+    return orders.find(o => (o._id || o.id) === selectedOrderId);
   }, [orders, selectedOrderId]);
 
   return (
@@ -647,11 +648,14 @@ export function CustomerInvoicesPage() {
                     className="w-full px-3 py-2 border rounded-lg bg-background text-foreground text-xs focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
                   >
                     <option value="">-- Choose Sales Order --</option>
-                    {orders.map(o => (
-                      <option key={o._id} value={o._id}>
-                        {o.orderNumber} — {(o.customerId as any)?.name || 'Customer'} (₹{((o.netTotalPaise || 0) / 100).toLocaleString('en-IN')})
-                      </option>
-                    ))}
+                    {orders.map(o => {
+                      const oId = o._id || o.id;
+                      return (
+                        <option key={oId} value={oId}>
+                          {o.orderNumber} — {(o.customerId as any)?.name || 'Customer'} (₹{((o.netTotalPaise || 0) / 100).toLocaleString('en-IN')})
+                        </option>
+                      );
+                    })}
                   </select>
                 )}
               </div>

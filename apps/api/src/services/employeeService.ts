@@ -64,6 +64,32 @@ export class EmployeeService {
       EmployeeProfile.countDocuments(query)
     ]);
 
+    if (total === 0 && !filter.search && !filter.teamId) {
+      const userQuery: Record<string, any> = { isActive: true };
+      if (filter.department) userQuery.department = filter.department;
+      const users = await User.find(userQuery)
+        .select('firstName lastName email phone role department employeeCode isActive lastLoginAt')
+        .sort({ employeeCode: 1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+      const mapped = users.map((u: any) => ({
+        _id: u._id,
+        userId: u,
+        employeeCode: u.employeeCode || 'STAFF',
+        department: u.department,
+        designation: u.role?.replace(/_/g, ' ') || 'Staff',
+        isActive: u.isActive
+      }));
+      return {
+        items: mapped,
+        total: mapped.length,
+        page,
+        limit,
+        totalPages: 1
+      };
+    }
+
     // Attach real-time active task and visit workloads
     const enriched = await Promise.all(
       items.map(async emp => {
