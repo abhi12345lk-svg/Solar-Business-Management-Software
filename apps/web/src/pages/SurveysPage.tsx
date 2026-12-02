@@ -1193,6 +1193,18 @@ export const SurveysPage: React.FC = () => {
                       >
                         {updatingStatus ? 'Updating...' : 'Mark Survey Completed ✓'}
                       </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm('Delete this site survey permanently?')) return;
+                          await apiClient(`/surveys/${activeSurvey.id}`, { method: 'DELETE' });
+                          setActiveSurvey(null);
+                          fetchSurveys();
+                        }}
+                        className="px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10 rounded-lg border border-destructive/20 transition"
+                      >
+                        Delete
+                      </button>
                     </div>
                   )}
                 </div>

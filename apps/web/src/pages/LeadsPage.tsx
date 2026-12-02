@@ -522,6 +522,19 @@ export const LeadsPage: React.FC = () => {
                         </select>
                         <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
+                      <button
+                        type="button"
+                        onClick={async e => {
+                          e.stopPropagation();
+                          if (!window.confirm('Delete this lead permanently?')) return;
+                          await apiClient(`/leads/${lead.id}`, { method: 'DELETE' });
+                          fetchLeads();
+                        }}
+                        className="px-2 py-1 text-xs font-semibold text-destructive hover:bg-destructive/10 rounded-lg border border-destructive/20 transition"
+                        title="Delete Lead"
+                      >
+                        Delete
+                      </button>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

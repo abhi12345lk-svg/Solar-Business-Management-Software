@@ -11,6 +11,7 @@ import {
   FollowUpFilterSchema
 } from '@ins-solar/shared';
 import { LeadService } from '../services/leadService.js';
+import { Lead } from '../models/index.js';
 import { sendSuccess } from '../utils/responseEnvelope.js';
 import { requireAuth, requireEmployee, requirePermission } from '../middleware/authorize.js';
 import { AppError } from '../errors/AppError.js';
@@ -319,6 +320,22 @@ leadRouter.post(
         department: user.department
       });
       sendSuccess(req, res, activity, 201);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+leadRouter.delete(
+  '/:id',
+  requireAuth,
+  requireEmployee,
+  requirePermission('lead:update'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const deleted = await Lead.findByIdAndDelete(req.params.id);
+      if (!deleted) throw AppError.notFound('Lead not found.');
+      sendSuccess(req, res, { deleted: true, id: req.params.id });
     } catch (err) {
       next(err);
     }

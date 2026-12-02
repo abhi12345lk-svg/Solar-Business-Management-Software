@@ -819,6 +819,17 @@ export const SolarDesignPage: React.FC = () => {
                     <span className="px-2 py-0.5 text-xs rounded-full bg-secondary text-secondary-foreground font-semibold shrink-0">
                       {d.systemTopology}
                     </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!window.confirm('Delete this solar design permanently?')) return;
+                        await apiClient(`/solar-designs/${d._id}`, { method: 'DELETE' });
+                        fetchDesigns();
+                      }}
+                      className="px-2 py-0.5 text-xs font-semibold text-destructive hover:bg-destructive/10 rounded border border-destructive/20 shrink-0"
+                    >
+                      Delete
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs bg-muted/30 p-2.5 rounded-lg border">
@@ -892,7 +903,7 @@ export const SolarDesignPage: React.FC = () => {
                       <td className="py-3 text-xs text-foreground">
                         {d.estimatedGeneration?.annualGenerationKwh?.toLocaleString() || '—'} kWh
                       </td>
-                      <td className="py-3 text-right">
+                      <td className="py-3 text-right space-x-3">
                         <a
                           href={`/quotations?designId=${d._id}`}
                           className="inline-flex items-center text-xs font-medium text-solar-600 hover:text-solar-700"
@@ -900,6 +911,17 @@ export const SolarDesignPage: React.FC = () => {
                           Create Quotation
                           <ArrowRight className="w-3.5 h-3.5 ml-1" />
                         </a>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm('Delete this solar design permanently?')) return;
+                            await apiClient(`/solar-designs/${d._id}`, { method: 'DELETE' });
+                            fetchDesigns();
+                          }}
+                          className="text-xs font-medium text-destructive hover:underline"
+                        >
+                          Delete
+                        </button>
                       </td>
                     </tr>
                   ))}

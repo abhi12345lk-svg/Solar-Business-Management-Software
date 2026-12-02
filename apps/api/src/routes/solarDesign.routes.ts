@@ -15,6 +15,7 @@ import {
   SolarDesignFilterSchema
 } from '@ins-solar/shared';
 import { SolarDesignService } from '../services/solarDesignService.js';
+import { SolarDesign } from '../models/index.js';
 import { requireAuth, requirePermission } from '../middleware/authorize.js';
 import { sendSuccess } from '../utils/responseEnvelope.js';
 import { AppError } from '../errors/AppError.js';
@@ -113,6 +114,20 @@ solarDesignRouter.get(
 
       const design = await SolarDesignService.getDesignById(id);
       return sendSuccess(req, res, design, 200);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+solarDesignRouter.delete(
+  '/:id',
+  requirePermission('design:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const deleted = await SolarDesign.findByIdAndDelete(req.params.id);
+      if (!deleted) return next(AppError.notFound('Solar design not found.'));
+      return sendSuccess(req, res, { deleted: true, id: req.params.id }, 200);
     } catch (err) {
       return next(err);
     }

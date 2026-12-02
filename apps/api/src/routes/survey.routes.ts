@@ -210,3 +210,19 @@ surveyRouter.get(
     }
   }
 );
+
+surveyRouter.delete(
+  '/:id',
+  requireAuth,
+  requireEmployee,
+  requirePermission('survey:update'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const deleted = await SiteSurvey.findByIdAndDelete(req.params.id);
+      if (!deleted) throw AppError.notFound('Site survey not found.');
+      sendSuccess(req, res, { deleted: true, id: req.params.id });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
