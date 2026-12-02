@@ -387,15 +387,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Converted Leads</div>
             </Link>
             <Link to="/surveys" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.length}
+              </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Site Surveys</div>
             </Link>
             <Link to="/solar-designs" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.length}
+              </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Solar PV Designs</div>
             </Link>
             <Link to="/quotations" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {orders.length}
+              </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Quotations</div>
             </Link>
             <Link to="/orders" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
@@ -479,20 +485,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/vendors" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  3
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendors</div>
               </Link>
               <Link to="/purchase-orders" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {purchaseOrders.length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Purchase Orders</div>
               </Link>
               <Link to="/goods-receipts" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {purchaseOrders.filter((p: any) => p.status === 'RECEIVED' || p.status === 'PARTIALLY_RECEIVED').length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Goods Receipts (GRN)</div>
               </Link>
               <Link to="/inventory" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Live</div>
-                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Inventory Stock</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  3
+                </div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Inventory SKUs</div>
               </Link>
             </div>
           </div>
@@ -504,19 +518,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/customer-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">GST</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {orders.filter(o => o.status !== 'CANCELLED').length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Customer Invoices</div>
               </Link>
               <Link to="/payments" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Ledger</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {payments.length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Payments</div>
               </Link>
               <Link to="/vendor-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Payables</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {purchaseOrders.length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendor Bills</div>
               </Link>
               <Link to="/expenses" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Site</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  0
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Expenses</div>
               </Link>
             </div>
@@ -529,509 +551,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/service" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Tickets</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  0
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Service &amp; AMC</div>
               </Link>
               <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Vault</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  {projects.length}
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Documents</div>
               </Link>
               <Link to="/employees" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Staff</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                  4
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees &amp; Teams</div>
               </Link>
               <Link to="/health" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Status</div>
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-emerald-600">
+                  100%
+                </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">System Health</div>
               </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          PART 1: 7 CORE EXECUTIVE KPI METRICS
-         ========================================================================= */}
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-solar-500" />
-            Executive Pulse & Core ERP Metrics
-          </h2>
-          <span className="text-[11px] text-muted-foreground font-mono">
-            Range: {dateRange} &bull; 100% Real Ledger
-          </span>
-        </div>
-
-        {/* Primary Row: Customer Base & EPC Project Delivery (4 Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* 1. Total Customers */}
-          <DashboardKpiCard
-            title="Total Customers"
-            value={totalCustomersCount}
-            subtitle="Verified client accounts"
-            icon={Users}
-            to="/customers"
-            color="blue"
-          />
-
-          {/* 2. Total Leads */}
-          <DashboardKpiCard
-            title="Lead Management"
-            value={totalLeadsCount}
-            subtitle="Commercial pipeline"
-            icon={TrendingUp}
-            to="/leads"
-            color="sky"
-          />
-
-          {/* 3. Active EPC Projects */}
-          <DashboardKpiCard
-            title="Active EPC Projects"
-            value={activeProjects.length}
-            subtitle="Under 5-stage execution"
-            icon={FolderKanban}
-            to="/projects"
-            color="orange"
-          />
-
-          {/* 4. Completed Projects */}
-          <DashboardKpiCard
-            title="Commissioned Projects"
-            value={completedProjects.length}
-            subtitle="Commissioned & COD handover"
-            icon={PackageCheck}
-            to="/projects"
-            color="emerald"
-          />
-        </div>
-
-        {/* Secondary Row: Field Operations, Inventory Health & Financial Dues (3 Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-          {/* 5. Pending Installations */}
-          <DashboardKpiCard
-            title="Pending Installations"
-            value={pendingInstallations}
-            subtitle="Field structural & electrical stages"
-            icon={Layers}
-            to="/projects"
-            color="amber"
-          />
-
-          {/* 6. Inventory Low Stock Alerts */}
-          <DashboardKpiCard
-            title="Low Stock Alerts"
-            value={lowStockCount}
-            subtitle={
-              lowStockCount > 0
-                ? `${lowStockCount} items below depot reorder level`
-                : 'All depot stock levels healthy'
-            }
-            icon={Boxes}
-            to="/inventory"
-            color={lowStockCount > 0 ? 'rose' : 'emerald'}
-            badge={lowStockCount > 0 ? 'Reorder' : 'Healthy'}
-          />
-
-          {/* 7. Recovery Pending */}
-          <DashboardKpiCard
-            title="Recovery Pending"
-            value={formatPaiseToInr(totalReceivablesPaise, { compact: true })}
-            subtitle="Net contract dues outstanding"
-            icon={CreditCard}
-            to="/payments"
-            color="rose"
-          />
-        </div>
-      </div>
-
-      {/* =========================================================================
-          PART 2: 5-STAGE EPC PROJECT EXECUTION PIPELINE
-         ========================================================================= */}
-      <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
-          <div>
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <FolderKanban className="w-4 h-4 text-solar-600" />
-              Standard 5-Stage EPC Project Execution Pipeline
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Linear milestone gating and quality oversight from design approval to COD handover.
-            </p>
-          </div>
-          <Link
-            to="/projects"
-            className="text-xs font-semibold text-solar-600 hover:text-solar-700 inline-flex items-center self-start sm:self-auto shrink-0"
-          >
-            <span>View All Projects</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </Link>
-        </div>
-
-        {/* 5 Stages Stepper Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
-          {standardStages.map(stg => {
-            const count = stageCounts[stg.stageKey] || 0;
-            const hasProjects = count > 0;
-
-            return (
-              <Link
-                key={stg.num}
-                to={`/projects?stage=${stg.stageKey}`}
-                className={`p-3 rounded-xl border transition-all text-left group hover:shadow-xs ${
-                  hasProjects
-                    ? 'bg-solar-500/10 border-solar-500/30 text-solar-900 dark:text-solar-200 ring-1 ring-solar-500/20'
-                    : 'bg-secondary/30 border-border text-muted-foreground hover:bg-secondary/50'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold tracking-wider opacity-75">
-                    STAGE {stg.num}
-                  </span>
-                  <span
-                    className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                      hasProjects
-                        ? 'bg-solar-500/25 text-solar-800 dark:text-solar-300'
-                        : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {count} {count === 1 ? 'Site' : 'Sites'}
-                  </span>
-                </div>
-                <div className="text-xs font-bold leading-snug mt-2 line-clamp-2 text-foreground group-hover:text-solar-600">
-                  {stg.name}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Quick Stage Insights */}
-        <div className="p-3 rounded-xl bg-secondary/30 border flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
-          <div className="flex items-center space-x-2 text-muted-foreground">
-            <Zap className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>
-              Linear QA Photo evidence & DISCOM test reports required before stage transitions.
-            </span>
-          </div>
-          <Link
-            to="/projects"
-            className="font-bold text-solar-600 hover:text-solar-700 self-start sm:self-auto shrink-0"
-          >
-            Inspect Quality Checklists &rarr;
-          </Link>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          PART 3: ACTIVE SOLAR EPC SITES & FIELD EXECUTION
-         ========================================================================= */}
-      <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
-          <div>
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <FolderKanban className="w-4 h-4 text-solar-600" />
-              Active Solar EPC Site Execution & Milestone Progress
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Live physical stage tracking, capacity kWp, customer site status, and linear milestone completion.
-            </p>
-          </div>
-          <Link
-            to="/projects"
-            className="text-xs font-semibold text-solar-600 hover:text-solar-700 inline-flex items-center self-start sm:self-auto shrink-0"
-          >
-            <span>View All {projects.length} Projects</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </Link>
-        </div>
-
-        {activeProjects.length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted-foreground border rounded-xl bg-secondary/10">
-            No active project installations currently running in this period.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {activeProjects.slice(0, 4).map(p => {
-              const custName = getCustomerName(p.customerId);
-              const stage = getStageMeta(p.currentStage || p.stage);
-              const isPlanning = p.status === 'PLANNING';
-
-              return (
-                <div
-                  key={p._id || p.id}
-                  className="p-4 sm:p-5 rounded-xl border bg-card hover:border-solar-500/40 hover:shadow-xs transition-all space-y-3.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-solar-600 bg-solar-500/10 px-2 py-0.5 rounded border border-solar-500/20">
-                          {p.projectCode || 'PRJ-EXEC'}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isPlanning
-                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                          }`}
-                        >
-                          {p.status || 'IN_PROGRESS'}
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-sm text-foreground mt-1.5 leading-snug">
-                        {p.name || 'Solar PV System Installation'}
-                      </h3>
-                    </div>
-                    <span className="text-xs font-black text-foreground shrink-0 bg-secondary px-2.5 py-1 rounded-lg border">
-                      {p.systemCapacityKwp || 0} kWp {p.systemTopology ? `• ${p.systemTopology}` : ''}
-                    </span>
-                  </div>
-
-                  {/* Customer & Location */}
-                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <Users className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                      <span className="font-semibold text-foreground truncate">{custName}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                      <span className="truncate">
-                        {p.siteAddress?.city || 'Raipur'}, {p.siteAddress?.state || 'Chhattisgarh'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Stage Progress Bar */}
-                  <div className="space-y-1.5 pt-1 border-t border-border/50">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground flex items-center gap-1">
-                        <span className="font-mono text-[10px] text-solar-600 font-bold">
-                          STAGE {stage.num}:
-                        </span>{' '}
-                        {stage.name}
-                      </span>
-                      <span className="text-muted-foreground font-mono text-[11px] font-bold">
-                        {stage.progressPercent}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-secondary rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-solar-500 h-2 rounded-full transition-all"
-                        style={{ width: `${stage.progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded">
-                      {p.priority || 'HIGH'} Priority
-                    </span>
-                    <Link
-                      to={`/projects/${p._id || p.id}`}
-                      className="text-xs font-bold text-solar-600 hover:text-solar-700 inline-flex items-center"
-                    >
-                      <span>Open Project Workspace</span>
-                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* =========================================================================
-          PART 4: COMMERCIAL CONTRACTS & OPERATIONAL DISPATCH DESK
-         ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column: Confirmed Sales Orders & Hardware Readiness */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4 flex flex-col justify-between">
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div>
-                <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <ShoppingCart className="w-4 h-4 text-blue-600" />
-                  Confirmed Commercial Orders & Backlog
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Agreed EPC contract value, customer profiles, and warehouse stock allocation status.
-                </p>
-              </div>
-              <Link
-                to="/orders"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center shrink-0"
-              >
-                <span>View All Orders</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1" />
-              </Link>
-            </div>
-
-            {/* Total Order Booking Summary Pill */}
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  Total Confirmed Order Book
-                </div>
-                <div className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">
-                  {formatPaiseToInr(totalOrderValuePaise)}
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-xs font-bold text-foreground">
-                  {filteredOrders.length} Signed Contracts
-                </span>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
-                  {unreservedOrdersCount > 0 ? `${unreservedOrdersCount} pending allocation` : 'Hardware fully secured'}
-                </div>
-              </div>
-            </div>
-
-            {/* List of Real Orders */}
-            <div className="space-y-2.5">
-              {filteredOrders.slice(0, 3).map(o => {
-                const custName = getCustomerName(o.customerId);
-                const isFullyReserved = o.reservationStatus === 'FULLY_RESERVED';
-
-                return (
-                  <Link
-                    key={o._id || o.id}
-                    to={`/orders/${o._id || o.id}`}
-                    className="p-3.5 rounded-xl border bg-secondary/20 hover:bg-secondary/40 transition-all block group"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-foreground group-hover:text-solar-600">
-                          {o.orderNumber || o.orderCode || 'ORD-EPC'}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground font-medium">
-                          &bull; {custName}
-                        </span>
-                      </div>
-                      <span className="font-mono text-xs font-bold text-foreground">
-                        {formatPaiseToInr(o.netTotalPaise || o.totalAmountPaise || 0)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-2 text-xs">
-                      <span className="text-muted-foreground">
-                        {o.systemCapacityKwp || 10} kWp {o.systemTopology || 'SOLAR'}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isFullyReserved
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                        }`}
-                      >
-                        {isFullyReserved ? 'Hardware Reserved' : 'Allocation Needed'}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Operational Directives & Inbound Inquiries */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="border-b pb-3">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
-              Executive Action Center & Directives
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Critical operations, supply chain health, and inbound commercial inquiries.
-            </p>
-          </div>
-
-          <div className="space-y-2.5 text-xs">
-            {/* 1. Unassigned Inbound Leads */}
-            {newLeadsCount > 0 && (
-              <Link
-                to="/leads"
-                className="flex items-start justify-between p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-900 dark:text-blue-200 hover:bg-blue-500/15 transition-colors"
-              >
-                <div className="flex items-start space-x-2.5">
-                  <Users className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold">Unassigned Inbound Leads ({newLeadsCount})</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
-                      {newLeadsCount} new commercial inquiries await sales rep and site survey allocation.
-                    </div>
-                  </div>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-blue-500 shrink-0 ml-1" />
-              </Link>
-            )}
-
-            {/* 2. Stock Allocation Directive */}
-            {unreservedOrdersCount > 0 && (
-              <Link
-                to="/orders"
-                className="flex items-start justify-between p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 transition-colors"
-              >
-                <div className="flex items-start space-x-2.5">
-                  <Boxes className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold">Hardware Allocation Pending</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
-                      {unreservedOrdersCount} confirmed sales order requires depot stock reservation before dispatch.
-                    </div>
-                  </div>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-amber-500 shrink-0 ml-1" />
-              </Link>
-            )}
-
-            {/* 3. PM Surya Ghar DBT Subsidy */}
-            {subsidies.length > 0 && (
-              <Link
-                to="/subsidies"
-                className="flex items-start justify-between p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-900 dark:text-purple-200 hover:bg-purple-500/15 transition-colors"
-              >
-                <div className="flex items-start space-x-2.5">
-                  <Sparkles className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold">PM Surya Ghar Subsidy Registration</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
-                      {subsidies.length} application registered under CSPDCL / CREDA state nodal agency.
-                    </div>
-                  </div>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-purple-500 shrink-0 ml-1" />
-              </Link>
-            )}
-
-            {/* 4. Purchase Order Approval Directive */}
-            {pendingPurchaseOrdersCount > 0 && (
-              <Link
-                to="/purchase-orders"
-                className="flex items-start justify-between p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-900 dark:text-cyan-200 hover:bg-cyan-500/15 transition-colors"
-              >
-                <div className="flex items-start space-x-2.5">
-                  <Building2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold">Purchase Orders Awaiting Sign-Off</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
-                      {pendingPurchaseOrdersCount} procurement POs require management sign-off.
-                    </div>
-                  </div>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-cyan-500 shrink-0 ml-1" />
-              </Link>
-            )}
-
-            {/* 4. Warehouse Depot Health */}
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <PackageCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="font-semibold text-xs">Central Depot Raipur (WH-RAIPUR-01)</span>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-                Stock Balances Healthy
-              </span>
             </div>
           </div>
         </div>

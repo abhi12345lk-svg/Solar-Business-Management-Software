@@ -63,18 +63,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12 max-w-full overflow-x-hidden">
-      {/* 1. Contextual Header with Role Identity, Multi-Panel Switcher & Date Filter */}
-      <DashboardHeader
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        canSwitchView={canSwitchView}
-        dateRange={dateRange}
-        onDateRangeChange={setDateRange}
-        isRefreshing={isRefreshing}
-        onRefresh={handleRefresh}
-      />
-
-      {/* 2. Distinct Role-Based Dashboard View */}
+      {/* Distinct Role-Based Dashboard View */}
       {currentView === PanelType.ADMIN && <AdminDashboard dateRange={dateRange} />}
 
       {currentView === PanelType.SALES && <SalesDashboard dateRange={dateRange} />}
