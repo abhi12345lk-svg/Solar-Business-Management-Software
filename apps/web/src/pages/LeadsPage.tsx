@@ -56,6 +56,27 @@ export const LeadsPage: React.FC = () => {
   const [estimatedCapacityKw, setEstimatedCapacityKw] = useState<string>('5');
   const [priority, setPriority] = useState<LeadPriority>(LeadPriority.MEDIUM);
   const [notes, setNotes] = useState('');
+  const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
+
+  const openEditModal = (lead: LeadDto) => {
+    setEditingLeadId(lead.id);
+    setProspectName(lead.prospectName || '');
+    setProspectPhone(lead.prospectPhone || '');
+    setProspectEmail(lead.prospectEmail || '');
+    setCity(lead.location?.city || 'Raipur');
+    setState(lead.location?.state || 'Chhattisgarh');
+    setPinCode(lead.location?.pinCode || '');
+    setStreet(lead.location?.street || '');
+    setSource(lead.source || LeadSource.WEBSITE);
+    setReference(lead.reference || '');
+    setSolarRequirement(lead.solarRequirement || SolarRequirement.RESIDENTIAL);
+    setEstimatedCapacityKw(lead.estimatedCapacityKw ? String(lead.estimatedCapacityKw) : '5');
+    setPriority(lead.priority || LeadPriority.MEDIUM);
+    setNotes(lead.notes || '');
+    setCreateError(null);
+    setDupWarning(null);
+    setShowModal(true);
+  };
 
   // Duplicate phone warning state
   const [checkingDup, setCheckingDup] = useState(false);
@@ -186,16 +207,22 @@ export const LeadsPage: React.FC = () => {
         notes: notes.trim() || undefined
       };
 
-      const newLead = await apiClient<LeadDto>('/leads', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const savedLead = await apiClient<LeadDto>(
+        editingLeadId ? `/leads/${editingLeadId}` : '/leads',
+        {
+          method: editingLeadId ? 'PUT' : 'POST',
+          body: JSON.stringify(payload)
+        }
+      );
 
       setShowModal(false);
+      setEditingLeadId(null);
       resetForm();
-      setLeads(prev => [newLead, ...prev.filter(l => l.id !== newLead.id)]);
+      setLeads(prev => [savedLead, ...prev.filter(l => l.id !== savedLead.id)]);
       setStatusNotification({
-        message: `Lead for ${newLead.prospectName} added successfully!`,
+        message: editingLeadId
+          ? `Lead for ${savedLead.prospectName} updated successfully!`
+          : `Lead for ${savedLead.prospectName} added successfully!`,
         type: 'success'
       });
       setTimeout(() => setStatusNotification(null), 3500);
@@ -586,13 +613,9 @@ export const LeadsPage: React.FC = () => {
                           {index + 1}
                         </td>
                         <td className="py-3.5 px-4 font-medium text-foreground">
-                          <Link
-                            to={`/leads/${lead.id}`}
-                            className="font-bold block text-foreground hover:text-solar-600 hover:underline transition"
-                            title="Open Lead Dossier"
-                          >
+                          <span className="font-bold block text-foreground">
                             {lead.prospectName}
-                          </Link>
+                          </span>
                           {lead.companyName && (
                             <span className="block text-xs text-muted-foreground">
                               {lead.companyName}
@@ -634,37 +657,68 @@ export const LeadsPage: React.FC = () => {
                           {lead.solarRequirement || 'Residential'}
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          {/* Direct Interactive Status Selector */}
-                          <div className="relative inline-block text-left">
-                            <select
-                              disabled={isUpdating}
-                              value={lead.status}
-                              onChange={e =>
-                                handleStatusChange(lead.id, e.target.value as LeadStatus)
-                              }
-                              className={`text-xs font-bold py-1.5 px-3 pr-7 rounded-lg border shadow-2xs transition cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-solar-500 ${getStatusBadge(
-                                lead.status
-                              )} ${isUpdating ? 'opacity-50 cursor-wait' : ''}`}
-                            >
-                              <option value={LeadStatus.NEW}>New</option>
-                              <option value={LeadStatus.FOLLOW_UP}>Follow Up</option>
-                              <option value={LeadStatus.PAYMENT_PENDING}>Payment Pending</option>
-                              <option value={LeadStatus.CONVERTED}>Converted</option>
-                              <option value={LeadStatus.LOST}>Lost</option>
-                              {![
-                                LeadStatus.NEW,
-                                LeadStatus.FOLLOW_UP,
-                                LeadStatus.PAYMENT_PENDING,
-                                LeadStatus.CONVERTED
-                              ].includes(lead.status) && (
-                                <option value={lead.status}>{lead.status}</option>
+                          <div className="inline-flex items-center gap-2">
+                            {/* Direct Interactive Status Selector */}
+                            <div className="relative inline-block text-left">
+                              <select
+                                disabled={isUpdating}
+                                value={lead.status}
+                                onChange={e =>
+                                  handleStatusChange(lead.id, e.target.value as LeadStatus)
+                                }
+                                className={`text-xs font-bold py-1.5 px-3 pr-7 rounded-lg border shadow-2xs transition cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-solar-500 ${getStatusBadge(
+                                  lead.status
+                                )} ${isUpdating ? 'opacity-50 cursor-wait' : ''}`}
+                              >
+                                <option value={LeadStatus.NEW}>New</option>
+                                <option value={LeadStatus.FOLLOW_UP}>Follow Up</option>
+                                <option value={LeadStatus.PAYMENT_PENDING}>Payment Pending</option>
+                                <option value={LeadStatus.CONVERTED}>Converted</option>
+                                <option value={LeadStatus.LOST}>Lost</option>
+                                {![
+                                  LeadStatus.NEW,
+                                  LeadStatus.FOLLOW_UP,
+                                  LeadStatus.PAYMENT_PENDING,
+                                  LeadStatus.CONVERTED
+                                ].includes(lead.status) && (
+                                  <option value={lead.status}>{lead.status}</option>
+                                )}
+                              </select>
+                              {isUpdating ? (
+                                <Loader2 className="w-3 h-3 animate-spin text-solar-600 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              ) : (
+                                <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                               )}
-                            </select>
-                            {isUpdating ? (
-                              <Loader2 className="w-3 h-3 animate-spin text-solar-600 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            ) : (
-                              <ChevronDown className="w-3 h-3 text-muted-foreground absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={e => {
+                                e.stopPropagation();
+                                openEditModal(lead);
+                              }}
+                              className="px-2.5 py-1.5 text-xs font-semibold text-solar-600 hover:bg-solar-500/10 rounded-lg border border-solar-500/20 transition"
+                              title="Edit Lead"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={lead.status === LeadStatus.CONVERTED}
+                              onClick={async e => {
+                                e.stopPropagation();
+                                if (!window.confirm('Delete this lead permanently?')) return;
+                                await apiClient(`/leads/${lead.id}`, { method: 'DELETE' });
+                                fetchLeads();
+                              }}
+                              className="px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 rounded-lg border border-destructive/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                              title={
+                                lead.status === LeadStatus.CONVERTED
+                                  ? 'Converted leads cannot be deleted'
+                                  : 'Delete Lead'
+                              }
+                            >
+                              Delete
+                            </button>
                           </div>
                         </td>
                       </tr>

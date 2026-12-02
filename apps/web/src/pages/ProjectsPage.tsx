@@ -155,6 +155,7 @@ export function ProjectsPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Filters State
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
@@ -722,7 +723,19 @@ export function ProjectsPage() {
           </div>
         </div>
 
+        {/* Toggle for Secondary Filters */}
+        <div className="flex items-center justify-between pt-1">
+          <button
+            type="button"
+            onClick={() => setShowMoreFilters(prev => !prev)}
+            className="text-xs font-semibold text-solar-600 hover:text-solar-700 cursor-pointer"
+          >
+            {showMoreFilters ? '▲ Hide Extra Filters' : '▼ More Filters (Stage, Priority, City)'}
+          </button>
+        </div>
+
         {/* Row 2: Secondary Filters & Sorts */}
+        {showMoreFilters && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-7 gap-2 pt-1 border-t border-border/50 text-xs">
           {/* Stage Filter */}
           <div>
@@ -874,6 +887,7 @@ export function ProjectsPage() {
             )}
           </div>
         </div>
+        )}
 
         {/* Filter Summary Banner */}
         <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/40">

@@ -251,16 +251,6 @@ export const InstallationChecklistTab: React.FC<InstallationChecklistTabProps> =
     }
   };
 
-  // Open Evidence Modal
-  const handleOpenEvidenceModal = (item: ChecklistItem) => {
-    setEvidenceTargetItem(item);
-    setEvidenceFileName(`CHK-${item.itemCode}-${Date.now().toString().slice(-4)}.jpg`);
-    setEvidenceCaption('');
-    setEvidenceLat('');
-    setEvidenceLng('');
-    setEvidenceModalOpen(true);
-  };
-
   // Detect GPS Location
   const handleDetectGps = () => {
     if (!navigator.geolocation) {

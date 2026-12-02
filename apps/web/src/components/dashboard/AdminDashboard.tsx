@@ -345,6 +345,211 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
   return (
     <div className="space-y-6">
       {/* =========================================================================
+          PART 0: COMPLETE ADMIN SIDEBAR COMMAND CENTER (PM SURYA GHAR STYLE)
+         ========================================================================= */}
+      <div className="space-y-4">
+        {/* Pending Work Alert Banner */}
+        {(leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP').length > 0 ||
+          projects.filter(p => p.status === 'IN_PROGRESS' || p.status === 'PLANNING').length > 0) && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-x-6 gap-y-1">
+            <span className="font-bold flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              Pending Action Items:
+            </span>
+            <Link to="/leads" className="hover:underline font-medium">
+              • {leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP').length} Active Leads / Follow-ups
+            </Link>
+            <Link to="/projects" className="hover:underline font-medium">
+              • {projects.filter(p => p.status === 'IN_PROGRESS' || p.status === 'PLANNING').length} Active Projects in Pipeline
+            </Link>
+            <Link to="/net-metering" className="hover:underline font-medium">
+              • {projects.filter(p => p.currentStage === 'STAGE_4_NET_METER_SYNC').length} Net Metering Inspections
+            </Link>
+          </div>
+        )}
+
+        {/* Section 1: Commercial & CRM */}
+        <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+            1. Commercial &amp; CRM Flow
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+            <Link to="/leads" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP' || l.status === 'CONTACTED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Active Leads</div>
+            </Link>
+            <Link to="/leads" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {leads.filter(l => l.status === 'CONVERTED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Converted Leads</div>
+            </Link>
+            <Link to="/surveys" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Site Surveys</div>
+            </Link>
+            <Link to="/solar-designs" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Solar PV Designs</div>
+            </Link>
+            <Link to="/quotations" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">→</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Quotations</div>
+            </Link>
+            <Link to="/orders" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {orders.filter(o => o.status !== 'CANCELLED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Sales Orders</div>
+            </Link>
+            <Link to="/customers" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {customers.length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Total Customers</div>
+            </Link>
+          </div>
+        </div>
+
+        {/* Section 2: Projects (5 Stages) & Liaison */}
+        <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+            2. Projects (5 Stages), Net Metering &amp; Subsidies
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <Link to="/projects?stage=STAGE_1_DESIGN_APPROVAL" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.currentStage === 'STAGE_1_DESIGN_APPROVAL' && p.status !== 'CANCELLED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">1. Design</div>
+            </Link>
+            <Link to="/projects?stage=STAGE_2_MATERIAL_DISPATCH" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.currentStage === 'STAGE_2_MATERIAL_DISPATCH' && p.status !== 'CANCELLED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">2. Dispatch</div>
+            </Link>
+            <Link to="/projects?stage=STAGE_3_SITE_INSTALLATION" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.currentStage === 'STAGE_3_SITE_INSTALLATION' && p.status !== 'CANCELLED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">3. Installation</div>
+            </Link>
+            <Link to="/projects?stage=STAGE_4_NET_METER_SYNC" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.currentStage === 'STAGE_4_NET_METER_SYNC' && p.status !== 'CANCELLED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">4. Net Meter</div>
+            </Link>
+            <Link to="/projects" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.status === 'COMPLETED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">5. Completed</div>
+            </Link>
+            <Link to="/net-metering" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.filter(p => p.currentStage === 'STAGE_5_HANDOVER_COMMISSIONING' || p.status === 'COMPLETED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">DISCOM Approved</div>
+            </Link>
+            <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {subsidies.filter(s => s.status === 'SANCTIONED' || s.status === 'APPROVED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Sanctioned</div>
+            </Link>
+            <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {subsidies.filter(s => s.status === 'DISBURSED' || s.status === 'PARTIALLY_DISBURSED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Disbursed</div>
+            </Link>
+          </div>
+        </div>
+
+        {/* Section 3: Supply Chain, Finance, Service & Organization */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          {/* Supply Chain */}
+          <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+              3. Supply Chain
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link to="/vendors" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendors</div>
+              </Link>
+              <Link to="/purchase-orders" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Purchase Orders</div>
+              </Link>
+              <Link to="/goods-receipts" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Open</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Goods Receipts (GRN)</div>
+              </Link>
+              <Link to="/inventory" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Live</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Inventory Stock</div>
+              </Link>
+            </div>
+          </div>
+
+          {/* Finance & Accounts */}
+          <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+              4. Finance &amp; Accounts
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link to="/customer-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">GST</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Customer Invoices</div>
+              </Link>
+              <Link to="/payments" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Ledger</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Payments</div>
+              </Link>
+              <Link to="/vendor-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Payables</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendor Bills</div>
+              </Link>
+              <Link to="/expenses" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Site</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Expenses</div>
+              </Link>
+            </div>
+          </div>
+
+          {/* Service & Organization */}
+          <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+              5. Service &amp; Organization
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link to="/service" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Tickets</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Service &amp; AMC</div>
+              </Link>
+              <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Vault</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Documents</div>
+              </Link>
+              <Link to="/employees" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Staff</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees &amp; Teams</div>
+              </Link>
+              <Link to="/health" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 text-center text-base font-bold text-foreground">Status</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">System Health</div>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* =========================================================================
           PART 1: 7 CORE EXECUTIVE KPI METRICS
          ========================================================================= */}
       <div className="space-y-3.5">

@@ -469,7 +469,7 @@ export async function seedDemoData(): Promise<void> {
     }
 
     // 10. CRM Leads & Follow-ups
-    let lead1 = await Lead.findOne({ prospectPhone: '+919829111222' });
+    let lead1 = await Lead.findOne({ $or: [{ leadCode: 'LEAD-2026-00001' }, { prospectPhone: '+919829111222' }] });
     if (!lead1) {
       lead1 = await Lead.create({
         leadCode: 'LEAD-2026-00001',

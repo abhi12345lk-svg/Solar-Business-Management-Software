@@ -125,8 +125,13 @@ solarDesignRouter.delete(
   requirePermission('design:create'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const deleted = await SolarDesign.findByIdAndDelete(req.params.id);
-      if (!deleted) return next(AppError.notFound('Solar design not found.'));
+      const design = await SolarDesign.findById(req.params.id);
+      if (!design) return next(AppError.notFound('Solar design not found.'));
+      const { Quotation } = await import('../models/index.js');
+      if (await Quotation.exists({ solarDesignId: req.params.id })) {
+        return next(AppError.businessRule('Cannot delete a solar design linked to a Quotation.'));
+      }
+      await SolarDesign.findByIdAndDelete(req.params.id);
       return sendSuccess(req, res, { deleted: true, id: req.params.id }, 200);
     } catch (err) {
       return next(err);

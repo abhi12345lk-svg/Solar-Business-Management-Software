@@ -333,8 +333,12 @@ leadRouter.delete(
   requirePermission('lead:update'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const deleted = await Lead.findByIdAndDelete(req.params.id);
-      if (!deleted) throw AppError.notFound('Lead not found.');
+      const lead = await Lead.findById(req.params.id);
+      if (!lead) throw AppError.notFound('Lead not found.');
+      if (lead.status === 'CONVERTED' || lead.convertedCustomerId) {
+        throw AppError.businessRule('Cannot delete a converted lead linked to a customer.');
+      }
+      await Lead.findByIdAndDelete(req.params.id);
       sendSuccess(req, res, { deleted: true, id: req.params.id });
     } catch (err) {
       next(err);
