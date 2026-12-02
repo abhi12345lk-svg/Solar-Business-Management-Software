@@ -168,7 +168,18 @@ export class OrderService {
       totalDiscountPaise: quotation.totalDiscountPaise || 0,
       taxableAmountPaise: quotation.taxableAmountPaise,
       totalTaxPaise: quotation.totalTaxAmountPaise,
-      netTotalPaise: quotation.netTotalPaise,
+      originalQuotationPaise: quotation.dealNegotiation?.originalQuotationPaise ?? quotation.netTotalPaise,
+      negotiatedDiscountPaise: quotation.dealNegotiation?.negotiatedDiscountPaise ?? 0,
+      additionalChargesPaise: quotation.dealNegotiation?.additionalChargesPaise ?? 0,
+      finalDealPaise:
+        quotation.dealNegotiation?.dealStatus === 'APPROVED' && quotation.dealNegotiation?.finalDealPaise !== undefined
+          ? quotation.dealNegotiation.finalDealPaise
+          : quotation.netTotalPaise,
+      dealStatus: quotation.dealNegotiation?.dealStatus ?? 'NONE',
+      netTotalPaise:
+        quotation.dealNegotiation?.dealStatus === 'APPROVED' && quotation.dealNegotiation?.finalDealPaise !== undefined
+          ? quotation.dealNegotiation.finalDealPaise
+          : quotation.netTotalPaise,
       taxProfile: {
         profileName: quotation.taxProfile.profileName,
         profileCode: quotation.taxProfile.profileCode,

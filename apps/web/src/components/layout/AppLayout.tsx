@@ -60,7 +60,6 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     items: [
       { to: '/leads', label: 'Leads', icon: Users, permission: 'lead:read' },
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
-      { to: '/solar-designs', label: 'Solar PV Designs', icon: SunMedium, permission: 'design:read' },
       { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
       { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
       { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' }
@@ -86,6 +85,7 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
   {
     title: 'Finance & Accounts',
     items: [
+      { to: '/deal-accounts', label: 'Deal Accounts', icon: FileSpreadsheet, permission: 'payment:read' },
       { to: '/customer-invoices', label: 'Customer Invoices', icon: Receipt, permission: 'account:invoice_read' },
       { to: '/payments', label: 'Payments', icon: CreditCard, permission: 'payment:read' },
       { to: '/vendor-invoices', label: 'Vendor Bills', icon: FileSpreadsheet, permission: 'vendor_invoice:read' },
@@ -121,7 +121,6 @@ const SALES_PANEL_SECTIONS: NavSection[] = [
     items: [
       { to: '/leads', label: 'Leads', icon: Users, permission: 'lead:read' },
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
-      { to: '/solar-designs', label: 'Solar PV Designs', icon: SunMedium, permission: 'design:read' },
       { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
       { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
       { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' }
@@ -139,6 +138,7 @@ const ACCOUNTS_PANEL_SECTIONS: NavSection[] = [
   {
     title: 'Billing & Inflow',
     items: [
+      { to: '/deal-accounts', label: 'Deal Accounts', icon: FileSpreadsheet, permission: 'payment:read' },
       { to: '/customer-invoices', label: 'Customer Invoices', icon: Receipt, permission: 'account:invoice_read' },
       { to: '/payments', label: 'Payments', icon: CreditCard, permission: 'payment:read' },
       { to: '/subsidies', label: 'Subsidies', icon: Landmark, permission: 'subsidy:read' }

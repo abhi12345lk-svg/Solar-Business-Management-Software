@@ -85,7 +85,8 @@ export const QuotationsPage: React.FC = () => {
   const [inverterQty, setInverterQty] = useState('1');
   const [inverterRateRs, setInverterRateRs] = useState('65000');
   const [additionalDiscountRs, setAdditionalDiscountRs] = useState('0');
-  const [validDays, setValidDays] = useState('30');
+  const [targetTotalRs, setTargetTotalRs] = useState('');
+  const [validDays, setValidDays] = useState('15');
 
   const [searchParams] = useSearchParams();
   const paramDesignId = searchParams.get('designId');
@@ -987,11 +988,53 @@ export const QuotationsPage: React.FC = () => {
                       onChange={e => setValidDays(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs bg-background border border-input rounded-lg"
                     >
+                      <option value="5">5 Days</option>
+                      <option value="10">10 Days</option>
                       <option value="15">15 Days</option>
-                      <option value="30">30 Days</option>
-                      <option value="45">45 Days</option>
-                      <option value="60">60 Days</option>
                     </select>
+                  </div>
+                </div>
+
+                {/* Quick Package Price Auto-Adjust */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-muted/40 border border-border text-xs">
+                  <div>
+                    <span className="font-semibold text-foreground block">
+                      Target Package Price (₹)
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Auto-adjusts item unit rates to match your final package quote
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="e.g. 100000"
+                      value={targetTotalRs}
+                      onChange={e => setTargetTotalRs(e.target.value)}
+                      className="w-36 px-3 py-1.5 text-xs bg-background border border-input rounded-lg font-mono font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const total = parseFloat(targetTotalRs);
+                        const pQty = Math.max(1, parseInt(panelQty, 10) || 1);
+                        const iQty = Math.max(1, parseInt(inverterQty, 10) || 1);
+                        if (!total || total <= 0) return;
+                        // Back-calculate base rates so Final Total (including 12% & 18% GST) equals target total
+                        const panelGrossTarget = total * 0.7;
+                        const newPanelRate = Math.round((panelGrossTarget / 1.12) / pQty);
+                        const actualPanelGross = newPanelRate * pQty * 1.12;
+                        const remainingGross = Math.max(0, total - actualPanelGross);
+                        const newInvRate = Math.max(0, Math.round((remainingGross / 1.18) / iQty));
+                        setPanelRateRs(String(newPanelRate));
+                        setInverterRateRs(String(newInvRate));
+                        setAdditionalDiscountRs('0');
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold cursor-pointer shadow-2xs"
+                    >
+                      Apply Package Rate
+                    </button>
                   </div>
                 </div>
 

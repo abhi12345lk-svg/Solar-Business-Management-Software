@@ -220,10 +220,6 @@ surveyRouter.delete(
     try {
       const survey = await SiteSurvey.findById(req.params.id);
       if (!survey) throw AppError.notFound('Site survey not found.');
-      const { SolarDesign } = await import('../models/index.js');
-      if (await SolarDesign.exists({ surveyId: req.params.id })) {
-        throw AppError.businessRule('Cannot delete a site survey linked to a Solar PV Design.');
-      }
       await SiteSurvey.findByIdAndDelete(req.params.id);
       sendSuccess(req, res, { deleted: true, id: req.params.id });
     } catch (err) {

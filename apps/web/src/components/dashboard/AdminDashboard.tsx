@@ -392,12 +392,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Site Surveys</div>
             </Link>
-            <Link to="/solar-designs" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.length}
-              </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Solar PV Designs</div>
-            </Link>
             <Link to="/quotations" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                 {orders.length}

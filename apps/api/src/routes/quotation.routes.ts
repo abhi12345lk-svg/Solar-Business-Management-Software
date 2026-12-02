@@ -21,6 +21,8 @@ import {
 } from '@ins-solar/shared';
 import { QuotationService } from '../services/quotationService.js';
 import { ProposalCompilerService } from '../services/proposalCompilerService.js';
+import { Quotation } from '../models/Quotation.js';
+import { SalesOrder } from '../models/SalesOrder.js';
 import { requireAuth, requireEmployee, requirePermission } from '../middleware/authorize.js';
 import { sendSuccess } from '../utils/responseEnvelope.js';
 import { AppError } from '../errors/AppError.js';
@@ -77,6 +79,88 @@ quotationRouter.get(
       const user = req.session.user;
       const result = await QuotationService.listQuotations(parseResult.data, user as any);
       return sendSuccess(req, res, result.items, 200, result.pagination);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * GET /api/v1/quotations/deal-accounts
+ * List quotations with their Original Quotation Amount, Negotiated Discount,
+ * Additional Charges, Final Deal Amount, Deal Status, and linked Sales Order.
+ */
+quotationRouter.get(
+  '/deal-accounts',
+  requirePermission('payment:read'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const search = String(req.query.search || '').trim().toLowerCase();
+      const dealStatus = String(req.query.dealStatus || '').trim();
+
+      const quotations = await Quotation.find({ isArchived: { $ne: true } })
+        .populate('customerId', 'name customerCode phone')
+        .sort({ createdAt: -1 })
+        .lean();
+
+      const quotationIds = quotations.map((q: any) => q._id);
+      const orders = await SalesOrder.find({ quotationId: { $in: quotationIds } })
+        .select('orderNumber quotationId netTotalPaise originalQuotationPaise finalDealPaise status')
+        .lean();
+
+      const orderByQuoteId = new Map<string, any>();
+      for (const ord of orders) {
+        orderByQuoteId.set(String(ord.quotationId), ord);
+      }
+
+      let items = quotations.map((q: any) => {
+        const originalPaise = q.dealNegotiation?.originalQuotationPaise ?? q.netTotalPaise ?? 0;
+        const discountPaise = q.dealNegotiation?.negotiatedDiscountPaise ?? 0;
+        const chargesPaise = q.dealNegotiation?.additionalChargesPaise ?? 0;
+        const finalDealPaise = q.dealNegotiation?.finalDealPaise ?? Math.max(0, originalPaise - discountPaise + chargesPaise);
+        const currentDealStatus = q.dealNegotiation?.dealStatus ?? 'NONE';
+        const linkedOrder = orderByQuoteId.get(String(q._id)) || null;
+
+        return {
+          _id: q._id,
+          quotationNumber: q.quotationNumber,
+          revisionNumber: q.revisionNumber,
+          status: q.status,
+          createdAt: q.createdAt,
+          customer: q.customerId,
+          originalQuotationPaise: originalPaise,
+          negotiatedDiscountPaise: discountPaise,
+          additionalChargesPaise: chargesPaise,
+          finalDealPaise,
+          differencePaise: originalPaise - finalDealPaise,
+          negotiationReason: q.dealNegotiation?.negotiationReason || '',
+          dealStatus: currentDealStatus,
+          approvedAt: q.dealNegotiation?.approvedAt || null,
+          salesOrder: linkedOrder
+            ? {
+                _id: linkedOrder._id,
+                orderNumber: linkedOrder.orderNumber,
+                status: linkedOrder.status,
+                netTotalPaise: linkedOrder.netTotalPaise
+              }
+            : null
+        };
+      });
+
+      if (dealStatus && dealStatus !== 'ALL') {
+        items = items.filter((item) => item.dealStatus === dealStatus);
+      }
+      if (search) {
+        items = items.filter((item) => {
+          const qNum = String(item.quotationNumber || '').toLowerCase();
+          const cName = String(item.customer?.name || '').toLowerCase();
+          const cCode = String(item.customer?.customerCode || '').toLowerCase();
+          const oNum = String(item.salesOrder?.orderNumber || '').toLowerCase();
+          return qNum.includes(search) || cName.includes(search) || cCode.includes(search) || oNum.includes(search);
+        });
+      }
+
+      return sendSuccess(req, res, items, 200);
     } catch (err) {
       return next(err);
     }
@@ -292,6 +376,57 @@ quotationRouter.get(
       const html = await ProposalCompilerService.compileProposalHtml(id);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.status(200).send(html);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/quotations/:id/deal-negotiation
+ * Save or approve a separate Final Deal Amount without overwriting Original Quotation Amount.
+ */
+quotationRouter.post(
+  '/:id/deal-negotiation',
+  requirePermission('payment:read'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {
+        return next(AppError.validationFailed('Invalid Quotation ID format.'));
+      }
+
+      const quotation = await Quotation.findById(id);
+      if (!quotation) {
+        return next(AppError.notFound('Quotation'));
+      }
+
+      const {
+        negotiatedDiscountPaise = 0,
+        additionalChargesPaise = 0,
+        negotiationReason = '',
+        approve = false
+      } = req.body || {};
+
+      const discount = Math.max(0, Math.round(Number(negotiatedDiscountPaise) || 0));
+      const charges = Math.max(0, Math.round(Number(additionalChargesPaise) || 0));
+      const originalPaise = quotation.netTotalPaise;
+      const finalDealPaise = Math.max(0, originalPaise - discount + charges);
+
+      const user = req.session.user;
+      quotation.dealNegotiation = {
+        originalQuotationPaise: originalPaise,
+        negotiatedDiscountPaise: discount,
+        additionalChargesPaise: charges,
+        finalDealPaise,
+        negotiationReason: String(negotiationReason || '').trim(),
+        dealStatus: approve ? 'APPROVED' : 'DRAFT',
+        approvedBy: approve && user?.userId ? (user.userId as any) : quotation.dealNegotiation?.approvedBy,
+        approvedAt: approve ? new Date() : quotation.dealNegotiation?.approvedAt
+      };
+
+      await quotation.save();
+      return sendSuccess(req, res, quotation, 200);
     } catch (err) {
       return next(err);
     }

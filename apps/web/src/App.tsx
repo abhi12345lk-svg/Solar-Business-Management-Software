@@ -28,6 +28,7 @@ import { SubsidyPage } from './pages/SubsidyPage.js';
 import { CustomerPortalPage } from './pages/CustomerPortalPage.js';
 import { PaymentsPage } from './pages/PaymentsPage.js';
 import { CustomerInvoicesPage } from './pages/CustomerInvoicesPage.js';
+import { DealAccountsPage } from './pages/DealAccountsPage.js';
 import { ExpensesPage } from './pages/ExpensesPage.js';
 import { DocumentsPage } from './pages/DocumentsPage.js';
 import { CreateDocumentPage } from './pages/CreateDocumentPage.js';
@@ -157,15 +158,8 @@ export const App: React.FC = () => {
             }
           />
           <Route path="survey" element={<Navigate to="/surveys" replace />} />
-          <Route
-            path="solar-designs"
-            element={
-              <ProtectedRoute requiredPermission="design:read">
-                <SolarDesignPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="solar-design" element={<Navigate to="/solar-designs" replace />} />
+          <Route path="solar-designs" element={<Navigate to="/quotations" replace />} />
+          <Route path="solar-design" element={<Navigate to="/quotations" replace />} />
           <Route path="customer" element={<Navigate to="/customers" replace />} />
           <Route path="lead" element={<Navigate to="/leads" replace />} />
           <Route path="quotation" element={<Navigate to="/quotations" replace />} />
@@ -299,6 +293,14 @@ export const App: React.FC = () => {
           <Route path="warranties" element={<Navigate to="/service?tab=warranties" replace />} />
           <Route path="amc" element={<Navigate to="/service?tab=amc" replace />} />
           <Route path="service-visits" element={<Navigate to="/service?tab=visits" replace />} />
+          <Route
+            path="deal-accounts"
+            element={
+              <ProtectedRoute requiredPermission="payment:read">
+                <DealAccountsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="customer-invoices"
             element={

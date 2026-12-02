@@ -41,7 +41,6 @@ import { Project, IProjectDocument } from '../models/Project.js';
 import { Customer } from '../models/Customer.js';
 import { SalesOrder } from '../models/SalesOrder.js';
 import { SiteSurvey } from '../models/SiteSurvey.js';
-import { SolarDesign } from '../models/SolarDesign.js';
 import { User } from '../models/User.js';
 import { InstallationModel } from '../models/Installation.js';
 import { ProjectInstallationChecklist } from '../models/ProjectInstallationChecklist.js';
@@ -911,15 +910,7 @@ export class ProjectService {
           );
         }
 
-        // 2. Engineering design saved with valid module & inverter selections
-        const design = project.solarDesignId
-          ? await SolarDesign.findById(project.solarDesignId).lean()
-          : await SolarDesign.findOne({ customerId: project.customerId }).lean();
-        if (!design || !design.module?.productId || !design.inverter?.productId) {
-          throw AppError.businessRule(
-            'Cannot advance to Stage 2 (Material Dispatch): A complete Solar PV Engineering Design with module and inverter sizing is required.'
-          );
-        }
+        // 2. Solar PV Design module removed — sizing is handled directly in Quotation/Order BOM
 
         // 3. Single Line Diagram (SLD) / Engineering drawing document verified
         const hasEngineeringSldDoc = await DocumentModel.exists({

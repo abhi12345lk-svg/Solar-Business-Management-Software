@@ -58,6 +58,18 @@ export interface IQuotationDocument extends Document {
   totalTaxAmountPaise: number;
   netTotalPaise: number;
 
+  // Separate Negotiated Final Deal Amount (never overwrites netTotalPaise)
+  dealNegotiation?: {
+    originalQuotationPaise: number;
+    negotiatedDiscountPaise: number;
+    additionalChargesPaise: number;
+    finalDealPaise: number;
+    negotiationReason?: string;
+    dealStatus: 'NONE' | 'DRAFT' | 'APPROVED';
+    approvedBy?: Types.ObjectId;
+    approvedAt?: Date;
+  };
+
   // Discount Approval Workflow
   requiresDiscountApproval: boolean;
   isDiscountApproved: boolean;
@@ -204,6 +216,17 @@ const QuotationSchema = new Schema<IQuotationDocument>(
     igstAmountPaise: { type: Number, required: true, min: 0, default: 0 },
     totalTaxAmountPaise: { type: Number, required: true, min: 0 },
     netTotalPaise: { type: Number, required: true, min: 0 },
+
+    dealNegotiation: {
+      originalQuotationPaise: { type: Number, min: 0 },
+      negotiatedDiscountPaise: { type: Number, min: 0, default: 0 },
+      additionalChargesPaise: { type: Number, min: 0, default: 0 },
+      finalDealPaise: { type: Number, min: 0 },
+      negotiationReason: { type: String, trim: true, maxlength: 500 },
+      dealStatus: { type: String, enum: ['NONE', 'DRAFT', 'APPROVED'], default: 'NONE' },
+      approvedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+      approvedAt: { type: Date }
+    },
 
     // Discount Approval
     requiresDiscountApproval: { type: Boolean, default: false, index: true },

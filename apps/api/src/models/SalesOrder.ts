@@ -49,6 +49,11 @@ export interface ISalesOrderDocument extends Document {
   taxableAmountPaise: number;
   totalTaxPaise: number;
   netTotalPaise: number;
+  originalQuotationPaise?: number;
+  negotiatedDiscountPaise?: number;
+  additionalChargesPaise?: number;
+  finalDealPaise?: number;
+  dealStatus?: 'NONE' | 'DRAFT' | 'APPROVED';
 
   taxProfile: {
     profileName: string;
@@ -253,6 +258,11 @@ const SalesOrderSchema = new Schema<ISalesOrderDocument>(
       required: true,
       min: 0
     },
+    originalQuotationPaise: { type: Number, min: 0 },
+    negotiatedDiscountPaise: { type: Number, min: 0, default: 0 },
+    additionalChargesPaise: { type: Number, min: 0, default: 0 },
+    finalDealPaise: { type: Number, min: 0 },
+    dealStatus: { type: String, enum: ['NONE', 'DRAFT', 'APPROVED'], default: 'NONE' },
     taxProfile: {
       profileName: { type: String, required: true },
       profileCode: { type: String, required: true },
