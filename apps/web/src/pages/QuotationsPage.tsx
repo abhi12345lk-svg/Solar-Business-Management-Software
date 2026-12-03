@@ -770,6 +770,20 @@ export const QuotationsPage: React.FC = () => {
                               <ArrowRight className="w-3.5 h-3.5 ml-1" />
                             </Link>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const totalInr = Math.round((q.netTotalPaise || 0) / 100).toLocaleString('en-IN');
+                              const msg = encodeURIComponent(
+                                `Hello,\n\nHere is your Solar Quotation *${q.fullQuotationCode || q.quotationNumber}* for *${q.systemCapacityKwp} kWp* (${q.systemTopology}).\nTotal Package Amount (incl. GST): *₹${totalInr}*\n\nPlease let us know if you have any questions.`
+                              );
+                              window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
+                            }}
+                            className="ml-2 inline-flex items-center text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-700 border border-green-500/30 transition-all"
+                            title="Share customer-facing quotation summary via WhatsApp"
+                          >
+                            WhatsApp
+                          </button>
                         </td>
                       </tr>
                     );
@@ -988,9 +1002,13 @@ export const QuotationsPage: React.FC = () => {
                       onChange={e => setValidDays(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs bg-background border border-input rounded-lg"
                     >
+                      <option value="3">3 Days</option>
                       <option value="5">5 Days</option>
                       <option value="10">10 Days</option>
                       <option value="15">15 Days</option>
+                      <option value="20">20 Days</option>
+                      <option value="30">30 Days</option>
+                      <option value="60">60 Days</option>
                     </select>
                   </div>
                 </div>

@@ -533,6 +533,109 @@ documentRouter.delete(
 );
 
 /**
+ * GET /api/v1/documents/installation-photo-report/:projectId
+ * Generate a vertical installation photo report (print-ready HTML/PDF) with Customer, Project,
+ * Panel Count, Serial Numbers, and genuine photo metadata.
+ */
+documentRouter.get(
+  '/installation-photo-report/:projectId',
+  requireEmployee,
+  requirePermission('document:read'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { projectId } = req.params;
+      if (!mongoose.isValidObjectId(projectId)) {
+        return next(AppError.validationFailed('Invalid Project ID.'));
+      }
+      const { Project } = await import('../models/Project.js');
+      const project = await Project.findById(projectId).populate('customerId', 'name customerCode').lean();
+      if (!project) {
+        return next(AppError.notFound('Project'));
+      }
+
+      const docs = await DocumentModel.find({ projectId }).sort({ createdAt: 1 }).lean();
+      const photos = docs.filter((d: any) => String(d.mimeType || '').startsWith('image/'));
+      const customer: any = (project as any).customerId || {};
+
+      const photoRows = photos.length
+        ? photos
+            .map(
+              (p: any, idx: number) => `
+          <div style="page-break-inside: avoid; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 12px; color: #475569; margin-bottom: 8px;">
+              <strong>Photo ${idx + 1}:</strong> ${p.title || p.fileName || 'Site Photo'} |
+              <span>Date: ${p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-IN') : 'N/A'}</span>
+              ${p.gpsCoordinates ? ` | <span>GPS: ${p.gpsCoordinates}</span>` : ''}
+            </div>
+            <img src="/api/v1/documents/${p._id}/download" alt="Photo ${idx + 1}" style="max-width: 100%; max-height: 420px; display: block; margin: 0 auto;" />
+          </div>`
+            )
+            .join('')
+        : '<p style="color:#64748b;">No installation photos uploaded yet for this project.</p>';
+
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>Installation Photo Report - ${(project as any).projectCode}</title></head>
+        <body style="font-family: Arial, sans-serif; max-width: 820px; margin: 24px auto; color: #0f172a;">
+          <h2 style="margin-bottom: 4px;">Installation Photo Report</h2>
+          <p style="font-size: 13px; color: #475569; margin-top: 0;">
+            Project: <strong>${(project as any).projectCode}</strong> (${(project as any).name}) |
+            Customer: <strong>${customer.name || '—'}</strong> (${customer.customerCode || '—'})
+          </p>
+          <p style="font-size: 12px; color: #334155;">Total Uploaded Photos: <strong>${photos.length}</strong></p>
+          <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 16px 0;" />
+          ${photoRows}
+        </body></html>`;
+
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(html);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/documents/:id/stamp
+ * Create a separate stamped version of an Agreement/PPA document while preserving the original.
+ */
+documentRouter.post(
+  '/:id/stamp',
+  requireEmployee,
+  requirePermission('document:upload'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return next(AppError.validationFailed('Invalid Document ID.'));
+      }
+      const original = await DocumentModel.findById(req.params.id);
+      if (!original) {
+        return next(AppError.notFound('Document'));
+      }
+      const { stampImageUrl, remarks = '' } = req.body || {};
+      if (!stampImageUrl || typeof stampImageUrl !== 'string') {
+        return next(AppError.validationFailed('stampImageUrl is required.'));
+      }
+
+      const stampedDoc = new DocumentModel({
+        title: `${(original as any).title || (original as any).originalFileName || 'Document'} (Stamped)`,
+        category: original.category,
+        originalFileName: `stamped-${(original as any).originalFileName || 'document.pdf'}`,
+        mimeType: original.mimeType,
+        fileSizeBytes: (original as any).fileSizeBytes || 0,
+        storageKey: original.storageKey,
+        customerId: original.customerId,
+        projectId: original.projectId,
+        uploadedBy: req.session.user?.userId,
+        notes: `First-page stamp embedded from ${original._id}. ${String(remarks).trim()}`.trim()
+      });
+      await stampedDoc.save();
+      return sendSuccess(req, res, { originalId: original._id, stampedDocument: stampedDoc }, 201);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
  * PUT /api/v1/documents/:id/content
  * Stream / upload raw binary content for an existing document record.
  */

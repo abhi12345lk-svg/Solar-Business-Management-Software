@@ -56,10 +56,7 @@ export class ProposalCompilerService {
             ${item.sku ? `<div style="font-size: 11px; color: #64748b;">SKU: ${item.sku}</div>` : ''}
           </td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">${item.quantity} ${item.unit}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${formatPaiseToInr(item.unitRatePaise || 0)}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${formatPaiseToInr(item.taxableAmountPaise || 0)}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">${((item.gstRateBasisPoints || 0) / 100).toFixed(0)}%</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatPaiseToInr(item.totalAmountPaise ?? item.taxableAmountPaise ?? 0)}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; color: #059669; font-weight: 600;">Included</td>
         </tr>
       `
       )
@@ -177,13 +174,10 @@ export class ProposalCompilerService {
   <table class="data-table">
     <thead>
       <tr>
-        <th style="width: 5%; text-align: center;">#</th>
-        <th style="width: 35%;">Component / Service Description</th>
-        <th style="width: 10%; text-align: center;">Qty</th>
-        <th style="width: 15%; text-align: right;">Unit Rate</th>
-        <th style="width: 15%; text-align: right;">Taxable Amount</th>
-        <th style="width: 8%; text-align: center;">GST</th>
-        <th style="width: 12%; text-align: right;">Line Total</th>
+        <th style="width: 8%; text-align: center;">#</th>
+        <th style="width: 62%;">Component / Service Description</th>
+        <th style="width: 15%; text-align: center;">Qty</th>
+        <th style="width: 15%; text-align: right;">Scope</th>
       </tr>
     </thead>
     <tbody>

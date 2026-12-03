@@ -1313,6 +1313,7 @@ export const SurveysPage: React.FC = () => {
                   ref={fileInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+                  capture="environment"
                   className="hidden"
                   onChange={handleFileChange}
                 />
@@ -1434,7 +1435,26 @@ export const SurveysPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-1">
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!navigator.geolocation) {
+                        setError('Geolocation is not supported by your browser.');
+                        return;
+                      }
+                      navigator.geolocation.getCurrentPosition(
+                        pos => {
+                          const gpsTag = `[GPS: ${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}]`;
+                          setPhotoCaption(prev => (prev ? `${prev} ${gpsTag}` : gpsTag));
+                        },
+                        () => setError('Location permission denied or unavailable.')
+                      );
+                    }}
+                    className="px-3 py-1.5 text-xs font-medium border border-solar-500/40 text-solar-700 rounded-lg hover:bg-solar-50"
+                  >
+                    📍 Capture Live GPS
+                  </button>
                   <button
                     type="submit"
                     disabled={attachingPhoto || !photoPreviewUrl}
