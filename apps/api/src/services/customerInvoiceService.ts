@@ -331,6 +331,25 @@ export class CustomerInvoiceService {
       totalIgstPaise = Math.round(totalIgstPaise * scale);
     }
 
+    // Reconcile TAX_INVOICE total to approved SalesOrder Final Deal Amount when negotiated
+    if (
+      input.invoiceType === CustomerInvoiceType.TAX_INVOICE &&
+      (order as any).dealStatus === 'APPROVED' &&
+      order.netTotalPaise > 0
+    ) {
+      const currentRawNet = taxableAmountPaise + totalCgstPaise + totalSgstPaise + totalIgstPaise;
+      if (currentRawNet > 0 && currentRawNet !== order.netTotalPaise) {
+        const dealScale = order.netTotalPaise / currentRawNet;
+        totalCgstPaise = Math.round(totalCgstPaise * dealScale);
+        totalSgstPaise = Math.round(totalSgstPaise * dealScale);
+        totalIgstPaise = Math.round(totalIgstPaise * dealScale);
+        taxableAmountPaise = Math.max(
+          0,
+          order.netTotalPaise - (totalCgstPaise + totalSgstPaise + totalIgstPaise)
+        );
+      }
+    }
+
     const totalTaxPaise = totalCgstPaise + totalSgstPaise + totalIgstPaise;
     const netTotalPaise = taxableAmountPaise + totalTaxPaise;
 

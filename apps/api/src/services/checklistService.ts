@@ -270,8 +270,12 @@ export class ChecklistService {
       targetItem.reworkHistory = [];
     }
 
-    // Photo evidence is optional on checklist items (site photos are uploaded in Site Photos & Barcodes)
     if (input.status === ChecklistItemStatus.PASSED) {
+      if (targetItem.requiresEvidence && (!targetItem.evidence || targetItem.evidence.length === 0)) {
+        throw AppError.businessRule(
+          `Cannot mark checklist item '${targetItem.itemCode}' as PASSED without required photo evidence.`
+        );
+      }
       if (previousStatus === ChecklistItemStatus.FAILED) {
         targetItem.reworkHistory.push({
           previousStatus,

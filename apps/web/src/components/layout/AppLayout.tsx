@@ -59,10 +59,10 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     title: 'Commercial & CRM',
     items: [
       { to: '/leads', label: 'Leads', icon: Users, permission: 'lead:read' },
+      { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' },
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
       { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
-      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
-      { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' }
+      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' }
     ]
   },
   {
@@ -120,10 +120,10 @@ const SALES_PANEL_SECTIONS: NavSection[] = [
     title: 'Sales Pipeline',
     items: [
       { to: '/leads', label: 'Leads', icon: Users, permission: 'lead:read' },
+      { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' },
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
       { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
-      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
-      { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' }
+      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' }
     ]
   }
 ];

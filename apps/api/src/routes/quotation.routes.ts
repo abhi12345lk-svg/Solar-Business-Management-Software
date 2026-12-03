@@ -92,7 +92,7 @@ quotationRouter.get(
  */
 quotationRouter.get(
   '/deal-accounts',
-  requirePermission('payment:read'),
+  requirePermission('quote:read'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const search = String(req.query.search || '').trim().toLowerCase();
@@ -388,7 +388,7 @@ quotationRouter.get(
  */
 quotationRouter.post(
   '/:id/deal-negotiation',
-  requirePermission('payment:read'),
+  requirePermission('quote:create'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = String(req.params.id || '').trim();
@@ -408,12 +408,20 @@ quotationRouter.post(
         approve = false
       } = req.body || {};
 
+      const user = req.session.user;
+      if (approve) {
+        const perms: string[] = Array.isArray((user as any)?.permissions) ? (user as any).permissions : [];
+        const role = String((user as any)?.role || '').toUpperCase();
+        if (role !== 'ADMIN' && role !== 'SUPERADMIN' && !perms.includes('quote:approve_discount')) {
+          return next(AppError.forbidden('You do not have permission to approve final deal amounts.'));
+        }
+      }
+
       const discount = Math.max(0, Math.round(Number(negotiatedDiscountPaise) || 0));
       const charges = Math.max(0, Math.round(Number(additionalChargesPaise) || 0));
       const originalPaise = quotation.netTotalPaise;
       const finalDealPaise = Math.max(0, originalPaise - discount + charges);
 
-      const user = req.session.user;
       quotation.dealNegotiation = {
         originalQuotationPaise: originalPaise,
         negotiatedDiscountPaise: discount,

@@ -527,11 +527,11 @@ describe('Phase 4B: Solar Sizing Engine & Quotation Management', () => {
   // --------------------------------------------------------------------------
   // 14. Unauthenticated access guard
   // --------------------------------------------------------------------------
-  it('blocks unauthenticated requests to solar designs and quotations endpoints with HTTP 401', async () => {
+  it('returns 404 for retired solar designs and blocks unauthenticated quotations endpoints with HTTP 401', async () => {
     const app = createApp();
 
     const designRes = await request(app).get('/api/v1/solar-designs');
-    expect(designRes.status).toBe(401);
+    expect(designRes.status).toBe(404);
 
     const quoteRes = await request(app).get('/api/v1/quotations');
     expect(quoteRes.status).toBe(401);

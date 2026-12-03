@@ -1396,6 +1396,15 @@ export const SurveysPage: React.FC = () => {
                       className="w-full px-3 py-1.5 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
                     >
                       <option value={SurveyPhotoCategory.ROOF}>🏠 Rooftop & Civil Structure</option>
+                      <option value={SurveyPhotoCategory.SHADOW_OBSTRUCTION}>
+                        🌳 Obstacle & Shadow Source (Trees/Chimneys)
+                      </option>
+                      <option value={SurveyPhotoCategory.INVERTER_LOCATION}>
+                        🔌 Inverter & ACDB/DCDB Wall
+                      </option>
+                      <option value={SurveyPhotoCategory.CABLE_ROUTING}>
+                        🧵 Cable Routing & Shaft Path
+                      </option>
                       <option value={SurveyPhotoCategory.DISTRIBUTION_BOARD}>
                         ⚡ Electrical Distribution Board
                       </option>
@@ -1405,11 +1414,8 @@ export const SurveysPage: React.FC = () => {
                       <option value={SurveyPhotoCategory.EARTHING_PIT}>
                         ⚡ Earthing Pit & Grounding
                       </option>
-                      <option value={SurveyPhotoCategory.SHADOW_OBSTRUCTION}>
-                        🌳 Obstacle & Shadow Source (Trees/Chimneys)
-                      </option>
                       <option value={SurveyPhotoCategory.OTHER}>
-                        📄 Document / Other Evidence
+                        📄 Electricity Bill / Document Evidence
                       </option>
                     </select>
                   </div>

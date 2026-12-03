@@ -152,6 +152,21 @@ export class OrderService {
       })
     );
 
+    const isApprovedDeal =
+      quotation.dealNegotiation?.dealStatus === 'APPROVED' &&
+      quotation.dealNegotiation?.finalDealPaise !== undefined;
+    const contractNetTotalPaise = isApprovedDeal
+      ? quotation.dealNegotiation!.finalDealPaise!
+      : quotation.netTotalPaise;
+
+    let contractTaxablePaise = quotation.taxableAmountPaise;
+    let contractTaxPaise = quotation.totalTaxAmountPaise;
+    if (isApprovedDeal && quotation.netTotalPaise > 0 && contractNetTotalPaise !== quotation.netTotalPaise) {
+      const ratio = contractNetTotalPaise / quotation.netTotalPaise;
+      contractTaxPaise = Math.round(quotation.totalTaxAmountPaise * ratio);
+      contractTaxablePaise = Math.max(0, contractNetTotalPaise - contractTaxPaise);
+    }
+
     const order = new SalesOrder({
       orderNumber: seqResult.formattedNumber,
       customerId: quotation.customerId,
@@ -166,20 +181,14 @@ export class OrderService {
       grossSubtotalPaise: quotation.subtotalPaise,
       additionalDiscountPaise: quotation.additionalDiscountPaise || 0,
       totalDiscountPaise: quotation.totalDiscountPaise || 0,
-      taxableAmountPaise: quotation.taxableAmountPaise,
-      totalTaxPaise: quotation.totalTaxAmountPaise,
+      taxableAmountPaise: contractTaxablePaise,
+      totalTaxPaise: contractTaxPaise,
       originalQuotationPaise: quotation.dealNegotiation?.originalQuotationPaise ?? quotation.netTotalPaise,
       negotiatedDiscountPaise: quotation.dealNegotiation?.negotiatedDiscountPaise ?? 0,
       additionalChargesPaise: quotation.dealNegotiation?.additionalChargesPaise ?? 0,
-      finalDealPaise:
-        quotation.dealNegotiation?.dealStatus === 'APPROVED' && quotation.dealNegotiation?.finalDealPaise !== undefined
-          ? quotation.dealNegotiation.finalDealPaise
-          : quotation.netTotalPaise,
+      finalDealPaise: contractNetTotalPaise,
       dealStatus: quotation.dealNegotiation?.dealStatus ?? 'NONE',
-      netTotalPaise:
-        quotation.dealNegotiation?.dealStatus === 'APPROVED' && quotation.dealNegotiation?.finalDealPaise !== undefined
-          ? quotation.dealNegotiation.finalDealPaise
-          : quotation.netTotalPaise,
+      netTotalPaise: contractNetTotalPaise,
       taxProfile: {
         profileName: quotation.taxProfile.profileName,
         profileCode: quotation.taxProfile.profileCode,

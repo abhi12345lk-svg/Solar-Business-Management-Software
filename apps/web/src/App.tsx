@@ -9,7 +9,6 @@ import { NotFoundPage } from './pages/NotFoundPage.js';
 import { LeadsPage } from './pages/LeadsPage.js';
 import { LeadDetailPage } from './pages/LeadDetailPage.js';
 import { SurveysPage } from './pages/SurveysPage.js';
-import { SolarDesignPage } from './pages/SolarDesignPage.js';
 import { CustomersPage } from './pages/CustomersPage.js';
 import { QuotationsPage } from './pages/QuotationsPage.js';
 import { QuotationDetailPage } from './pages/QuotationDetailPage.js';
