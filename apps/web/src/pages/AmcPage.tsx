@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   FileCheck2,
-  Search,
   Plus,
   Clock,
   CheckCircle2,
@@ -22,6 +21,14 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface AmcRecord {
   _id: string;
@@ -252,142 +259,114 @@ export const AmcPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 border border-solar-500/30 rounded-lg text-solar-600">
-              <FileCheck2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center">
-                <span>Annual Maintenance Contracts (AMC)</span>
-                <span className="text-xs ml-2.5 px-2 py-0.5 rounded font-semibold bg-solar-500/10 text-solar-700 dark:text-solar-400 border border-solar-500/20">
-                  AMC & Service Visits
-                </span>
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Solar plant maintenance agreements, included visit quotas, technician scheduling,
-                and field servicing
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm text-sm"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          Propose AMC Contract
-        </button>
-      </div>
+      <PageHeader
+        title="Annual Maintenance Contracts (AMC)"
+        badge={
+          <span className="text-xs px-2 py-0.5 rounded font-semibold bg-solar-500/10 text-solar-700 dark:text-solar-400 border border-solar-500/20">
+            AMC &amp; Service Visits
+          </span>
+        }
+        subtitle="Solar plant maintenance agreements, included visit quotas, technician scheduling, and field servicing"
+        icon={<FileCheck2 className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={() => setShowCreateModal(true)} className={ERP_BTN_PRIMARY}>
+            <Plus className="w-4 h-4" />
+            <span>Propose AMC Contract</span>
+          </button>
+        }
+      />
 
       {error && (
-        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-lg">
+        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-xl">
           {error}
         </div>
       )}
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>TOTAL CONTRACTS</span>
-            <FileCheck2 className="w-4 h-4 text-solar-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-foreground">{total}</div>
-          <div className="text-xs text-muted-foreground mt-1">Proposals & active agreements</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>ACTIVE CONTRACTS</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-emerald-500">
-            {contracts.filter(c => c.status === 'ACTIVE').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Live servicing commitments</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>PENDING APPROVAL</span>
-            <Clock className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-amber-500">
-            {contracts.filter(c => c.status === 'PENDING_APPROVAL' || c.status === 'DRAFT').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Awaiting supervisor signoff</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>RENEWED / EXTENDED</span>
-            <Layers className="w-4 h-4 text-blue-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-blue-500">
-            {contracts.filter(c => c.status === 'RENEWED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Successor contracts active</div>
-        </div>
+        <KpiStatCard
+          label="TOTAL CONTRACTS"
+          value={total}
+          subtext="Proposals & active agreements"
+          icon={<FileCheck2 className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="ACTIVE CONTRACTS"
+          value={contracts.filter(c => c.status === 'ACTIVE').length}
+          valueClassName="text-emerald-500"
+          subtext="Live servicing commitments"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="PENDING APPROVAL"
+          value={contracts.filter(c => c.status === 'PENDING_APPROVAL' || c.status === 'DRAFT').length}
+          valueClassName="text-amber-500"
+          subtext="Awaiting supervisor signoff"
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="RENEWED / EXTENDED"
+          value={contracts.filter(c => c.status === 'RENEWED').length}
+          valueClassName="text-blue-500"
+          subtext="Successor contracts active"
+          icon={<Layers className="w-4 h-4 text-blue-500" />}
+        />
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="p-4 rounded-xl border bg-card flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search contract #, customer, or project..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-md border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-solar-500"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search contract #, customer, or project..."
+        hasActiveFilters={Boolean(searchTerm || statusFilter || planFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setPlanFilter('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Statuses</option>
+              <option value="DRAFT">Draft</option>
+              <option value="PENDING_APPROVAL">Pending Approval</option>
+              <option value="ACTIVE">Active</option>
+              <option value="RENEWED">Renewed</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="PENDING_APPROVAL">Pending Approval</option>
-            <option value="ACTIVE">Active</option>
-            <option value="RENEWED">Renewed</option>
-            <option value="EXPIRED">Expired</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+            <select
+              value={planFilter}
+              onChange={e => setPlanFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Plans</option>
+              <option value="BASIC">Basic</option>
+              <option value="STANDARD">Standard</option>
+              <option value="COMPREHENSIVE">Comprehensive</option>
+              <option value="PREMIUM">Premium</option>
+            </select>
 
-          <select
-            value={planFilter}
-            onChange={e => setPlanFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Plans</option>
-            <option value="BASIC">Basic</option>
-            <option value="STANDARD">Standard</option>
-            <option value="COMPREHENSIVE">Comprehensive</option>
-            <option value="PREMIUM">Premium</option>
-          </select>
-
-          <button
-            onClick={() => {
-              setSearchTerm('');
-              setStatusFilter('');
-              setPlanFilter('');
-              setPage(1);
-            }}
-            className="p-2 border rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground"
-            title="Reset Filters"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setStatusFilter('');
+                setPlanFilter('');
+                setPage(1);
+              }}
+              className={ERP_BTN_SECONDARY}
+              title="Reset Filters"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </>
+        }
+      />
 
       {/* Main Contracts Table */}
       <div className="rounded-xl border bg-card overflow-hidden shadow-sm">
@@ -400,7 +379,7 @@ export const AmcPage: React.FC = () => {
                 <th className="px-4 py-3">Plan Type</th>
                 <th className="px-4 py-3">Validity Window</th>
                 <th className="px-4 py-3">Visits Quota (Consumed / Limit)</th>
-                <th className="px-4 py-3">Contract Price</th>
+                <th className="px-4 py-3 text-right whitespace-nowrap">Contract Price</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -484,7 +463,7 @@ export const AmcPage: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-medium text-foreground">
+                    <td className="px-4 py-3 whitespace-nowrap text-right font-mono tabular-nums font-medium text-foreground">
                       ₹{(contract.contractAmountPaise / 100).toLocaleString('en-IN')}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">

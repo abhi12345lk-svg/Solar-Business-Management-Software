@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Calendar,
-  Search,
   Plus,
   Clock,
   CheckCircle2,
@@ -23,6 +22,14 @@ import {
   ClipboardCheck
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface ServiceVisitRecord {
   _id: string;
@@ -280,139 +287,113 @@ export const ServiceVisitsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 border border-solar-500/30 rounded-lg text-solar-600">
-              <Calendar className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Service Visits & Technician Dispatch
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Technician field visit calendars, checklist verification, and atomic AMC quota
-                deductions
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setShowScheduleModal(true)}
-          className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm text-sm"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          Schedule Field Visit
-        </button>
-      </div>
+      <PageHeader
+        title="Service Visits & Technician Dispatch"
+        subtitle="Technician field visit calendars, checklist verification, and atomic AMC quota deductions"
+        icon={<Calendar className="w-6 h-6" />}
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowScheduleModal(true)}
+            className={ERP_BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Schedule Field Visit</span>
+          </button>
+        }
+      />
 
       {error && (
-        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-lg">
+        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-xl">
           {error}
         </div>
       )}
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>TOTAL FIELD VISITS</span>
-            <Calendar className="w-4 h-4 text-solar-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-foreground">{total}</div>
-          <div className="text-xs text-muted-foreground mt-1">Scheduled & logged visits</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>UPCOMING / SCHEDULED</span>
-            <Clock className="w-4 h-4 text-blue-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-blue-500">
-            {visits.filter(v => v.status === 'SCHEDULED' || v.status === 'RESCHEDULED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Queued on field calendar</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>IN FIELD EXECUTION</span>
-            <Wrench className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-amber-500">
-            {visits.filter(v => v.status === 'IN_PROGRESS' || v.status === 'DISPATCHED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Technician currently on site</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>COMPLETED VISITS</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-emerald-500">
-            {visits.filter(v => v.status === 'COMPLETED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Checklists & work signed off</div>
-        </div>
+        <KpiStatCard
+          label="TOTAL FIELD VISITS"
+          value={total}
+          subtext="Scheduled & logged visits"
+          icon={<Calendar className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="UPCOMING / SCHEDULED"
+          value={visits.filter(v => v.status === 'SCHEDULED' || v.status === 'RESCHEDULED').length}
+          valueClassName="text-blue-500"
+          subtext="Queued on field calendar"
+          icon={<Clock className="w-4 h-4 text-blue-500" />}
+        />
+        <KpiStatCard
+          label="IN FIELD EXECUTION"
+          value={visits.filter(v => v.status === 'IN_PROGRESS' || v.status === 'DISPATCHED').length}
+          valueClassName="text-amber-500"
+          subtext="Technician currently on site"
+          icon={<Wrench className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="COMPLETED VISITS"
+          value={visits.filter(v => v.status === 'COMPLETED').length}
+          valueClassName="text-emerald-500"
+          subtext="Checklists & work signed off"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="p-4 rounded-xl border bg-card flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search visit #, customer, technician, or purpose..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-md border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-solar-500"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search visit #, customer, technician, or purpose..."
+        hasActiveFilters={Boolean(searchTerm || statusFilter || typeFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setTypeFilter('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Statuses</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="DISPATCHED">Dispatched</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="RESCHEDULED">Rescheduled</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="DISPATCHED">Dispatched</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="RESCHEDULED">Rescheduled</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+            <select
+              value={typeFilter}
+              onChange={e => setTypeFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Visit Types</option>
+              <option value="ROUTINE_PREVENTIVE">Routine Preventive (AMC)</option>
+              <option value="BREAKDOWN_REPAIR">Breakdown Repair</option>
+              <option value="WARRANTY_INSPECTION">Warranty Inspection</option>
+              <option value="COMMISSIONING_CHECK">Commissioning Check</option>
+            </select>
 
-          <select
-            value={typeFilter}
-            onChange={e => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Visit Types</option>
-            <option value="ROUTINE_PREVENTIVE">Routine Preventive (AMC)</option>
-            <option value="BREAKDOWN_REPAIR">Breakdown Repair</option>
-            <option value="WARRANTY_INSPECTION">Warranty Inspection</option>
-            <option value="COMMISSIONING_CHECK">Commissioning Check</option>
-          </select>
-
-          <button
-            onClick={() => {
-              setSearchTerm('');
-              setStatusFilter('');
-              setTypeFilter('');
-              setPage(1);
-            }}
-            className="p-2 border rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground"
-            title="Reset Filters"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setStatusFilter('');
+                setTypeFilter('');
+                setPage(1);
+              }}
+              className={ERP_BTN_SECONDARY}
+              title="Reset Filters"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </>
+        }
+      />
 
       {/* Main Visits Table */}
       <div className="rounded-xl border bg-card overflow-hidden shadow-sm">

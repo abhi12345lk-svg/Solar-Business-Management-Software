@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Receipt,
-  Search,
   Plus,
   CheckCircle2,
   AlertCircle,
@@ -24,6 +23,14 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface VendorInvoiceItem {
   _id: string;
@@ -642,203 +649,112 @@ export function VendorInvoicesPage() {
 
   return (
     <div className="space-y-5">
-      {/* =========================================================================
-          PAGE HEADER: Title, Purpose, & Action Button
-         ========================================================================= */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card border rounded-2xl p-5 sm:p-6 shadow-xs">
-        <div>
-          <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-              <Receipt className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                <span>Vendor Invoices &amp; Bills</span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                  Panels &amp; Inverters
-                </span>
-              </h1>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Record major solar hardware purchases (Panels, Inverters, Structures, Cables) and supplier payables.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-end sm:self-auto shrink-0">
-          <button
-            onClick={() => {
-              loadDropdowns();
-              fetchInvoices();
-            }}
-            className="p-2 border rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
-            title="Refresh List"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-amber-500' : ''}`} />
-          </button>
-
-          {canCreateInvoice && (
+      <PageHeader
+        title="Vendor Invoices & Bills"
+        badge={
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-solar-500/10 text-solar-700 dark:text-solar-400 border border-solar-500/20">
+            Panels & Inverters
+          </span>
+        }
+        subtitle="Record major solar hardware purchases (Panels, Inverters, Structures, Cables) and supplier payables."
+        icon={<Receipt className="w-5 h-5" />}
+        actions={
+          <>
             <button
+              type="button"
               onClick={() => {
                 loadDropdowns();
-                resetInvoiceForm();
-                setIsAddModalOpen(true);
+                fetchInvoices();
               }}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+              className={ERP_BTN_SECONDARY}
+              title="Refresh List"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Add Equipment Bill</span>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-solar-500' : ''}`} />
             </button>
-          )}
-        </div>
-      </div>
-
-      {/* =========================================================================
-          FINANCIAL KPI SUMMARY (3 Simple, Logical Accounts Cards)
-         ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        {/* Card 1: Total Invoiced Value */}
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Total Invoiced (Material Bills)</span>
-            <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
-              <Receipt className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-foreground mt-2 font-mono">
-            {formatINR(totalBilledPaise)}
-          </div>
-          <span className="text-[11px] text-muted-foreground font-medium mt-0.5 block">
-            {invoices.length} supplier {invoices.length === 1 ? 'bill' : 'bills'} recorded
-          </span>
-        </div>
-
-        {/* Card 2: Paid to Vendors */}
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Disbursed to Suppliers</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono">
-            {formatINR(totalPaidPaise)}
-          </div>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 block">
-            Bank transfers / payouts released
-          </span>
-        </div>
-
-        {/* Card 3: Outstanding Payables (Balance Due) */}
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Outstanding Supplier Dues</span>
-            <div className="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-rose-600 dark:text-rose-400 mt-2 font-mono">
-            {formatINR(totalBalanceDuePaise)}
-          </div>
-          <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium mt-0.5 block">
-            Pending supplier payments to clear
-          </span>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          FILTER & SEARCH STRIP
-         ========================================================================= */}
-      <div className="p-3 bg-card border rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xs">
-        {/* Search */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search by bill #, supplier name, particulars..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-1.5 text-xs bg-background border rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"
-          />
-        </div>
-
-        {/* Status Filter Tabs & Supplier Dropdown */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Status Tabs */}
-          <div className="flex items-center rounded-xl bg-secondary p-0.5 border text-xs font-semibold">
-            <button
-              onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                statusFilter === 'ALL'
-                  ? 'bg-card text-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              All Bills
-            </button>
-            <button
-              onClick={() => setStatusFilter('UNPAID')}
-              className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                statusFilter === 'UNPAID'
-                  ? 'bg-card text-rose-600 shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Unpaid / Due
-            </button>
-            <button
-              onClick={() => setStatusFilter('PAID')}
-              className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                statusFilter === 'PAID'
-                  ? 'bg-card text-emerald-600 shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Paid
-            </button>
-          </div>
-
-          {/* Supplier Dropdown Filter */}
-          {vendorsList.length > 0 && (
-            <div className="flex items-center gap-1.5 text-xs">
-              <select
-                value={vendorFilter}
-                onChange={e => setVendorFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs bg-background border rounded-xl font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none max-w-[180px] truncate"
+            {canCreateInvoice && (
+              <button
+                type="button"
+                onClick={() => {
+                  loadDropdowns();
+                  resetInvoiceForm();
+                  setIsAddModalOpen(true);
+                }}
+                className={ERP_BTN_PRIMARY}
               >
-                <option value="ALL">All Suppliers</option>
-                {vendorsList.map(v => {
-                  const vId = v._id || v.id;
-                  return (
-                    <option key={vId} value={vId}>
-                      {v.name}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          )}
+                <Plus className="w-4 h-4" />
+                <span>Add Equipment Bill</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
-          {(statusFilter !== 'ALL' || vendorFilter !== 'ALL' || search) && (
-            <button
-              onClick={() => {
-                setStatusFilter('ALL');
-                setVendorFilter('ALL');
-                setSearch('');
-              }}
-              className="px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground font-semibold rounded-lg hover:bg-muted cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <KpiStatCard
+          label="Total Invoiced (Material Bills)"
+          value={formatINR(totalBilledPaise)}
+          subtext={`${invoices.length} supplier ${invoices.length === 1 ? 'bill' : 'bills'} recorded`}
+          icon={<Receipt className="w-4 h-4 text-indigo-500" />}
+        />
+        <KpiStatCard
+          label="Disbursed to Suppliers"
+          value={formatINR(totalPaidPaise)}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          subtext="Bank transfers / payouts released"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="Outstanding Supplier Dues"
+          value={formatINR(totalBalanceDuePaise)}
+          valueClassName="text-rose-600 dark:text-rose-400"
+          subtext="Pending supplier payments to clear"
+          icon={<AlertCircle className="w-4 h-4 text-rose-500" />}
+        />
       </div>
+
+      <FilterBar
+        tabs={[
+          { id: 'ALL', label: 'All Bills' },
+          { id: 'UNPAID', label: 'Unpaid / Due' },
+          { id: 'PAID', label: 'Paid' }
+        ]}
+        activeTab={statusFilter}
+        onTabChange={tab => setStatusFilter(tab as any)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by bill #, supplier name, particulars..."
+        filters={
+          vendorsList.length > 0 ? (
+            <select
+              value={vendorFilter}
+              onChange={e => setVendorFilter(e.target.value)}
+              className={`${ERP_SELECT_CLASS} max-w-[180px] truncate`}
+            >
+              <option value="ALL">All Suppliers</option>
+              {vendorsList.map(v => {
+                const vId = v._id || v.id;
+                return (
+                  <option key={vId} value={vId}>
+                    {v.name}
+                  </option>
+                );
+              })}
+            </select>
+          ) : undefined
+        }
+        hasActiveFilters={Boolean(statusFilter !== 'ALL' || vendorFilter !== 'ALL' || search)}
+        onReset={() => {
+          setStatusFilter('ALL');
+          setVendorFilter('ALL');
+          setSearch('');
+        }}
+      />
 
       {/* =========================================================================
           NOTIFICATIONS
          ========================================================================= */}
       {actionSuccess && (
-        <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-2xs">
+        <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{actionSuccess}</span>
@@ -859,7 +775,7 @@ export function VendorInvoicesPage() {
       {/* =========================================================================
           VENDOR BILLS LEDGER TABLE
          ========================================================================= */}
-      <div className="rounded-2xl border bg-card overflow-hidden shadow-xs">
+      <div className="rounded-2xl border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-secondary/40 text-muted-foreground border-b text-[11px] font-bold uppercase tracking-wider">
@@ -990,7 +906,7 @@ export function VendorInvoicesPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenPayModal(inv)}
-                              className="px-2.5 py-1 text-[11px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-2xs cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1 text-[11px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-sm cursor-pointer flex items-center gap-1"
                               title="Pay / Disburse to supplier"
                             >
                               <CreditCard className="w-3 h-3" />
@@ -1037,7 +953,7 @@ export function VendorInvoicesPage() {
           MODAL 1: ADD SUPPLIER PURCHASE BILL (OUTFLOW)
          ========================================================================= */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 !mt-0 !m-0">
           <div className="w-full max-w-lg bg-card rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto !mt-0 !m-0">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
@@ -1090,7 +1006,7 @@ export function VendorInvoicesPage() {
                       disabled={vendorsList.length === 0}
                       className={`px-2 py-0.5 rounded cursor-pointer ${
                         vendorMode === 'EXISTING'
-                          ? 'bg-card text-foreground font-bold shadow-2xs'
+                          ? 'bg-card text-foreground font-bold shadow-sm'
                           : 'text-muted-foreground'
                       } ${vendorsList.length === 0 ? 'opacity-40 cursor-not-allowed' : ''}`}
                     >
@@ -1101,7 +1017,7 @@ export function VendorInvoicesPage() {
                       onClick={() => setVendorMode('NEW')}
                       className={`px-2 py-0.5 rounded cursor-pointer ${
                         vendorMode === 'NEW'
-                          ? 'bg-amber-600 text-white font-bold shadow-2xs'
+                          ? 'bg-amber-600 text-white font-bold shadow-sm'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -1431,7 +1347,7 @@ export function VendorInvoicesPage() {
                           onClick={() => applyGSTRate(p.rate)}
                           className={`px-2 py-0.5 rounded cursor-pointer transition ${
                             isActive
-                              ? 'bg-amber-600 text-white font-bold shadow-2xs'
+                              ? 'bg-amber-600 text-white font-bold shadow-sm'
                               : 'bg-card border text-muted-foreground hover:text-foreground hover:bg-muted font-medium'
                           }`}
                           title={p.title}
@@ -1533,7 +1449,7 @@ export function VendorInvoicesPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Recording...' : '+ Record Equipment Bill'}
                 </button>
@@ -1547,7 +1463,7 @@ export function VendorInvoicesPage() {
           MODAL 2: DISBURSE VENDOR PAYMENT (OUTFLOW)
          ========================================================================= */}
       {isPayModalOpen && selectedPayInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 !mt-0 !m-0">
           <div className="w-full max-w-md bg-card rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto !mt-0 !m-0">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
@@ -1699,7 +1615,7 @@ export function VendorInvoicesPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Disbursing...' : 'Confirm Bank Payout'}
                 </button>
@@ -1713,7 +1629,7 @@ export function VendorInvoicesPage() {
           MODAL 3: VIEW SUPPLIER BILL DETAILS
          ========================================================================= */}
       {isDetailModalOpen && selectedDetailInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 !mt-0 !m-0">
           <div className="w-full max-w-lg bg-card rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto !mt-0 !m-0">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
@@ -1841,7 +1757,7 @@ export function VendorInvoicesPage() {
                     setIsDetailModalOpen(false);
                     handleOpenPayModal(selectedDetailInvoice);
                   }}
-                  className="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs cursor-pointer flex items-center gap-1"
+                  className="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer flex items-center gap-1"
                 >
                   <CreditCard className="w-3.5 h-3.5" />
                   <span>Disburse Balance {formatINR(selectedDetailInvoice.balancePayablePaise)}</span>
@@ -1867,7 +1783,7 @@ export function VendorInvoicesPage() {
           MODAL 4: DELETE INVOICE CONFIRMATION
          ========================================================================= */}
       {deleteTargetInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 !mt-0 !m-0">
           <div className="w-full max-w-sm bg-card rounded-2xl border shadow-2xl p-5 space-y-4 !mt-0 !m-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
@@ -1900,7 +1816,7 @@ export function VendorInvoicesPage() {
                 type="button"
                 disabled={submitting}
                 onClick={confirmDeleteInvoice}
-                className="px-4 py-1.5 text-xs rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 text-xs rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {submitting ? 'Deleting...' : 'Yes, Delete Bill'}
               </button>

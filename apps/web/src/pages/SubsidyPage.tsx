@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Landmark,
-  Search,
   CheckCircle2,
   AlertCircle,
   ChevronLeft,
@@ -26,6 +25,14 @@ import {
   Upload
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface SubsidyRecord {
   _id: string;
@@ -486,260 +493,193 @@ export const SubsidyPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 rounded-xl bg-solar-500/10 text-solar-600 border border-solar-500/20">
-              <Landmark className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl font-extrabold text-foreground tracking-tight">
-              Government Subsidy &amp; DBT Registry
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              Accounts &amp; DBT
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Track PM Surya Ghar Muft Bijli Yojana &amp; State Rooftop Subsidies, DISCOM sanctions, and Direct Benefit Transfer (DBT) credits.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Government Subsidy & DBT Registry"
+        badge={
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            Accounts &amp; DBT
+          </span>
+        }
+        subtitle="Track PM Surya Ghar Muft Bijli Yojana & State Rooftop Subsidies, DISCOM sanctions, and Direct Benefit Transfer (DBT) credits."
+        icon={<Landmark className="w-5 h-5" />}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setCsvPayload(null);
+                setCsvPreview(null);
+                setCsvError(null);
+                setIsCsvModalOpen(true);
+              }}
+              className={ERP_BTN_SECONDARY}
+            >
+              <Upload className="w-4 h-4" />
+              <span>Import CSV (32-Col)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const headers = [
+                  'Serial Number', 'Application Submitted Date', 'Current Status of Application',
+                  'Consumer Name', 'Mobile No. of Consumer', 'Email of Consumer', 'Consumer Address',
+                  'District Name', 'State Name', 'Consumer Number', 'Vendor Selection Date By Consumer',
+                  'Vendor Consent Date', 'Proposed PV Capacity (kWp)', 'Loan Taken (Yes/No)',
+                  'Loan Application Date', 'Loan Applied at Bank', 'Loan Status : Pending/ Sanctioned/Rejected',
+                  'Loan Sanctioned date', 'Loan Disbursed Date (First Tranche)', 'Loan Disbursed Amount (First Tranche)',
+                  'Loan First Tranche Disbursal UTR', 'Loan Disbursed Date (Second Tranche)',
+                  'Loan Disbursed Amount (Second Tranche)', 'Loan Second Tranche Disbursal UTR',
+                  'Solar Plant Installation Date', 'PV Module Make', 'Module Capacity (WP)',
+                  'Module Quantity', 'Inverter Capacity (kW)', 'Inverter Make', 'Inspection Date', 'Subsidy Redeem Date'
+                ];
+                const rows = subsidies.map((r: any, idx: number) => [
+                  idx + 1,
+                  r.submittedAt ? new Date(r.submittedAt).toLocaleDateString('en-IN') : '',
+                  r.status || '',
+                  r.customerId?.name || '',
+                  r.customerId?.phone || r.customerId?.primaryPhone || '',
+                  r.customerId?.email || '',
+                  r.customerId?.billingAddress?.addressLine1 || '',
+                  r.customerId?.billingAddress?.city || '',
+                  r.customerId?.billingAddress?.state || '',
+                  r.consumerNumber || '',
+                  '', '', r.proposedCapacityKwp || '', 'No',
+                  '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
+                ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+                const csv = [headers.join(','), ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `PM-Surya-Ghar-MIS-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className={ERP_BTN_SECONDARY}
+            >
+              <Download className="w-4 h-4" />
+              <span>MIS Export (CSV)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenRegisterModal}
+              className={ERP_BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" />
+              <span>Register Subsidy Claim</span>
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setCsvPayload(null);
-              setCsvPreview(null);
-              setCsvError(null);
-              setIsCsvModalOpen(true);
-            }}
-            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl border border-blue-600 text-blue-700 hover:bg-blue-50 font-bold text-xs transition cursor-pointer"
-          >
-            <Upload className="w-4 h-4" />
-            <span>Import CSV (32-Col)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const headers = [
-                'Serial Number', 'Application Submitted Date', 'Current Status of Application',
-                'Consumer Name', 'Mobile No. of Consumer', 'Email of Consumer', 'Consumer Address',
-                'District Name', 'State Name', 'Consumer Number', 'Vendor Selection Date By Consumer',
-                'Vendor Consent Date', 'Proposed PV Capacity (kWp)', 'Loan Taken (Yes/No)',
-                'Loan Application Date', 'Loan Applied at Bank', 'Loan Status : Pending/ Sanctioned/Rejected',
-                'Loan Sanctioned date', 'Loan Disbursed Date (First Tranche)', 'Loan Disbursed Amount (First Tranche)',
-                'Loan First Tranche Disbursal UTR', 'Loan Disbursed Date (Second Tranche)',
-                'Loan Disbursed Amount (Second Tranche)', 'Loan Second Tranche Disbursal UTR',
-                'Solar Plant Installation Date', 'PV Module Make', 'Module Capacity (WP)',
-                'Module Quantity', 'Inverter Capacity (kW)', 'Inverter Make', 'Inspection Date', 'Subsidy Redeem Date'
-              ];
-              const rows = records.map((r: any, idx: number) => [
-                idx + 1,
-                r.submittedAt ? new Date(r.submittedAt).toLocaleDateString('en-IN') : '',
-                r.status || '',
-                r.customerId?.name || '',
-                r.customerId?.phone || r.customerId?.primaryPhone || '',
-                r.customerId?.email || '',
-                r.customerId?.billingAddress?.addressLine1 || '',
-                r.customerId?.billingAddress?.city || '',
-                r.customerId?.billingAddress?.state || '',
-                r.consumerNumber || '',
-                '', '', r.proposedCapacityKwp || '', 'No',
-                '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
-              ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-              const csv = [headers.join(','), ...rows].join('\n');
-              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `PM-Surya-Ghar-MIS-${new Date().toISOString().slice(0, 10)}.csv`;
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
-            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs transition cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            <span>MIS Export (CSV)</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenRegisterModal}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-md transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Register Subsidy Claim</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. Success Alert */}
       {actionSuccess && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-xs">
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-sm">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span className="font-semibold">{actionSuccess}</span>
           </div>
-          <button onClick={() => setActionSuccess(null)} className="font-bold cursor-pointer">
+          <button type="button" onClick={() => setActionSuccess(null)} className="font-bold cursor-pointer">
             ✕
           </button>
         </div>
       )}
 
-      {/* 3. Financial Summary KPI Cards (Clickable & Accounts-Focused) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <button
-          type="button"
+        <KpiStatCard
+          label="Total Claims"
+          value={totalClaimsCount}
+          subtext={`Total Value: ${formatRupees(totalRequestedPaise)}`}
+          icon={<Landmark className="w-4 h-4 text-solar-500" />}
+          active={statusFilter === ''}
           onClick={() => {
             setStatusFilter('');
             setSchemeFilter('');
           }}
-          className={`text-left bg-card border rounded-2xl p-4 shadow-xs space-y-1 cursor-pointer transition hover:border-solar-500/60 ${
-            statusFilter === '' ? 'ring-2 ring-solar-500/30 border-solar-500/50' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Total Claims</span>
-            <Landmark className="w-4 h-4 text-solar-600" />
-          </div>
-          <p className="text-2xl font-black text-foreground tracking-tight">{totalClaimsCount}</p>
-          <span className="text-[11px] text-muted-foreground">
-            Total Value: {formatRupees(totalRequestedPaise)}
-          </span>
-        </button>
-
-        <button
-          type="button"
+        />
+        <KpiStatCard
+          label="Pending / In Process"
+          value={subsidies.filter(s => !['SANCTIONED', 'PARTIALLY_DISBURSED', 'FULLY_DISBURSED', 'REJECTED'].includes(s.status)).length}
+          valueClassName="text-amber-600 dark:text-amber-400"
+          subtext="Awaiting DISCOM Sanction"
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+          active={statusFilter === 'PENDING'}
           onClick={() => setStatusFilter(statusFilter === 'PENDING' ? '' : 'PENDING')}
-          className={`text-left bg-card border rounded-2xl p-4 shadow-xs space-y-1 cursor-pointer transition hover:border-amber-500/60 ${
-            statusFilter === 'PENDING' ? 'ring-2 ring-amber-500/40 border-amber-500/50 bg-amber-500/5' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Pending / In Process</span>
-            <Clock className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-black text-amber-700 dark:text-amber-400 tracking-tight">
-            {subsidies.filter(s => !['SANCTIONED', 'PARTIALLY_DISBURSED', 'FULLY_DISBURSED', 'REJECTED'].includes(s.status)).length}
-          </p>
-          <span className="text-[11px] text-muted-foreground">Awaiting DISCOM Sanction</span>
-        </button>
-
-        <button
-          type="button"
+        />
+        <KpiStatCard
+          label="Sanctioned Amount"
+          value={formatRupees(totalSanctionedPaise)}
+          valueClassName="text-blue-600 dark:text-blue-400"
+          subtext="Approved by MNRE/Govt"
+          icon={<TrendingUp className="w-4 h-4 text-blue-500" />}
+          active={statusFilter === 'SANCTIONED'}
           onClick={() => setStatusFilter(statusFilter === 'SANCTIONED' ? '' : 'SANCTIONED')}
-          className={`text-left bg-card border rounded-2xl p-4 shadow-xs space-y-1 cursor-pointer transition hover:border-blue-500/60 ${
-            statusFilter === 'SANCTIONED' ? 'ring-2 ring-blue-500/40 border-blue-500/50 bg-blue-500/5' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Sanctioned Amount</span>
-            <TrendingUp className="w-4 h-4 text-blue-600" />
-          </div>
-          <p className="text-2xl font-black text-blue-700 dark:text-blue-400 tracking-tight">
-            {formatRupees(totalSanctionedPaise)}
-          </p>
-          <span className="text-[11px] text-muted-foreground">Approved by MNRE/Govt</span>
-        </button>
-
-        <button
-          type="button"
+        />
+        <KpiStatCard
+          label="DBT Credited to Clients"
+          value={formatRupees(totalDisbursedPaise)}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          subtext="Transferred to Bank Accounts"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+          active={statusFilter === 'FULLY_DISBURSED'}
           onClick={() => setStatusFilter(statusFilter === 'FULLY_DISBURSED' ? '' : 'FULLY_DISBURSED')}
-          className={`text-left bg-card border rounded-2xl p-4 shadow-xs space-y-1 cursor-pointer transition hover:border-emerald-500/60 ${
-            statusFilter === 'FULLY_DISBURSED' ? 'ring-2 ring-emerald-500/40 border-emerald-500/50 bg-emerald-500/5' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">DBT Credited to Clients</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight">
-            {formatRupees(totalDisbursedPaise)}
-          </p>
-          <span className="text-[11px] text-muted-foreground">Transferred to Bank Accounts</span>
-        </button>
+        />
       </div>
 
-      {/* 4. Unified Simple Filter Bar (No clutter, No confusing tabs) */}
-      <div className="bg-card border rounded-2xl p-3 shadow-xs flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search consumer name, application #, portal reg #, or UTR..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-background border rounded-xl focus:outline-none focus:ring-2 focus:ring-solar-500/20 text-foreground"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search consumer name, application #, portal reg #, or UTR..."
+        hasActiveFilters={Boolean(statusFilter || schemeFilter || searchTerm)}
+        onReset={() => {
+          setStatusFilter('');
+          setSchemeFilter('');
+          setSearchTerm('');
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
             >
-              ✕
-            </button>
-          )}
-        </div>
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending Sanction / In Process</option>
+              <option value="SANCTIONED">Sanctioned (Approved)</option>
+              <option value="FULLY_DISBURSED">DBT Credited</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
 
-        <div className="flex items-center space-x-2">
-          <select
-            value={statusFilter}
-            onChange={e => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-2 text-xs bg-background border rounded-xl focus:outline-none text-foreground font-medium"
-          >
-            <option value="">All Statuses</option>
-            <option value="PENDING">Pending Sanction / In Process</option>
-            <option value="SANCTIONED">Sanctioned (Approved)</option>
-            <option value="FULLY_DISBURSED">DBT Credited</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
+            <select
+              value={schemeFilter}
+              onChange={e => {
+                setSchemeFilter(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Schemes</option>
+              <option value="PM Surya">PM Surya Ghar Yojana</option>
+              <option value="State">State Rooftop Subsidy</option>
+            </select>
 
-          <select
-            value={schemeFilter}
-            onChange={e => {
-              setSchemeFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-2 text-xs bg-background border rounded-xl focus:outline-none text-foreground font-medium"
-          >
-            <option value="">All Schemes</option>
-            <option value="PM Surya">PM Surya Ghar Yojana</option>
-            <option value="State">State Rooftop Subsidy</option>
-          </select>
-
-          {(statusFilter || schemeFilter || searchTerm) && (
             <button
               type="button"
-              onClick={() => {
-                setStatusFilter('');
-                setSchemeFilter('');
-                setSearchTerm('');
-              }}
-              className="px-2.5 py-2 text-xs font-bold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl transition cursor-pointer flex items-center space-x-1"
-              title="Reset all filters"
+              onClick={fetchSubsidies}
+              title="Refresh"
+              className={ERP_BTN_SECONDARY}
             >
-              <X className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={fetchSubsidies}
-            title="Refresh"
-            className="p-2 rounded-xl border bg-background hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* 5. Subsidies Table */}
-      <div className="bg-card border rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-card border rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-muted-foreground flex flex-col items-center justify-center space-y-2">
             <RefreshCw className="w-5 h-5 animate-spin text-solar-500" />
@@ -772,7 +712,7 @@ export const SubsidyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenRegisterModal}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-xs cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Register First Claim</span>
@@ -786,9 +726,9 @@ export const SubsidyPage: React.FC = () => {
                 <tr className="border-b bg-muted/40 text-muted-foreground font-semibold">
                   <th className="py-3 px-4">Consumer &amp; Site</th>
                   <th className="py-3 px-4">Portal Application #</th>
-                  <th className="py-3 px-4">Capacity</th>
-                  <th className="py-3 px-4">Claimed Subsidy</th>
-                  <th className="py-3 px-4">Sanction Status</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Capacity</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Claimed Subsidy</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Sanction Status</th>
                   <th className="py-3 px-4">DBT Disbursal</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -825,12 +765,12 @@ export const SubsidyPage: React.FC = () => {
                       </td>
 
                       {/* Capacity */}
-                      <td className="py-3 px-4 font-mono font-semibold text-foreground">
+                      <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
                         {sub.systemCapacityKw || 3} kWp
                       </td>
 
                       {/* Claimed Subsidy */}
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                         <span className="font-black text-foreground">
                           {formatRupees(sub.requestedAmountPaise)}
                         </span>
@@ -886,13 +826,13 @@ export const SubsidyPage: React.FC = () => {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end space-x-2">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
                           {!isSanctioned && sub.status !== 'REJECTED' && (
                             <button
                               type="button"
                               onClick={() => handleOpenSanctionModal(sub)}
-                              className="px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm transition cursor-pointer whitespace-nowrap"
                             >
                               Record Sanction
                             </button>
@@ -902,7 +842,7 @@ export const SubsidyPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenDisburseModal(sub)}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer whitespace-nowrap"
                             >
                               Record DBT Credit
                             </button>
@@ -911,7 +851,7 @@ export const SubsidyPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleOpenDetailModal(sub)}
-                            className="px-2.5 py-1 rounded-lg border bg-muted/60 hover:bg-muted text-foreground font-semibold text-xs transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg border bg-muted/60 hover:bg-muted text-foreground font-semibold text-xs transition cursor-pointer whitespace-nowrap"
                           >
                             Details
                           </button>
@@ -956,7 +896,7 @@ export const SubsidyPage: React.FC = () => {
       {/* 1. REGISTER SUBSIDY CLAIM MODAL                          */}
       {/* ========================================================= */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-card border rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center space-x-2">
@@ -1141,7 +1081,7 @@ export const SubsidyPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submittingRegister}
-                    className="px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
                   >
                     {submittingRegister ? 'Registering...' : 'Register Subsidy Claim'}
                   </button>
@@ -1156,7 +1096,7 @@ export const SubsidyPage: React.FC = () => {
       {/* 2. RECORD SANCTION MODAL                                 */}
       {/* ========================================================= */}
       {isSanctionModalOpen && selectedSubsidy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-card border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
@@ -1255,7 +1195,7 @@ export const SubsidyPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingSanction}
-                  className="px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submittingSanction ? 'Recording...' : 'Confirm Sanction'}
                 </button>
@@ -1269,7 +1209,7 @@ export const SubsidyPage: React.FC = () => {
       {/* 3. RECORD DBT DISBURSAL MODAL                            */}
       {/* ========================================================= */}
       {isDisburseModalOpen && selectedSubsidy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-card border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
@@ -1368,7 +1308,7 @@ export const SubsidyPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingDisburse}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submittingDisburse ? 'Saving...' : 'Confirm DBT Credit'}
                 </button>
@@ -1382,7 +1322,7 @@ export const SubsidyPage: React.FC = () => {
       {/* 4. APPLICATION DETAILS MODAL                             */}
       {/* ========================================================= */}
       {isDetailModalOpen && selectedSubsidy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-card border rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
@@ -1551,7 +1491,7 @@ export const SubsidyPage: React.FC = () => {
         </div>
       )}
       {isCsvModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-card border rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-bold text-foreground">Import PM Surya Ghar 32-Column CSV</h3>

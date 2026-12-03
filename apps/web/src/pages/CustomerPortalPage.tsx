@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../lib/api.js';
+import { PageHeader, ERP_BTN_SECONDARY } from '../components/ui/index.js';
 
 interface ProjectSummary {
   id: string;
@@ -772,72 +773,63 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Top Banner & Header */}
-      <div className="bg-card border rounded-xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-xl bg-solar-500/10 border border-solar-500/30 flex items-center justify-center text-solar-600">
-            <Sun className="w-7 h-7 text-solar-500" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Customer Portal Hub
-              </h1>
-              {dashboardData?.customer?.name && (
-                <span className="text-xs font-medium text-muted-foreground">
-                  ({dashboardData.customer.name})
-                </span>
-              )}
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                Verified Client
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Live installation progress, commercial proposals, payment receipts, warranties, and
-              notification center.
-            </p>
-          </div>
-        </div>
-
-        {/* Quick Notification Indicator & Refresh */}
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={() => {
-              setActiveTab('NOTIFICATIONS');
-            }}
-            className="relative px-3 py-2 rounded-lg border bg-background hover:bg-muted/50 text-foreground flex items-center space-x-2 text-xs font-semibold transition-colors"
-          >
-            <Bell className="w-4 h-4 text-muted-foreground" />
-            <span>Alerts</span>
-            {unreadCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-solar-500 text-white shadow-sm">
-                {unreadCount}
+      <PageHeader
+        title="Customer Portal Hub"
+        badge={
+          <div className="flex items-center gap-2">
+            {dashboardData?.customer?.name && (
+              <span className="text-xs font-medium text-muted-foreground">
+                ({dashboardData.customer.name})
               </span>
             )}
-          </button>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              Verified Client
+            </span>
+          </div>
+        }
+        subtitle="Live installation progress, commercial proposals, payment receipts, warranties, and notification center."
+        icon={<Sun className="w-6 h-6 text-solar-500" />}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setActiveTab('NOTIFICATIONS')}
+              className={`relative ${ERP_BTN_SECONDARY}`}
+            >
+              <Bell className="w-4 h-4 text-muted-foreground" />
+              <span>Alerts</span>
+              {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-solar-500 text-white shadow-sm">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
 
-          <button
-            onClick={() => {
-              if (activeTab === 'DASHBOARD') fetchDashboardData();
-              else fetchTabData(activeTab);
-            }}
-            disabled={loading}
-            className="px-3 py-2 rounded-lg border bg-background hover:bg-muted/50 text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center space-x-1.5 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTab === 'DASHBOARD') fetchDashboardData();
+                else fetchTabData(activeTab);
+              }}
+              disabled={loading}
+              className={ERP_BTN_SECONDARY}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
 
-          <button
-            onClick={handleCustomerLogout}
-            className="px-3 py-2 rounded-lg border bg-background hover:bg-rose-500/10 hover:text-rose-600 text-muted-foreground text-xs font-semibold flex items-center space-x-1.5 transition-colors"
-            title="Sign Out of Customer Portal"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={handleCustomerLogout}
+              className={`${ERP_BTN_SECONDARY} hover:!bg-rose-500/10 hover:!text-rose-600`}
+              title="Sign Out of Customer Portal"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Global Alerts */}
       {error && (
@@ -2214,10 +2206,10 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
                     <tr className="bg-muted/40 border-b text-muted-foreground font-semibold text-xs uppercase tracking-wider">
                       <th className="py-3 px-4">Document Details</th>
                       <th className="py-3 px-4">Category</th>
-                      <th className="py-3 px-4">Version</th>
-                      <th className="py-3 px-4">File Size</th>
-                      <th className="py-3 px-4">Published Date</th>
-                      <th className="py-3 px-4 text-right">Download</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Version</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">File Size</th>
+                      <th className="py-3 px-4 whitespace-nowrap">Published Date</th>
+                      <th className="py-3 px-4 text-right whitespace-nowrap">Download</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -2243,19 +2235,19 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
                             </span>
                           </td>
 
-                          <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
+                          <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
                             v{doc.version || 1}
                           </td>
 
-                          <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
+                          <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs text-muted-foreground whitespace-nowrap">
                             {sizeMb} MB
                           </td>
 
-                          <td className="py-3.5 px-4 text-xs text-muted-foreground">
+                          <td className="py-3.5 px-4 text-xs text-muted-foreground whitespace-nowrap">
                             {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : 'N/A'}
                           </td>
 
-                          <td className="py-3.5 px-4 text-right">
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
                             <button
                               onClick={() => handleDownloadCustomerDoc(doc._id || doc.id)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-solar-500 hover:bg-solar-600 text-white rounded-lg text-xs font-semibold transition shadow-sm"

@@ -565,7 +565,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   return (
     <div className="min-h-screen bg-muted/20 pb-16">
       {/* Clean, Simple Top Navigation Header */}
-      <div className="bg-card border-b border-border shadow-2xs sticky top-0 z-30 backdrop-blur-md bg-card/95">
+      <div className="bg-card border-b border-border shadow-sm sticky top-0 z-30 backdrop-blur-md bg-card/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between gap-4">
             {/* Title Block */}
@@ -589,7 +589,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                 type="button"
                 onClick={handleOpenPdfPreview}
                 disabled={generatingPdf}
-                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground font-bold text-xs rounded-xl shadow-2xs transition inline-flex items-center space-x-1.5 border border-border cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center space-x-1.5 border border-border cursor-pointer disabled:opacity-50"
               >
                 {generatingPdf ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-solar-500" />
@@ -603,7 +603,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={generatingPdf}
-                className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition inline-flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
               >
                 {generatingPdf ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -618,7 +618,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                 onClick={handleSaveTemplateToVault}
                 disabled={isSavingToVault || !selectedCustomer}
                 title={!selectedCustomer ? 'Please select a customer below to enable saving to vault' : undefined}
-                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition inline-flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSavingToVault ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -651,7 +651,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-4">
         {/* Horizontal Toolbar Card: Template Dropdown & Customer Selector */}
-        <div className="bg-card border border-border rounded-xl p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="bg-card border border-border rounded-xl p-3 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
             {/* Template Selector with Label */}
             <div className="flex items-center space-x-2 flex-1 min-w-0">
@@ -661,7 +661,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
               <select
                 value={isSolarAgreement ? 'SOLAR_AGREEMENT' : selectedTemplateId}
                 onChange={e => setSelectedTemplateId(e.target.value)}
-                className="w-full px-3 py-1.5 text-xs font-bold bg-background border border-border rounded-lg focus:ring-2 focus:ring-solar-500 text-foreground cursor-pointer shadow-2xs"
+                className="w-full px-3 py-1.5 text-xs font-bold bg-background border border-border rounded-lg focus:ring-2 focus:ring-solar-500 text-foreground cursor-pointer shadow-sm"
               >
                 {availableTemplates.map(tpl => (
                   <option key={tpl.id} value={tpl.id}>
@@ -685,7 +685,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                     const match = customers.find(c => (c._id || c.id) === val);
                     setSelectedCustomer(match || null);
                   }}
-                  className="w-full px-3 py-1.5 text-xs bg-background border border-border rounded-lg focus:ring-2 focus:ring-solar-500 text-foreground cursor-pointer shadow-2xs font-medium disabled:opacity-50"
+                  className="w-full px-3 py-1.5 text-xs bg-background border border-border rounded-lg focus:ring-2 focus:ring-solar-500 text-foreground cursor-pointer shadow-sm font-medium disabled:opacity-50"
                 >
                   <option value="">{loadingCustomers ? 'Loading...' : '-- Manual Entry / Select Customer --'}</option>
                   {customers.map(c => (
@@ -721,7 +721,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
           {/* LEFT COLUMN: COMPACT DYNAMIC CUSTOMER EDITABLE FORM       */}
           {/* ========================================================= */}
           <div className="w-full md:w-[350px] xl:w-[380px] shrink-0 space-y-4">
-            <div className="bg-card border border-border rounded-2xl p-4 sm:p-4.5 shadow-2xs space-y-4">
+            <div className="bg-card border border-border rounded-2xl p-4 sm:p-4.5 shadow-sm space-y-4">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center space-x-2">
@@ -1734,7 +1734,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
           {/* RIGHT COLUMN: LIVE AUTHENTIC MULTI-PAGE DOCUMENT CANVAS   */}
           {/* ========================================================= */}
           <div className="flex-1 min-w-0 space-y-4 w-full">
-            <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+            <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
               {/* Header Info Banner */}
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center space-x-2">
@@ -2851,7 +2851,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       {/* FULLSCREEN HIGH-RESOLUTION PDF PREVIEW MODAL              */}
       {/* ========================================================= */}
       {pdfPreviewModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 animate-fadeIn">
           <div className="bg-card w-full max-w-5xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border">
             {/* Modal Header */}
             <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-card shrink-0">
@@ -2873,7 +2873,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-2xs transition inline-flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>

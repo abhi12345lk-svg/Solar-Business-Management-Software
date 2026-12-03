@@ -177,13 +177,13 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
       {/* =========================================================================
           PART 1: SALES QUICK ACTION LAUNCHPAD (Strictly Sales Modules)
          ========================================================================= */}
-      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-card border shadow-xs">
+      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-card border shadow-sm">
         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-2 shrink-0">
           Sales Actions:
         </span>
         <Link
           to="/leads"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-solar-500 hover:bg-solar-600 text-slate-950 text-xs font-bold shadow-xs transition-all"
+          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-solar-500 hover:bg-solar-600 text-slate-950 text-xs font-bold shadow-sm transition-all"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>New Lead</span>
@@ -283,7 +283,7 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
       {/* =========================================================================
           PART 3: 6-STAGE CRM LEAD CONVERSION FUNNEL
          ========================================================================= */}
-      <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
           <div>
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -340,7 +340,7 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
          ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column: Recent Quotations & Proposals */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -447,7 +447,7 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
         </div>
 
         {/* Right Column: Confirmed Sales Orders */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">

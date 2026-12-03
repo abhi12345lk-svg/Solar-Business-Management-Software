@@ -57,12 +57,35 @@
     @apply bg-background text-foreground antialiased min-h-screen font-sans;
     -webkit-tap-highlight-color: transparent;
   }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  table thead th {
+    @apply align-middle whitespace-nowrap font-semibold text-xs uppercase tracking-wider text-muted-foreground;
+  }
+  table tbody td {
+    @apply align-middle text-sm;
+  }
+  table tbody td.text-right,
+  table thead th.text-right {
+    text-align: right;
+    white-space: nowrap;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select {
+    min-height: 2.25rem;
+  }
+  label {
+    @apply font-medium;
+  }
 }
 
 @layer components {
   /* Enterprise ERP Card Layout */
   .erp-card {
-    @apply bg-card border border-border/80 rounded-xl shadow-xs transition-shadow;
+    @apply bg-card border border-border/80 rounded-xl shadow-sm transition-shadow;
   }
 
   .erp-card-header {
@@ -87,7 +110,7 @@
 
   /* Responsive Modal Container */
   .erp-modal-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs;
+    @apply fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm;
   }
 
   .erp-modal-box {

@@ -529,7 +529,7 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                         {disp.status === 'DISPATCHED' && (
                           <button
                             onClick={() => handleMarkInTransit(disp)}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded bg-amber-600 text-white hover:bg-amber-700 shadow-xs cursor-pointer"
+                            className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded bg-amber-600 text-white hover:bg-amber-700 shadow-sm cursor-pointer"
                           >
                             <Truck className="w-3.5 h-3.5 mr-1" />
                             Mark In Transit
@@ -542,7 +542,7 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                               setDeliveryNotes('');
                               setAcknowledgeModalOpen(true);
                             }}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs cursor-pointer"
+                            className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer"
                           >
                             <PackageCheck className="w-3.5 h-3.5 mr-1" />
                             Acknowledge Delivery

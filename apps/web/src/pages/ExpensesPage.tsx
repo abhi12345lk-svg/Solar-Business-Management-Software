@@ -15,7 +15,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Receipt,
-  Search,
   Plus,
   CheckCircle2,
   AlertCircle,
@@ -34,6 +33,14 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface ExpenseRecord {
   _id: string;
@@ -519,55 +526,57 @@ export const ExpensesPage: React.FC = () => {
   const isAboveThreshold = basePaisePreview > 500000;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center">
-            <Receipt className="w-6 h-6 mr-2 text-solar-600" />
-            <span>Site Expenses &amp; Labor</span>
-            <span className="text-xs ml-2.5 px-2 py-0.5 rounded font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              Site Work &amp; Overheads
-            </span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track direct site costs (Installation labor wages, crane hire, transport, civil works, DISCOM liaison) and overheads.
-          </p>
-        </div>
-        <div className="flex items-center space-x-2 sm:space-x-3">
-          <button
-            onClick={() => fetchExpenses()}
-            disabled={loading}
-            className="p-2 border rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            onClick={handleExportCSV}
-            disabled={expenses.length === 0}
-            className="inline-flex items-center px-3 py-2 border rounded-lg text-sm font-medium hover:bg-muted text-foreground transition-colors disabled:opacity-40 cursor-pointer"
-            title="Export filtered expense register to CSV"
-          >
-            <Download className="w-4 h-4 mr-1.5 text-muted-foreground" /> Export CSV
-          </button>
-          <button
-            onClick={() => setRecordModalOpen(true)}
-            className="inline-flex items-center px-4 py-2 bg-solar-600 text-white rounded-lg text-sm font-medium hover:bg-solar-700 shadow-sm transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-1.5" /> Record Expense
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Site Expenses & Labor"
+        badge={
+          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            Site Work & Overheads
+          </span>
+        }
+        subtitle="Track direct site costs (Installation labor wages, crane hire, transport, civil works, DISCOM liaison) and overheads."
+        icon={<Receipt className="w-6 h-6" />}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => fetchExpenses()}
+              disabled={loading}
+              className={ERP_BTN_SECONDARY}
+              title="Refresh Data"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              disabled={expenses.length === 0}
+              className={ERP_BTN_SECONDARY}
+              title="Export filtered expense register to CSV"
+            >
+              <Download className="w-4 h-4" />
+              <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRecordModalOpen(true)}
+              className={ERP_BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" />
+              <span>Record Expense</span>
+            </button>
+          </>
+        }
+      />
 
-      {/* Notifications */}
       {error && (
         <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm flex items-center justify-between">
           <div className="flex items-center">
             <AlertCircle className="w-5 h-5 mr-2 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="font-bold ml-2 cursor-pointer">
+          <button type="button" onClick={() => setError(null)} className="font-bold ml-2 cursor-pointer">
             ×
           </button>
         </div>
@@ -578,139 +587,110 @@ export const ExpensesPage: React.FC = () => {
             <CheckCircle2 className="w-5 h-5 mr-2 shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg(null)} className="font-bold ml-2 cursor-pointer">
+          <button type="button" onClick={() => setSuccessMsg(null)} className="font-bold ml-2 cursor-pointer">
             ×
           </button>
         </div>
       )}
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border rounded-xl p-5 shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Total Recorded Expenses
-          </span>
-          <p className="text-2xl font-bold text-foreground">{formatPaise(totalAmountPaise)}</p>
-          <p className="text-xs text-muted-foreground">{totalCount} total entries</p>
-        </div>
-
-        <div className="bg-card border rounded-xl p-5 shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider flex items-center">
-            <Clock className="w-3.5 h-3.5 mr-1" /> Pending Approval
-          </span>
-          <p className="text-2xl font-bold text-foreground">{formatPaise(pendingApprovalPaise)}</p>
-          <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-            {pendingApprovalCount} pending manager action
-          </p>
-        </div>
-
-        <div className="bg-card border rounded-xl p-5 shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider flex items-center">
-            <IndianRupee className="w-3.5 h-3.5 mr-1" /> Approved & Unpaid
-          </span>
-          <p className="text-2xl font-bold text-foreground">{formatPaise(approvedUnpaidPaise)}</p>
-          <p className="text-xs text-blue-700 dark:text-blue-400 font-medium">
-            {approvedUnpaidCount} ready for disbursement
-          </p>
-        </div>
-
-        <div className="bg-card border rounded-xl p-5 shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider flex items-center">
-            <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Disbursed / Paid
-          </span>
-          <p className="text-2xl font-bold text-foreground">{formatPaise(paidPaise)}</p>
-          <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{paidCount} transactions completed</p>
-        </div>
+        <KpiStatCard
+          label="Total Recorded Expenses"
+          value={formatPaise(totalAmountPaise)}
+          subtext={`${totalCount} total entries`}
+          icon={<Receipt className="w-4 h-4 text-muted-foreground" />}
+        />
+        <KpiStatCard
+          label="Pending Approval"
+          value={formatPaise(pendingApprovalPaise)}
+          subtext={`${pendingApprovalCount} pending manager action`}
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="Approved & Unpaid"
+          value={formatPaise(approvedUnpaidPaise)}
+          subtext={`${approvedUnpaidCount} ready for disbursement`}
+          icon={<IndianRupee className="w-4 h-4 text-blue-500" />}
+        />
+        <KpiStatCard
+          label="Disbursed / Paid"
+          value={formatPaise(paidPaise)}
+          subtext={`${paidCount} transactions completed`}
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
       </div>
 
-      {/* Filters Bar */}
-      <div className="bg-card border rounded-xl p-4 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
-          <input
-            type="text"
-            placeholder="Search expense #, payee, desc..."
-            value={searchTerm}
-            onChange={e => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-solar-500"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          {/* Category Filter */}
-          <select
-            value={selectedCategory}
-            onChange={e => {
-              setSelectedCategory(e.target.value);
-              setPage(1);
-            }}
-            className="text-sm rounded-lg border bg-background px-3 py-2 text-foreground font-medium"
-            title="Filter by operational category"
-          >
-            <option value="">All Categories</option>
-            {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-
-          {/* Approval Status Filter */}
-          <select
-            value={selectedStatus}
-            onChange={e => {
-              setSelectedStatus(e.target.value);
-              setPage(1);
-            }}
-            className="text-sm rounded-lg border bg-background px-3 py-2 text-foreground font-medium"
-            title="Filter by approval status"
-          >
-            <option value="">All Approval Statuses</option>
-            <option value="PENDING_APPROVAL">Pending Approval</option>
-            <option value="APPROVED">Approved (Awaiting Payment)</option>
-            <option value="PAID">Paid / Completed</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
-
-          {/* Disbursement Status Filter */}
-          <select
-            value={selectedPaymentStatus}
-            onChange={e => {
-              setSelectedPaymentStatus(e.target.value);
-              setPage(1);
-            }}
-            className="text-sm rounded-lg border bg-background px-3 py-2 text-foreground font-medium"
-            title="Filter by disbursement status"
-          >
-            <option value="">All Disbursement States</option>
-            <option value="UNPAID">Unpaid (₹0 paid)</option>
-            <option value="PARTIALLY_PAID">Partially Paid</option>
-            <option value="PAID">Fully Disbursed</option>
-          </select>
-
-          {(searchTerm || selectedCategory || selectedStatus || selectedPaymentStatus) && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedCategory('');
-                setSelectedStatus('');
-                setSelectedPaymentStatus('');
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={val => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
+        searchPlaceholder="Search expense #, payee, desc..."
+        hasActiveFilters={Boolean(searchTerm || selectedCategory || selectedStatus || selectedPaymentStatus)}
+        onReset={() => {
+          setSearchTerm('');
+          setSelectedCategory('');
+          setSelectedStatus('');
+          setSelectedPaymentStatus('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={selectedCategory}
+              onChange={e => {
+                setSelectedCategory(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground border rounded-lg hover:bg-muted transition-colors cursor-pointer"
+              className={ERP_SELECT_CLASS}
+              title="Filter by operational category"
             >
-              Reset Filters
-            </button>
-          )}
-        </div>
-      </div>
+              <option value="">All Categories</option>
+              {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedStatus}
+              onChange={e => {
+                setSelectedStatus(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+              title="Filter by approval status"
+            >
+              <option value="">All Approval Statuses</option>
+              <option value="PENDING_APPROVAL">Pending Approval</option>
+              <option value="APPROVED">Approved (Awaiting Payment)</option>
+              <option value="PAID">Paid / Completed</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+
+            <select
+              value={selectedPaymentStatus}
+              onChange={e => {
+                setSelectedPaymentStatus(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+              title="Filter by disbursement status"
+            >
+              <option value="">All Disbursement States</option>
+              <option value="UNPAID">Unpaid (₹0 paid)</option>
+              <option value="PARTIALLY_PAID">Partially Paid</option>
+              <option value="PAID">Fully Disbursed</option>
+            </select>
+          </>
+        }
+      />
 
       {/* Expense Register Table */}
-      <div className="bg-card border rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-card border rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto -mx-1 sm:mx-0">
           <table className="w-full text-left text-sm text-foreground min-w-[800px]">
             <thead className="bg-muted/50 border-b text-xs uppercase tracking-wider text-muted-foreground font-semibold">
@@ -935,7 +915,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 1: RECORD EXPENSE (WITH LIVE THRESHOLD & VENDOR SELECTION)
          ========================================================================= */}
       {recordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0 overflow-y-auto">
           <div className="bg-card border rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="border-b pb-3 flex items-start justify-between">
               <div>
@@ -1163,7 +1143,7 @@ export const ExpensesPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 bg-solar-600 text-white rounded-xl text-sm font-semibold hover:bg-solar-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="px-4 py-2 bg-solar-600 text-white rounded-xl text-sm font-semibold hover:bg-solar-700 disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {submitting ? 'Recording...' : 'Submit Expense'}
                 </button>
@@ -1177,7 +1157,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 2: APPROVE EXPENSE
          ========================================================================= */}
       {approveModalOpen && activeExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-foreground flex items-center">
               <ShieldCheck className="w-5 h-5 mr-2 text-emerald-600" /> Approve Expense
@@ -1219,7 +1199,7 @@ export const ExpensesPage: React.FC = () => {
                 type="button"
                 disabled={submitting}
                 onClick={handleApprove}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting ? 'Approving...' : 'Confirm Approval'}
               </button>
@@ -1232,7 +1212,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 3: REJECT EXPENSE
          ========================================================================= */}
       {rejectModalOpen && activeExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-foreground flex items-center text-rose-600">
               <Ban className="w-5 h-5 mr-2" /> Reject Expense
@@ -1271,7 +1251,7 @@ export const ExpensesPage: React.FC = () => {
                 type="button"
                 disabled={submitting || !rejectionReason.trim()}
                 onClick={handleReject}
-                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-semibold hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-semibold hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting ? 'Rejecting...' : 'Reject Expense'}
               </button>
@@ -1284,7 +1264,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 4: DISBURSE / PAY EXPENSE
          ========================================================================= */}
       {payModalOpen && activeExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="border-b pb-3">
               <h3 className="text-lg font-bold text-foreground flex items-center">
@@ -1381,7 +1361,7 @@ export const ExpensesPage: React.FC = () => {
                 type="button"
                 disabled={submitting || !paymentForm.paymentReference.trim()}
                 onClick={handleRecordPayment}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting ? 'Recording...' : 'Record Disbursement'}
               </button>
@@ -1394,7 +1374,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 5: CANCEL EXPENSE
          ========================================================================= */}
       {cancelModalOpen && activeExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-foreground flex items-center text-destructive">
               <XCircle className="w-5 h-5 mr-2" /> Cancel Expense
@@ -1433,7 +1413,7 @@ export const ExpensesPage: React.FC = () => {
                 type="button"
                 disabled={submitting || !cancellationReason.trim()}
                 onClick={handleCancel}
-                className="px-4 py-2 bg-destructive text-white rounded-xl text-sm font-semibold hover:bg-destructive/90 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-destructive text-white rounded-xl text-sm font-semibold hover:bg-destructive/90 disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting ? 'Cancelling...' : 'Confirm Cancellation'}
               </button>
@@ -1446,7 +1426,7 @@ export const ExpensesPage: React.FC = () => {
           MODAL 6: DETAIL & AUDIT HISTORY
          ========================================================================= */}
       {detailModalOpen && activeExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0 overflow-y-auto">
           <div className="bg-card border rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div>

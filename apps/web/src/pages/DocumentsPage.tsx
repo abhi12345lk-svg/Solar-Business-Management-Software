@@ -29,6 +29,7 @@ import {
   Camera
 } from 'lucide-react';
 import { apiClient, getFullApiUrl } from '../lib/api.js';
+import { PageHeader } from '../components/ui/index.js';
 import { useAuth } from '../context/AuthContext.js';
 import { PanelType, getDefaultPanelForRole } from '@ins-solar/shared';
 import {
@@ -667,101 +668,98 @@ export const DocumentsPage: React.FC = () => {
   ).length;
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
-      {/* Top Banner / Breadcrumb & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center space-x-3 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-solar-500/10 text-solar-600 flex items-center justify-center font-bold shrink-0">
-            {effectivePanel === PanelType.INSTALLER ? (
-              <Camera className="w-5 h-5" />
-            ) : effectivePanel === PanelType.ACCOUNTS ? (
-              <FileText className="w-5 h-5" />
-            ) : (
-              <FolderLock className="w-5 h-5" />
-            )}
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight whitespace-nowrap">
-                {effectivePanel === PanelType.INSTALLER
-                  ? 'Site Documents'
-                  : effectivePanel === PanelType.SALES
-                  ? 'Customer KYC & Sales Documents'
-                  : effectivePanel === PanelType.ACCOUNTS
-                  ? 'Invoices & Accounts Records'
-                  : 'Document Vault & Compliance'}
-              </h1>
-              <span className="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-solar-500/10 text-solar-700 dark:text-solar-300 border border-solar-200 dark:border-solar-800">
-                {totalCount} Total
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground whitespace-nowrap hidden sm:block mt-0.5">
-              {effectivePanel === PanelType.INSTALLER
-                ? 'Archived 4-point site inspection photos, verified GPS geotags, and DISCOM commissioning reports'
-                : effectivePanel === PanelType.SALES
-                ? 'Customer KYC files, recent electricity bills, signed EPC contracts, and subsidy sanction dossiers'
-                : effectivePanel === PanelType.ACCOUNTS
-                ? 'GST tax invoices, vendor purchase bills, PM Surya Ghar DBT subsidy credits, and bank vouchers'
-                : 'Centralized repository for financial compliance, GST invoices, subsidy sanction dossiers, and solar contracts'}
-            </p>
-          </div>
-        </div>
-
-        {/* Action Buttons: Installer only gets Capture Site Photos */}
-        <div className="flex items-center space-x-2.5 shrink-0">
-          {effectivePanel === PanelType.INSTALLER ? (
-            <Link
-              to={`/site-photos${customerFilter ? '?customerId=' + customerFilter : ''}`}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
-            >
-              <Camera className="w-4 h-4" />
-              <span>Capture Site Photos &rarr;</span>
-            </Link>
+    <div className="space-y-5">
+      <PageHeader
+        title={
+          effectivePanel === PanelType.INSTALLER
+            ? 'Site Documents'
+            : effectivePanel === PanelType.SALES
+            ? 'Customer KYC & Sales Documents'
+            : effectivePanel === PanelType.ACCOUNTS
+            ? 'Invoices & Accounts Records'
+            : 'Document Vault & Compliance'
+        }
+        badge={
+          <span className="inline-flex text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-solar-500/10 text-solar-700 dark:text-solar-300 border border-solar-500/20">
+            {totalCount} Total
+          </span>
+        }
+        subtitle={
+          effectivePanel === PanelType.INSTALLER
+            ? 'Archived 4-point site inspection photos, verified GPS geotags, and DISCOM commissioning reports'
+            : effectivePanel === PanelType.SALES
+            ? 'Customer KYC files, recent electricity bills, signed EPC contracts, and subsidy sanction dossiers'
+            : effectivePanel === PanelType.ACCOUNTS
+            ? 'GST tax invoices, vendor purchase bills, PM Surya Ghar DBT subsidy credits, and bank vouchers'
+            : 'Centralized repository for financial compliance, GST invoices, subsidy sanction dossiers, and solar contracts'
+        }
+        icon={
+          effectivePanel === PanelType.INSTALLER ? (
+            <Camera className="w-5 h-5" />
           ) : effectivePanel === PanelType.ACCOUNTS ? (
-            <button
-              onClick={() => {
-                setFormError(null);
-                setSelectedFile(null);
-                setUploadFilename('');
-                setUploadDisplayName('');
-                setUploadCustomerId(customerFilter || '');
-                setUploadCategory('TAX_RECEIPT');
-                setUploadModalOpen(true);
-              }}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
-            >
-              <UploadCloud className="w-4 h-4" />
-              <span>Upload Invoice / Voucher</span>
-            </button>
+            <FileText className="w-5 h-5" />
           ) : (
-            <>
+            <FolderLock className="w-5 h-5" />
+          )
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {effectivePanel === PanelType.INSTALLER ? (
               <Link
-                to="/create-document"
-                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-card hover:bg-muted text-foreground font-bold text-xs rounded-xl shadow-2xs border border-border transition cursor-pointer"
+                to={`/site-photos${customerFilter ? '?customerId=' + customerFilter : ''}`}
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
               >
-                <FilePlus2 className="w-4 h-4 text-solar-600" />
-                <span>Generate Document</span>
+                <Camera className="w-4 h-4" />
+                <span>Capture Site Photos &rarr;</span>
               </Link>
-
+            ) : effectivePanel === PanelType.ACCOUNTS ? (
               <button
+                type="button"
                 onClick={() => {
                   setFormError(null);
                   setSelectedFile(null);
                   setUploadFilename('');
                   setUploadDisplayName('');
                   setUploadCustomerId(customerFilter || '');
-                  setUploadCategory(effectivePanel === PanelType.SALES ? 'ELECTRICITY_BILL' : 'AADHAAR_CARD');
+                  setUploadCategory('TAX_RECEIPT');
                   setUploadModalOpen(true);
                 }}
-                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
               >
                 <UploadCloud className="w-4 h-4" />
-                <span>Upload to Vault</span>
+                <span>Upload Invoice / Voucher</span>
               </button>
-            </>
-          )}
-        </div>
-      </div>
+            ) : (
+              <>
+                <Link
+                  to="/create-document"
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-card hover:bg-muted text-foreground font-bold text-xs rounded-xl shadow-sm border border-border transition cursor-pointer"
+                >
+                  <FilePlus2 className="w-4 h-4 text-solar-600" />
+                  <span>Generate Document</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormError(null);
+                    setSelectedFile(null);
+                    setUploadFilename('');
+                    setUploadDisplayName('');
+                    setUploadCustomerId(customerFilter || '');
+                    setUploadCategory(effectivePanel === PanelType.SALES ? 'ELECTRICITY_BILL' : 'AADHAAR_CARD');
+                    setUploadModalOpen(true);
+                  }}
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <UploadCloud className="w-4 h-4" />
+                  <span>Upload to Vault</span>
+                </button>
+              </>
+            )}
+          </div>
+        }
+      />
 
       {/* Admin Department Lens Switcher */}
       {isAdmin && (
@@ -777,7 +775,7 @@ export const DocumentsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
               adminLens === 'ALL'
-                ? 'bg-solar-600 text-white shadow-xs font-bold'
+                ? 'bg-solar-600 text-white shadow-sm font-bold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
@@ -791,7 +789,7 @@ export const DocumentsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
               adminLens === 'INSTALLER'
-                ? 'bg-solar-600 text-white shadow-xs font-bold'
+                ? 'bg-solar-600 text-white shadow-sm font-bold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
@@ -805,7 +803,7 @@ export const DocumentsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
               adminLens === 'SALES'
-                ? 'bg-solar-600 text-white shadow-xs font-bold'
+                ? 'bg-solar-600 text-white shadow-sm font-bold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
@@ -819,7 +817,7 @@ export const DocumentsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
               adminLens === 'ACCOUNTS'
-                ? 'bg-solar-600 text-white shadow-xs font-bold'
+                ? 'bg-solar-600 text-white shadow-sm font-bold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
@@ -830,7 +828,7 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Success Notification Banner */}
       {actionSuccess && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shadow-2xs animate-fadeIn">
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center gap-2 font-medium">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{actionSuccess}</span>
@@ -846,7 +844,7 @@ export const DocumentsPage: React.FC = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2 shadow-2xs">
+        <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2 shadow-sm">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span className="font-medium">{error}</span>
         </div>
@@ -858,7 +856,7 @@ export const DocumentsPage: React.FC = () => {
           {/* Total Documents */}
           <div
             onClick={() => setReviewFilter('')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-2xs flex items-center gap-3.5 cursor-pointer transition ${
+            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
               !reviewFilter
                 ? 'border-solar-500 ring-2 ring-solar-500/20'
                 : 'border-border hover:border-solar-300'
@@ -877,7 +875,7 @@ export const DocumentsPage: React.FC = () => {
           {/* Pending Review */}
           <div
             onClick={() => setReviewFilter(reviewFilter === 'PENDING_REVIEW' ? '' : 'PENDING_REVIEW')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-2xs flex items-center gap-3.5 cursor-pointer transition ${
+            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
               reviewFilter === 'PENDING_REVIEW'
                 ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/5'
                 : 'border-border hover:border-amber-300'
@@ -896,7 +894,7 @@ export const DocumentsPage: React.FC = () => {
           {/* Accepted & Verified */}
           <div
             onClick={() => setReviewFilter(reviewFilter === 'ACCEPTED' ? '' : 'ACCEPTED')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-2xs flex items-center gap-3.5 cursor-pointer transition ${
+            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
               reviewFilter === 'ACCEPTED'
                 ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-500/5'
                 : 'border-border hover:border-emerald-300'
@@ -915,7 +913,7 @@ export const DocumentsPage: React.FC = () => {
           {/* Rejected / Resubmission Required */}
           <div
             onClick={() => setReviewFilter(reviewFilter === 'REJECTED' ? '' : 'REJECTED')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-2xs flex items-center gap-3.5 cursor-pointer transition ${
+            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
               reviewFilter === 'REJECTED'
                 ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-500/5'
                 : 'border-border hover:border-rose-300'
@@ -934,7 +932,7 @@ export const DocumentsPage: React.FC = () => {
       )}
 
       {/* Filter and Query Control Bar */}
-      <div className="bg-card p-3 sm:p-3.5 rounded-xl border border-border shadow-2xs">
+      <div className="bg-card p-3 sm:p-3.5 rounded-xl border border-border shadow-sm">
         <div className={`grid grid-cols-1 ${isInstaller ? 'sm:grid-cols-12' : 'sm:grid-cols-2 lg:grid-cols-12'} gap-2.5 sm:gap-3 items-center`}>
           {/* Keyword Search */}
           <div className={`${isInstaller ? 'sm:col-span-5' : 'sm:col-span-2 lg:col-span-4'} relative`}>
@@ -1052,7 +1050,7 @@ export const DocumentsPage: React.FC = () => {
       </div>
 
       {/* Document Table - 5 Columns, No Awkward Breaking, Actions Always Visible */}
-      <div className="bg-card rounded-xl border border-border shadow-2xs overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-16 text-center text-muted-foreground space-y-3">
             <RefreshCw className="w-8 h-8 mx-auto animate-spin text-solar-600" />
@@ -1078,7 +1076,7 @@ export const DocumentsPage: React.FC = () => {
               {isInstaller ? (
                 <Link
                   to="/site-photos"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                   <span>Open Site Photos Workstation &rarr;</span>
@@ -1089,7 +1087,7 @@ export const DocumentsPage: React.FC = () => {
                     setUploadModalOpen(true);
                     setUploadCustomerId(customerFilter || '');
                   }}
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs rounded-xl shadow-sm transition cursor-pointer"
                 >
                   <UploadCloud className="w-4 h-4" />
                   <span>Upload First Document</span>
@@ -1219,7 +1217,7 @@ export const DocumentsPage: React.FC = () => {
                               {doc._id.startsWith('local_photos_') ? (
                                 <Link
                                   to={`/site-photos?customerId=${doc.customerId?._id || ''}`}
-                                  className="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-white bg-solar-600 hover:bg-solar-700 rounded-lg transition shadow-2xs shrink-0"
+                                  className="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-white bg-solar-600 hover:bg-solar-700 rounded-lg transition shadow-sm shrink-0"
                                   title="Open Photos Workstation"
                                 >
                                   <Camera className="w-3.5 h-3.5" />
@@ -1497,7 +1495,7 @@ export const DocumentsPage: React.FC = () => {
       {/* Modal: Upload to Vault (Real File Picker & Client Selector)                */}
       {/* ========================================================================= */}
       {uploadModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
           <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
@@ -1738,7 +1736,7 @@ export const DocumentsPage: React.FC = () => {
       {/* Modal: Review Document (Accept, Reject, Resubmission)                     */}
       {/* ========================================================================= */}
       {reviewModalOpen && selectedDoc && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
@@ -1839,7 +1837,7 @@ export const DocumentsPage: React.FC = () => {
       {/* Modal: Delete Document Confirmation                                       */}
       {/* ========================================================================= */}
       {deleteModalDoc && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
           <div className="bg-card rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
@@ -1883,7 +1881,7 @@ export const DocumentsPage: React.FC = () => {
                 type="button"
                 disabled={isDeleting}
                 onClick={handleDeleteDocument}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition shadow-sm disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
               >
                 {isDeleting ? (
                   <>
@@ -1943,7 +1941,7 @@ export const DocumentsPage: React.FC = () => {
                 ['.jpg', '.jpeg', '.png', '.webp'].some(ext =>
                   previewDoc.originalFilename?.toLowerCase().endsWith(ext)
                 ) ? (
-                  <div className="flex items-center bg-white border border-gray-200 rounded-lg p-0.5 space-x-1 text-xs shadow-2xs">
+                  <div className="flex items-center bg-white border border-gray-200 rounded-lg p-0.5 space-x-1 text-xs shadow-sm">
                     <button
                       type="button"
                       onClick={() => setPreviewZoom(z => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
@@ -2014,7 +2012,7 @@ export const DocumentsPage: React.FC = () => {
                 <a
                   href={getFullApiUrl(previewDoc.downloadUrl)}
                   download={previewDoc.originalFilename}
-                  className="inline-flex items-center space-x-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-solar-600 hover:bg-solar-700 text-white shadow-2xs transition"
+                  className="inline-flex items-center space-x-1 px-3 py-1.5 text-xs font-bold rounded-lg bg-solar-600 hover:bg-solar-700 text-white shadow-sm transition"
                   title="Download Document"
                 >
                   <Download className="w-3.5 h-3.5" />

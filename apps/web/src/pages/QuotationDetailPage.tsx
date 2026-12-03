@@ -524,7 +524,7 @@ export const QuotationDetailPage: React.FC = () => {
             (existingOrder ? (
               <Link
                 to={`/orders/${existingOrder._id || existingOrder.id}`}
-                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors"
+                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"
               >
                 <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
                 <span>View Sales Order ({existingOrder.orderNumber}) →</span>
@@ -548,7 +548,7 @@ export const QuotationDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleMarkAsSent}
                 disabled={sending}
-                className="inline-flex items-center px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg disabled:opacity-50 shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg disabled:opacity-50 shadow-sm transition-colors cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5 mr-1.5" />
                 <span>{sending ? 'Issuing...' : 'Mark as Sent'}</span>
@@ -557,7 +557,7 @@ export const QuotationDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleCustomerAccept}
                 disabled={submittingCustomerAction}
-                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
                 <span>Accept Proposal ✓</span>
@@ -571,7 +571,7 @@ export const QuotationDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleCustomerAccept}
                 disabled={submittingCustomerAction}
-                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
                 <span>Client Accepted ✓</span>
@@ -589,7 +589,7 @@ export const QuotationDetailPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowRevisionModal(true)}
                 disabled={revising}
-                className="inline-flex items-center px-3 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center px-3 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <History className="w-3.5 h-3.5 mr-1.5" />
                 <span>Revise (R{quotation.revisionNumber + 1})</span>
@@ -609,7 +609,7 @@ export const QuotationDetailPage: React.FC = () => {
       </div>
 
       {/* 2. Sleek 1-Line Lifecycle Progress Stepper */}
-      <div className="bg-card border border-border/80 rounded-xl px-4 py-2.5 shadow-xs">
+      <div className="bg-card border border-border/80 rounded-xl px-4 py-2.5 shadow-sm">
         <div className="flex items-center justify-between gap-1 text-xs">
           {[
             {
@@ -715,7 +715,7 @@ export const QuotationDetailPage: React.FC = () => {
             type="button"
             onClick={() => setShowRevisionModal(true)}
             disabled={revising}
-            className="px-3 py-1.5 bg-solar-600 hover:bg-solar-700 text-white font-bold rounded-lg text-xs transition-colors shrink-0 cursor-pointer shadow-xs"
+            className="px-3 py-1.5 bg-solar-600 hover:bg-solar-700 text-white font-bold rounded-lg text-xs transition-colors shrink-0 cursor-pointer shadow-sm"
           >
             Create Revision (R{quotation.revisionNumber + 1})
           </button>
@@ -727,7 +727,7 @@ export const QuotationDetailPage: React.FC = () => {
         {/* Left Column (7 cols): Customer, BOM, Milestones */}
         <div className="lg:col-span-7 space-y-4">
           {/* Customer & Technical Summary Card */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border/70 pb-2.5">
               <User className="w-3.5 h-3.5 text-solar-500" />
               Customer & System Specifications
@@ -779,7 +779,7 @@ export const QuotationDetailPage: React.FC = () => {
           </div>
 
           {/* Bill of Materials (Line items) */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div className="flex items-center justify-between border-b border-border/70 pb-2.5">
               <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                 <FileSpreadsheet className="w-3.5 h-3.5 text-solar-500" />
@@ -890,7 +890,7 @@ export const QuotationDetailPage: React.FC = () => {
           </div>
 
           {/* Payment Milestones & Commercial Conditions */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border/70 pb-2">
               <Calendar className="w-3.5 h-3.5 text-solar-500" />
               Payment Milestones & Terms
@@ -928,7 +928,7 @@ export const QuotationDetailPage: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           {/* Managerial Discount Approval (ONLY when pending) */}
           {quotation.requiresDiscountApproval && quotation.discountApprovalStatus === 'PENDING' && (
-            <div className="bg-card border border-amber-500/30 rounded-xl p-4 shadow-xs space-y-2.5">
+            <div className="bg-card border border-amber-500/30 rounded-xl p-4 shadow-sm space-y-2.5">
               <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-[11px] text-amber-800 dark:text-amber-300">
                 <div className="font-bold flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
@@ -947,7 +947,7 @@ export const QuotationDetailPage: React.FC = () => {
                   type="button"
                   onClick={handleApproveDiscount}
                   disabled={processingApproval}
-                  className="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium text-xs shadow-xs cursor-pointer"
+                  className="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium text-xs shadow-sm cursor-pointer"
                 >
                   Approve Discount
                 </button>
@@ -955,7 +955,7 @@ export const QuotationDetailPage: React.FC = () => {
                   type="button"
                   onClick={handleRejectDiscount}
                   disabled={processingApproval}
-                  className="flex-1 py-1.5 bg-destructive hover:bg-destructive/90 text-white rounded font-medium text-xs shadow-xs cursor-pointer"
+                  className="flex-1 py-1.5 bg-destructive hover:bg-destructive/90 text-white rounded font-medium text-xs shadow-sm cursor-pointer"
                 >
                   Reject Discount
                 </button>
@@ -964,7 +964,7 @@ export const QuotationDetailPage: React.FC = () => {
           )}
 
           {/* Commercial Pricing & Tax Summary Card */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider border-b border-border/70 pb-2 flex items-center justify-between">
               <span>Commercial Pricing & Tax Summary</span>
               <span className="text-[10px] font-mono text-muted-foreground font-normal">
@@ -1049,7 +1049,7 @@ export const QuotationDetailPage: React.FC = () => {
           </div>
 
           {/* Solar Generation Yield & ROI (Compact 2-grid) */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-2.5">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center justify-between border-b border-border/70 pb-2">
               <div className="flex items-center gap-1.5">
                 <Sun className="w-3.5 h-3.5 text-amber-500" />

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   FileText,
-  Search,
   Plus,
   ArrowRight,
   Trash2,
@@ -10,6 +9,12 @@ import {
   Package
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 interface PurchaseOrderItem {
   _id?: string;
@@ -292,49 +297,39 @@ export function PurchaseOrdersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FileText className="w-7 h-7 text-solar-600" />
-            Purchase Orders
-          </h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Procure solar panels, string inverters, and BOS materials from authorized vendors.
-          </p>
-        </div>
-        <button
-          onClick={() => {
-            setIsModalOpen(true);
-            setModalError(null);
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-solar-600 text-white font-semibold text-sm hover:bg-solar-500 shadow-xs transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Raise Purchase Order</span>
-        </button>
-      </div>
+      <PageHeader
+        title="Purchase Orders"
+        subtitle="Procure solar panels, string inverters, and BOS materials from authorized vendors."
+        icon={<FileText className="w-6 h-6" />}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setIsModalOpen(true);
+              setModalError(null);
+            }}
+            className={ERP_BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Raise Purchase Order</span>
+          </button>
+        }
+      />
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-card p-3 rounded-xl border border-border">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search PO number or vendor..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-solar-500"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
-            Filter Status:
-          </label>
+      <FilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search PO number or vendor..."
+        hasActiveFilters={Boolean(search.trim() || statusFilter !== 'ALL')}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('ALL');
+        }}
+        filters={
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-solar-500 cursor-pointer"
+            className={ERP_SELECT_CLASS}
           >
             <option value="ALL">All POs</option>
             <option value="DRAFT">Draft</option>
@@ -344,8 +339,8 @@ export function PurchaseOrdersPage() {
             <option value="FULLY_RECEIVED">Fully Received</option>
             <option value="CANCELLED">Cancelled</option>
           </select>
-        </div>
-      </div>
+        }
+      />
 
       {/* Error Alert */}
       {error && (
@@ -356,7 +351,7 @@ export function PurchaseOrdersPage() {
       )}
 
       {/* PO Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm min-w-[700px]">
             <thead className="bg-secondary/40 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
@@ -364,9 +359,9 @@ export function PurchaseOrdersPage() {
                 <th className="py-3 px-4 font-semibold">PO Number</th>
                 <th className="py-3 px-4 font-semibold">Supplier / Vendor</th>
                 <th className="py-3 px-4 font-semibold">Receiving Warehouse</th>
-                <th className="py-3 px-4 font-semibold">Order Date</th>
-                <th className="py-3 px-4 font-semibold">Total Value (₹)</th>
-                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Order Date</th>
+                <th className="py-3 px-4 font-semibold text-right whitespace-nowrap">Total Value (₹)</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Status</th>
                 <th className="py-3 px-4 text-right font-semibold">Action</th>
               </tr>
             </thead>
@@ -404,18 +399,18 @@ export function PurchaseOrdersPage() {
                       <td className="py-3 px-4 text-xs text-foreground">
                         {po.destinationWarehouseId?.name || 'Central Depot'}
                       </td>
-                      <td className="py-3 px-4 text-xs text-muted-foreground">
+                      <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
                         {po.orderDate ? new Date(po.orderDate).toLocaleDateString('en-IN') : '—'}
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs font-bold text-foreground">
+                      <td className="py-3 px-4 font-mono text-xs font-bold text-foreground text-right whitespace-nowrap">
                         ₹
                         {totalRupees.toLocaleString('en-IN', {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2
                         })}
                       </td>
-                      <td className="py-3 px-4">{getStatusBadge(po.status)}</td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 whitespace-nowrap">{getStatusBadge(po.status)}</td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         <Link
                           to={`/purchase-orders/${poId}`}
                           className="inline-flex items-center gap-1 text-xs text-solar-600 hover:text-solar-700 font-semibold cursor-pointer"
@@ -435,7 +430,7 @@ export function PurchaseOrdersPage() {
 
       {/* Spacious Clean Raise Purchase Order Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
           <div className="w-full max-w-3xl bg-card rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-border pb-3">
               <div>
@@ -706,7 +701,7 @@ export function PurchaseOrdersPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-solar-600 text-white text-xs font-bold hover:bg-solar-500 transition shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-solar-600 text-white text-xs font-bold hover:bg-solar-500 transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Generating PO...' : 'Create Draft PO'}
                 </button>

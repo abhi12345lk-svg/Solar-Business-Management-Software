@@ -230,13 +230,13 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
       {/* =========================================================================
           PART 1: ACCOUNTS QUICK ACTION LAUNCHPAD (Strictly Accounts Modules)
          ========================================================================= */}
-      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-card border shadow-xs">
+      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-card border shadow-sm">
         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-2 shrink-0">
           Financial Actions:
         </span>
         <Link
           to="/payments"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold shadow-xs transition-all"
+          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold shadow-sm transition-all"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Record Customer Payment</span>
@@ -344,7 +344,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
       {/* =========================================================================
           PART 3: SOLAR FINANCIAL FLOW: STEP-BY-STEP ARCHITECTURE BANNER
          ========================================================================= */}
-      <div className="bg-card border rounded-2xl p-4 shadow-xs space-y-3">
+      <div className="bg-card border rounded-2xl p-4 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Zap className="w-4 h-4 text-emerald-500" />
@@ -433,7 +433,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
          ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column: Customer Payments & Collections (/payments) */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -533,7 +533,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
         </div>
 
         {/* Right Column: Vendor Purchase Bills (/vendor-invoices) */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -651,7 +651,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
          ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* PM Surya Ghar Govt Subsidies Status (/subsidies) */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -703,7 +703,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
         </div>
 
         {/* Site Installation & Labor Expenses (/expenses) */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">

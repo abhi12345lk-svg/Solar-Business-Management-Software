@@ -116,7 +116,7 @@ export const DashboardKpiCard: React.FC<DashboardKpiCardProps> = ({
 
   const content = (
     <div
-      className={`bg-card border border-border/80 rounded-xl p-4 sm:p-5 transition-all shadow-xs group h-full flex flex-col justify-between ${
+      className={`bg-card border border-border/80 rounded-xl p-4 sm:p-5 transition-all shadow-sm group h-full flex flex-col justify-between ${
         to ? `${scheme.hoverBorder} hover:shadow-md cursor-pointer` : ''
       }`}
     >

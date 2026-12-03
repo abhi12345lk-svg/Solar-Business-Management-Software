@@ -508,7 +508,7 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
                       <button
                         type="button"
                         onClick={handleOpenMeterModal}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors flex items-center shadow-xs cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors flex items-center shadow-sm cursor-pointer"
                       >
                         <Gauge className="w-3.5 h-3.5 mr-1" />
                         Record BM Number (Net Meter)
@@ -1105,7 +1105,7 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer shadow-xs transition"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer shadow-sm transition"
                 >
                   Save BM Meter Record
                 </button>

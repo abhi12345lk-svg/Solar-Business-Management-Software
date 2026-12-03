@@ -63,7 +63,7 @@ export const ServiceHubPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Hub Master Header */}
-      <div className="bg-card border border-border/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="bg-card border border-border/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
@@ -112,7 +112,7 @@ export const ServiceHubPage: React.FC = () => {
                 onClick={() => handleTabChange(tab.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 cursor-pointer ${
                   isActive
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-xs'
+                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
                     : 'bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary'
                 }`}
               >

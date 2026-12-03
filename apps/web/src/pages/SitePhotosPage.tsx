@@ -1359,7 +1359,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       {/* ========================================================================= */}
       {/* TOP HEADER: WORKSTATION NAVIGATION BAR                                    */}
       {/* ========================================================================= */}
-      <div className="bg-card border-b border-border shadow-2xs sticky top-0 z-30 backdrop-blur-md bg-card/95">
+      <div className="bg-card border-b border-border shadow-sm sticky top-0 z-30 backdrop-blur-md bg-card/95">
         <div className="max-w-[1700px] mx-auto px-3 sm:px-6 py-2.5">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
             {/* Title & Sleek Customer Selector */}
@@ -1387,7 +1387,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
               <button
                 type="button"
                 onClick={() => setIsClientDrawerOpen(true)}
-                className="px-3 py-1.5 bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-400 text-xs font-bold rounded-xl border border-solar-500/30 flex items-center space-x-2 cursor-pointer transition shadow-2xs"
+                className="px-3 py-1.5 bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-400 text-xs font-bold rounded-xl border border-solar-500/30 flex items-center space-x-2 cursor-pointer transition shadow-sm"
                 title={`Click to search and change site (Site: ${tplAddress}, ${tplDistrict})`}
               >
                 <UserCheck className="w-3.5 h-3.5 text-solar-600" />
@@ -1412,7 +1412,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 type="button"
                 onClick={handleSavePhotosToDb}
                 disabled={isSavingInstallation}
-                className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                 title="Save inspection photos to database and generate dossier"
               >
                 {isSavingInstallation ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
@@ -1423,7 +1423,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={generatingPdf}
-                className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                 title="Download 1-Page A4 PDF Report"
               >
                 {generatingPdf ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
@@ -1437,11 +1437,11 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       {/* ========================================================================= */}
       {/* MAIN WORKSPACE CONTAINER (CLEAN, SPACIOUS, UNCLUTTERED)                    */}
       {/* ========================================================================= */}
-      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5 flex-1">
+      <div className="w-full py-4 space-y-5 flex-1">
         <div className="w-full space-y-4">
           {/* Sync Status Alert */}
           {dbNotification && (
-            <div className={`p-3 rounded-xl text-xs flex items-center justify-between border shadow-2xs ${
+            <div className={`p-3 rounded-xl text-xs flex items-center justify-between border shadow-sm ${
               dbNotification.type === 'success'
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
                 : dbNotification.type === 'error'
@@ -1458,7 +1458,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
 
           {/* Saved Dossier & Document Vault Status Bar */}
           {activeTab === 'photos' && (lastSavedAt || savedSitePhotoDocs.length > 0) && (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
               <div className="flex items-center space-x-3 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center font-bold shrink-0">
                   <CheckCircle2 className="w-4 h-4" />
@@ -1481,7 +1481,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
               <div className="flex items-center space-x-2 shrink-0 self-end sm:self-center">
                 <Link
                   to="/customers"
-                  className="px-3 py-1.5 bg-card hover:bg-muted text-foreground text-xs font-bold rounded-xl border border-border shadow-2xs flex items-center space-x-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 bg-card hover:bg-muted text-foreground text-xs font-bold rounded-xl border border-border shadow-sm flex items-center space-x-1.5 transition cursor-pointer"
                   title="Return to Site Customer Directory"
                 >
                   <UserCheck className="w-3.5 h-3.5 text-solar-600" />
@@ -1490,7 +1490,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 <button
                   type="button"
                   onClick={handleOpenPdfPreview}
-                  className="px-3 py-1.5 bg-card hover:bg-muted text-foreground text-xs font-bold rounded-xl border border-border shadow-2xs flex items-center space-x-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 bg-card hover:bg-muted text-foreground text-xs font-bold rounded-xl border border-border shadow-sm flex items-center space-x-1.5 transition cursor-pointer"
                   title="View fullscreen PDF report"
                 >
                   <Eye className="w-3.5 h-3.5 text-solar-600" />
@@ -1499,7 +1499,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-bold rounded-xl shadow-2xs flex items-center space-x-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-bold rounded-xl shadow-sm flex items-center space-x-1.5 transition cursor-pointer"
                   title="Download A4 PDF"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -1507,7 +1507,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 </button>
                 <Link
                   to={`/documents?customerId=${selectedCustomer?._id || selectedCustomer?.id || ''}`}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs flex items-center space-x-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center space-x-1.5 transition cursor-pointer"
                   title="Open full Site Documents vault to view all files"
                 >
                   <FolderLock className="w-3.5 h-3.5" />
@@ -1539,7 +1539,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                       type="button"
                       onClick={handleGeotagAllSlots}
                       disabled={isLocatingAll}
-                      className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                       title="Rooftop ki live GPS location automatically 4 photos par set karein"
                     >
                       {isLocatingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Navigation className="w-3.5 h-3.5" />}
@@ -1559,7 +1559,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     return (
                       <div
                         key={cfg.id}
-                        className="bg-card border border-border rounded-2xl p-4 shadow-2xs space-y-3 transition-all hover:border-orange-500/40"
+                        className="bg-card border border-border rounded-2xl p-4 shadow-sm space-y-3 transition-all hover:border-orange-500/40"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
@@ -1716,7 +1716,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     <button
                       type="button"
                       onClick={handleAddExtraPhoto}
-                      className="px-3 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-2xs cursor-pointer"
+                      className="px-3 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>+ Add Extra Photo</span>
@@ -1739,7 +1739,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                         return (
                           <div
                             key={extra.id}
-                            className="bg-card border rounded-2xl p-4 shadow-2xs space-y-3 border-solar-500/30"
+                            className="bg-card border rounded-2xl p-4 shadow-sm space-y-3 border-solar-500/30"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center space-x-2 min-w-0">
@@ -1886,7 +1886,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 </div>
 
                 {/* Saved Inspection Documents in Customer Vault Card */}
-                <div className="bg-card border border-border rounded-2xl p-4 shadow-2xs space-y-3">
+                <div className="bg-card border border-border rounded-2xl p-4 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <FolderLock className="w-4 h-4 text-solar-600" />
@@ -1961,7 +1961,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
 
               {/* Right Column: Live Printable Sheet Container (7 cols) */}
               <div className="lg:col-span-7 sticky top-20">
-                <div className="bg-card border rounded-2xl p-4 shadow-2xs space-y-3">
+                <div className="bg-card border rounded-2xl p-4 shadow-sm space-y-3">
                   <div className="flex items-center justify-between px-2">
                     <div className="flex items-center space-x-2">
                       <FileCheck2 className="w-4 h-4 text-orange-600" />
@@ -2044,7 +2044,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                                   )}
                                   {/* Geotag Stamp Watermark in Bottom-Left (NoteCam style) */}
                                   {(slot.latitude && slot.longitude) ? (
-                                    <div className="absolute bottom-1.5 left-1.5 bg-black/70 backdrop-blur-xs text-white text-[9px] font-mono px-2 py-1 rounded shadow-sm leading-tight text-left z-10">
+                                    <div className="absolute bottom-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-white text-[9px] font-mono px-2 py-1 rounded shadow-sm leading-tight text-left z-10">
                                       <div>Latitude: {slot.latitude.toFixed(6)}°</div>
                                       <div>Longitude: {slot.longitude.toFixed(6)}°</div>
                                       {slot.accuracy ? <div>Accuracy: ±{Math.round(slot.accuracy)}m</div> : null}
@@ -2141,7 +2141,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     onClick={() => setStatusFilter(tab)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       statusFilter === tab
-                        ? 'bg-solar-600 text-white font-bold shadow-xs'
+                        ? 'bg-solar-600 text-white font-bold shadow-sm'
                         : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
@@ -2189,7 +2189,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                         onClick={() => handleSelectCustomer(cust)}
                         className={`p-3.5 rounded-xl border transition cursor-pointer text-xs flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-solar-500/10 border-solar-500 shadow-xs ring-1 ring-solar-500/30'
+                            ? 'bg-solar-500/10 border-solar-500 shadow-sm ring-1 ring-solar-500/30'
                             : 'bg-card border-border hover:bg-muted/40 hover:border-solar-500/40'
                         }`}
                       >
@@ -2315,7 +2315,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       {/* ========================================================================= */}
       {pdfPreviewModalOpen && (
         <div
-          className="fixed inset-0 z-100 bg-black/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-fadeIn"
+          className="fixed inset-0 z-100 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 animate-fadeIn"
           style={{ zIndex: 100 }}
           onClick={e => {
             if (e.target === e.currentTarget) {
@@ -2347,7 +2347,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer"
+                  className="px-3.5 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download</span>

@@ -13,7 +13,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Receipt,
-  Search,
   Plus,
   CheckCircle2,
   AlertCircle,
@@ -25,6 +24,12 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 interface InvoiceLineItem {
   itemType: string;
@@ -326,41 +331,32 @@ export function CustomerInvoicesPage() {
   }, [orders, selectedOrderId]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              <Receipt className="w-6 h-6 text-solar-500" />
-              Customer GST Tax Invoices
-            </h1>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              Statutory Billing
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Compliant Indian GST Tax Invoices (HSN 8541/8504/9954), dual CGST/SGST vs IGST taxation, and payment reconciliation.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Customer GST Tax Invoices"
+        badge={
+          <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            Statutory Billing
+          </span>
+        }
+        subtitle="Compliant Indian GST Tax Invoices (HSN 8541/8504/9954), dual CGST/SGST vs IGST taxation, and payment reconciliation."
+        icon={<Receipt className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={openCreateModal} className={ERP_BTN_PRIMARY}>
+            <Plus className="w-4 h-4" />
+            <span>Generate Tax Invoice</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-xs transition-colors shadow-xs cursor-pointer gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Generate Tax Invoice</span>
-        </button>
-      </div>
-
-      {/* Success & Error Banners */}
       {successMessage && (
-        <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
             <span>{successMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setSuccessMessage(null)}
             className="text-xs hover:underline cursor-pointer"
           >
@@ -370,12 +366,13 @@ export function CustomerInvoicesPage() {
       )}
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
           <button
+            type="button"
             onClick={() => setError(null)}
             className="text-xs hover:underline cursor-pointer"
           >
@@ -384,87 +381,59 @@ export function CustomerInvoicesPage() {
         </div>
       )}
 
-      {/* Financial Metrics Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Total Invoiced</span>
-            <Receipt className="w-4 h-4 text-solar-500" />
-          </div>
-          <p className="mt-2 text-xl font-bold font-mono text-foreground">
-            ₹{((metrics.totalInvoicedPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{metrics.count} Statutory Invoices Issued</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Customer Payments Received</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <p className="mt-2 text-xl font-bold font-mono text-emerald-600">
-            ₹{((metrics.totalPaidPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Reconciled via Bank & Cash Receipts</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Outstanding Balance Due</span>
-            <Clock className="w-4 h-4 text-amber-500" />
-          </div>
-          <p className="mt-2 text-xl font-bold font-mono text-amber-600">
-            ₹{((metrics.totalBalanceDuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Pending milestone receivables</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border/80 bg-card shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Collection Efficiency</span>
-            <TrendingUp className="w-4 h-4 text-indigo-500" />
-          </div>
-          <p className="mt-2 text-xl font-bold font-mono text-indigo-600">
-            {metrics.totalInvoicedPaise > 0
+        <KpiStatCard
+          label="Total Invoiced"
+          value={`₹${((metrics.totalInvoicedPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+          subtext={`${metrics.count} Statutory Invoices Issued`}
+          icon={<Receipt className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="Customer Payments Received"
+          value={`₹${((metrics.totalPaidPaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          subtext="Reconciled via Bank & Cash Receipts"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="Outstanding Balance Due"
+          value={`₹${((metrics.totalBalanceDuePaise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+          valueClassName="text-amber-600 dark:text-amber-400"
+          subtext="Pending milestone receivables"
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="Collection Efficiency"
+          value={
+            metrics.totalInvoicedPaise > 0
               ? `${Math.round((metrics.totalPaidPaise / metrics.totalInvoicedPaise) * 100)}%`
-              : '0%'}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Realized Inflow Ratio</p>
-        </div>
+              : '0%'
+          }
+          valueClassName="text-indigo-600 dark:text-indigo-400"
+          subtext="Realized Inflow Ratio"
+          icon={<TrendingUp className="w-4 h-4 text-indigo-500" />}
+        />
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card p-3 rounded-xl border border-border/80 shadow-xs">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by Invoice #, Customer, or Order..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-solar-500/20"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-          {['ALL', 'ISSUED', 'PARTIALLY_PAID', 'PAID', 'CANCELLED'].map(st => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer shrink-0 ${
-                statusFilter === st
-                  ? 'bg-solar-600 text-white font-semibold'
-                  : 'bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {st.replace(/_/g, ' ')}
-            </button>
-          ))}
-        </div>
-      </div>
+      <FilterBar
+        tabs={['ALL', 'ISSUED', 'PARTIALLY_PAID', 'PAID', 'CANCELLED'].map(st => ({
+          id: st,
+          label: st.replace(/_/g, ' ')
+        }))}
+        activeTab={statusFilter}
+        onTabChange={setStatusFilter}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by Invoice #, Customer, or Order..."
+        hasActiveFilters={Boolean(search.trim() || statusFilter !== 'ALL')}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('ALL');
+        }}
+      />
 
       {/* Invoices Data Table */}
-      <div className="rounded-xl border border-border/80 bg-card shadow-xs overflow-hidden">
+      <div className="rounded-xl border border-border/80 bg-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-muted/50 border-b border-border/80 text-muted-foreground font-semibold">
@@ -606,7 +575,7 @@ export function CustomerInvoicesPage() {
 
       {/* CREATE NEW TAX INVOICE MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-card border border-border rounded-xl shadow-2xl max-w-xl w-full p-6 space-y-4 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
@@ -765,7 +734,7 @@ export function CustomerInvoicesPage() {
                 <button
                   type="submit"
                   disabled={creatingInvoice}
-                  className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-xs transition-colors shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-xs transition-colors shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {creatingInvoice && <Clock className="w-3.5 h-3.5 animate-spin" />}
                   <span>{creatingInvoice ? 'Generating Sequence...' : 'Issue GST Tax Invoice'}</span>
@@ -778,7 +747,7 @@ export function CustomerInvoicesPage() {
 
       {/* CANCELLATION MODAL */}
       {invoiceToCancel && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2 text-rose-600">
@@ -831,7 +800,7 @@ export function CustomerInvoicesPage() {
                 <button
                   type="submit"
                   disabled={cancelling}
-                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {cancelling && <Clock className="w-3.5 h-3.5 animate-spin" />}
                   <span>{cancelling ? 'Cancelling...' : 'Confirm Cancellation'}</span>
@@ -844,7 +813,7 @@ export function CustomerInvoicesPage() {
 
       {/* STATUTORY GST TAX INVOICE PRINT-READY MODAL */}
       {activeInvoice && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-white text-slate-900 rounded-xl shadow-2xl max-w-4xl w-full my-6 overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Top Control Bar (Hidden during print) */}
             <div className="print:hidden flex items-center justify-between px-6 py-3.5 bg-slate-900 text-white border-b border-slate-800">

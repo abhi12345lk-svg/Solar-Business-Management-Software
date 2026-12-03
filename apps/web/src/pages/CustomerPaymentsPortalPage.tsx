@@ -11,6 +11,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Banknote, Printer, RefreshCw, AlertCircle } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import { PageHeader, DataTableContainer } from '../components/ui/index.js';
 
 export const CustomerPaymentsPortalPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'PAYMENTS' | 'RECEIVABLES'>('PAYMENTS');
@@ -71,44 +72,37 @@ export const CustomerPaymentsPortalPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-card border rounded-xl p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 rounded-lg text-solar-600">
-              <Banknote className="w-6 h-6" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">Payments & Receipts Portal</h1>
+      <PageHeader
+        title="Payments & Receipts Portal"
+        subtitle="Realized payments history, printable operational receipts, and active order balances."
+        icon={<Banknote className="w-6 h-6" />}
+        actions={
+          <div className="flex bg-muted p-1 rounded-lg border text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setActiveTab('PAYMENTS')}
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                activeTab === 'PAYMENTS'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Payment Receipts
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('RECEIVABLES')}
+              className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+                activeTab === 'RECEIVABLES'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Receivables Statement
+            </button>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Realized payments history, printable operational receipts, and active order balances.
-          </p>
-        </div>
-
-        {/* Tab Toggle */}
-        <div className="flex bg-muted p-1 rounded-lg border text-xs font-medium">
-          <button
-            onClick={() => setActiveTab('PAYMENTS')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              activeTab === 'PAYMENTS'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Payment Receipts
-          </button>
-          <button
-            onClick={() => setActiveTab('RECEIVABLES')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              activeTab === 'RECEIVABLES'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Receivables Statement
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {loading ? (
         <div className="bg-card border rounded-xl p-12 text-center text-muted-foreground">
@@ -121,43 +115,38 @@ export const CustomerPaymentsPortalPage: React.FC = () => {
           <span>{error}</span>
         </div>
       ) : activeTab === 'PAYMENTS' ? (
-        <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
-          {payments.length === 0 ? (
-            <div className="p-12 text-center text-muted-foreground">
-              <Banknote className="w-10 h-10 mx-auto text-muted-foreground/40 mb-3" />
-              <p className="font-semibold">No payments recorded</p>
-              <p className="text-xs mt-1">
-                Payments made towards your solar installations will appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto -mx-1 sm:mx-0">
-              <table className="w-full text-left border-collapse text-sm min-w-[650px]">
-                <thead>
-                  <tr className="border-b bg-muted/40 text-xs font-semibold text-muted-foreground">
-                    <th className="py-3 px-4">Receipt #</th>
-                    <th className="py-3 px-4">Payment Date</th>
-                    <th className="py-3 px-4">Payment Method</th>
-                    <th className="py-3 px-4">Reference (UTR)</th>
-                    <th className="py-3 px-4 text-right">Amount</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                    <th className="py-3 px-4 text-right">Receipt</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {payments.map(p => (
-                    <tr key={p._id} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-3 px-4 font-mono font-medium text-solar-600">
-                        {p.receiptNumber}
-                      </td>
-                      <td className="py-3 px-4">
-                        {new Date(p.paymentDate).toLocaleDateString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-xs">{p.paymentMethod}</td>
-                      <td className="py-3 px-4 font-mono text-xs text-muted-foreground">
-                        {p.transactionReference || '—'}
-                      </td>
-                      <td className="py-3 px-4 text-right font-medium">
+        <DataTableContainer
+          isEmpty={payments.length === 0}
+          emptyIcon={<Banknote className="w-10 h-10" />}
+          emptyTitle="No payments recorded"
+          emptyDescription="Payments made towards your solar installations will appear here."
+        >
+          <table className="w-full text-left border-collapse text-sm min-w-[650px]">
+            <thead>
+              <tr className="border-b bg-muted/40 text-xs font-semibold text-muted-foreground">
+                <th className="py-3 px-4">Receipt #</th>
+                <th className="py-3 px-4">Payment Date</th>
+                <th className="py-3 px-4">Payment Method</th>
+                <th className="py-3 px-4">Reference (UTR)</th>
+                <th className="py-3 px-4 text-right">Amount</th>
+                <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-right">Receipt</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {payments.map(p => (
+                <tr key={p._id} className="hover:bg-muted/30 transition-colors">
+                  <td className="py-3 px-4 font-mono font-medium text-solar-600 whitespace-nowrap">
+                    {p.receiptNumber}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    {new Date(p.paymentDate).toLocaleDateString('en-IN')}
+                  </td>
+                  <td className="py-3 px-4 font-mono text-xs whitespace-nowrap">{p.paymentMethod}</td>
+                  <td className="py-3 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                    {p.transactionReference || '—'}
+                  </td>
+                  <td className="py-3 px-4 text-right font-mono tabular-nums font-medium whitespace-nowrap">
                         {formatINR(p.amountPaise)}
                       </td>
                       <td className="py-3 px-4 text-center">
@@ -184,9 +173,7 @@ export const CustomerPaymentsPortalPage: React.FC = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
-        </div>
+        </DataTableContainer>
       ) : receivables ? (
         <div className="space-y-6">
           {/* Summary Cards */}
@@ -284,7 +271,7 @@ export const CustomerPaymentsPortalPage: React.FC = () => {
 
       {/* Printable Receipt Modal */}
       {showReceiptModal && receiptData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4">
           <div className="bg-card border rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-start pb-4 border-b">
               <div>

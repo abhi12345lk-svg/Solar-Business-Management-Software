@@ -444,7 +444,7 @@ export const OrderDetailPage: React.FC = () => {
     <div className="space-y-4 max-w-7xl mx-auto pb-10">
       {/* Real-time Payment Success Notification */}
       {paymentSuccess && (
-        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shadow-xs animate-in fade-in">
+        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shadow-sm animate-in fade-in">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="font-semibold">{paymentSuccess}</span>
@@ -516,7 +516,7 @@ export const OrderDetailPage: React.FC = () => {
           {/* 1. Customer Statutory GST Tax Invoice */}
           <Link
             to={`/customer-invoices?search=${encodeURIComponent(order.orderNumber)}`}
-            className="inline-flex items-center px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors shadow-xs"
+            className="inline-flex items-center px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors shadow-sm"
             title="View or Issue Statutory GST Tax Invoice"
           >
             <Receipt className="w-3.5 h-3.5 mr-1.5 text-solar-400" />
@@ -528,7 +528,7 @@ export const OrderDetailPage: React.FC = () => {
             <button
               onClick={handleReopenOrder}
               disabled={reopening}
-              className="inline-flex items-center px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
               <span>{reopening ? 'Reopening...' : 'Reopen Order ↺'}</span>
@@ -559,7 +559,7 @@ export const OrderDetailPage: React.FC = () => {
         const isCommissioned = order.status === 'COMPLETED';
 
         return (
-          <div className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             {/* Visual Stepper */}
             <div className="flex items-center justify-between gap-1 text-xs">
               {[
@@ -601,9 +601,9 @@ export const OrderDetailPage: React.FC = () => {
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                         s.done
-                          ? 'bg-emerald-600 text-white shadow-xs'
+                          ? 'bg-emerald-600 text-white shadow-sm'
                           : s.active
-                            ? 'bg-solar-600 text-white shadow-xs ring-2 ring-solar-500/20'
+                            ? 'bg-solar-600 text-white shadow-sm ring-2 ring-solar-500/20'
                             : 'bg-muted text-muted-foreground'
                       }`}
                     >
@@ -644,7 +644,7 @@ export const OrderDetailPage: React.FC = () => {
                         onClick={() => {
                           handleOpenRecordMilestonePayment(0, firstMilestone, m1AmountRupees);
                         }}
-                        className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-xs shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
                         <span>Record {firstMilestone.name || 'Booking Advance'} Now</span>
@@ -664,7 +664,7 @@ export const OrderDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={openReserveModal}
-                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <PackageCheck className="w-3.5 h-3.5" />
                       <span>Reserve Stock Allocation</span>
@@ -687,7 +687,7 @@ export const OrderDetailPage: React.FC = () => {
                         setShowCreateProjectModal(true);
                         setProjectError(null);
                       }}
-                      className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-xs shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <FolderKanban className="w-3.5 h-3.5" />
                       <span>Initialize EPC Project →</span>
@@ -701,7 +701,7 @@ export const OrderDetailPage: React.FC = () => {
                     </div>
                     <Link
                       to={`/projects/${linkedProject._id || linkedProject.id}`}
-                      className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs shrink-0 flex items-center gap-1"
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm shrink-0 flex items-center gap-1"
                     >
                       <span>Go to Project →</span>
                     </Link>
@@ -741,7 +741,7 @@ export const OrderDetailPage: React.FC = () => {
             type="button"
             onClick={handleReopenOrder}
             disabled={reopening}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs shrink-0 transition-colors cursor-pointer shadow-xs"
+            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs shrink-0 transition-colors cursor-pointer shadow-sm"
           >
             {reopening ? 'Reopening...' : 'Reopen Order ↺'}
           </button>
@@ -753,7 +753,7 @@ export const OrderDetailPage: React.FC = () => {
         {/* Left Column (7 cols): Customer & Technical Specs, BOM Table, Payment Milestones */}
         <div className="lg:col-span-7 space-y-4">
           {/* Customer & Technical Specifications Card */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border/70 pb-2.5">
               <User className="w-3.5 h-3.5 text-solar-500" />
               Customer & System Specifications
@@ -818,7 +818,7 @@ export const OrderDetailPage: React.FC = () => {
           </div>
 
           {/* Agreed Bill of Materials & Scope */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between border-b border-border/70 pb-2.5">
               <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                 <Layers className="w-3.5 h-3.5 text-solar-500" />
@@ -921,7 +921,7 @@ export const OrderDetailPage: React.FC = () => {
           </div>
 
           {/* Agreed Payment Milestones & Live Collection Status */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between border-b border-border/70 pb-2">
               <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-solar-500" />
@@ -982,7 +982,7 @@ export const OrderDetailPage: React.FC = () => {
                   return (
                     <div
                       key={idx}
-                      className={`p-3 rounded-xl border text-xs flex flex-col justify-between transition shadow-2xs ${
+                      className={`p-3 rounded-xl border text-xs flex flex-col justify-between transition shadow-sm ${
                         isPaid
                           ? 'bg-emerald-500/5 border-emerald-500/30'
                           : isPartial
@@ -1028,7 +1028,7 @@ export const OrderDetailPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenRecordMilestonePayment(idx, m, balanceRupees)}
-                          className="mt-3 w-full py-1.5 px-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-[11px] text-center flex items-center justify-center gap-1 shadow-2xs transition-colors cursor-pointer"
+                          className="mt-3 w-full py-1.5 px-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-[11px] text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer"
                         >
                           <CreditCard className="w-3 h-3" />
                           <span>Record Receipt</span>
@@ -1052,7 +1052,7 @@ export const OrderDetailPage: React.FC = () => {
 
           {/* Payment Receipts & Allocations Ledger */}
           {receivables?.activeAllocations && receivables.activeAllocations.length > 0 && (
-            <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between border-b border-border/70 pb-2">
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                   <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
@@ -1115,7 +1115,7 @@ export const OrderDetailPage: React.FC = () => {
         {/* Right Column (5 cols): Commercial Financial Summary + Operations Fulfillment Status */}
         <div className="lg:col-span-5 space-y-4">
           {/* Commercial Financial Summary Card */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between border-b border-border/70 pb-2.5">
               <h2 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Commercial Pricing & Tax Summary
@@ -1176,7 +1176,7 @@ export const OrderDetailPage: React.FC = () => {
           </div>
 
           {/* Operations & Fulfillment Status Card */}
-          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border/70 pb-2.5">
               <FolderKanban className="w-3.5 h-3.5 text-solar-500" />
               Stock &amp; Installation Status
@@ -1224,7 +1224,7 @@ export const OrderDetailPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={openReserveModal}
-                    className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <PackageCheck className="w-3.5 h-3.5" />
                     <span>Reserve Stock Allocation</span>
@@ -1261,7 +1261,7 @@ export const OrderDetailPage: React.FC = () => {
                 linkedProject ? (
                   <Link
                     to={`/projects/${linkedProject._id || linkedProject.id}`}
-                    className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-1.5"
                   >
                     <FolderKanban className="w-3.5 h-3.5" />
                     <span>Open EPC Project ({linkedProject.projectCode}) →</span>
@@ -1273,7 +1273,7 @@ export const OrderDetailPage: React.FC = () => {
                       setShowCreateProjectModal(true);
                       setProjectError(null);
                     }}
-                    className="w-full py-2 px-3 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 px-3 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <FolderKanban className="w-3.5 h-3.5" />
                     <span>Initialize EPC Project →</span>
@@ -1285,7 +1285,7 @@ export const OrderDetailPage: React.FC = () => {
 
           {/* Notes & Directives Card */}
           {order.notes && (
-            <div className="bg-card border border-border rounded-xl p-4 shadow-xs text-xs space-y-1.5">
+            <div className="bg-card border border-border rounded-xl p-4 shadow-sm text-xs space-y-1.5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                 Order Notes & Directives
               </span>
@@ -1367,7 +1367,7 @@ export const OrderDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={reserving || warehouses.length === 0}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   {reserving ? (
                     <>
@@ -1708,7 +1708,7 @@ export const OrderDetailPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={paymentSubmitting}
-                    className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                   >
                     <CreditCard className="w-3.5 h-3.5" />
                     <span>{paymentSubmitting ? 'Recording & Crediting...' : `Confirm & Record ₹${Number(paymentForm.amountRupees || 0).toLocaleString('en-IN')}`}</span>

@@ -59,7 +59,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
         {/* KPI 1: Registered Clients */}
         <Link
           to="/customers"
-          className="p-5 bg-card rounded-2xl border border-border hover:border-blue-500/50 hover:shadow-md transition shadow-xs group flex flex-col justify-between space-y-3"
+          className="p-5 bg-card rounded-2xl border border-border hover:border-blue-500/50 hover:shadow-md transition shadow-sm group flex flex-col justify-between space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold group-hover:scale-105 transition">
@@ -81,7 +81,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
         {/* KPI 2: Equipment & Barcodes */}
         <Link
           to="/equipment-barcodes"
-          className="p-5 bg-card rounded-2xl border border-border hover:border-solar-500/50 hover:shadow-md transition shadow-xs group flex flex-col justify-between space-y-3"
+          className="p-5 bg-card rounded-2xl border border-border hover:border-solar-500/50 hover:shadow-md transition shadow-sm group flex flex-col justify-between space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-solar-500/10 text-solar-600 flex items-center justify-center font-bold group-hover:scale-105 transition">
@@ -103,7 +103,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
         {/* KPI 3: Site Inspection Photos */}
         <Link
           to="/site-photos"
-          className="p-5 bg-card rounded-2xl border border-border hover:border-orange-500/50 hover:shadow-md transition shadow-xs group flex flex-col justify-between space-y-3"
+          className="p-5 bg-card rounded-2xl border border-border hover:border-orange-500/50 hover:shadow-md transition shadow-sm group flex flex-col justify-between space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold group-hover:scale-105 transition">
@@ -125,7 +125,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
         {/* KPI 4: Document Vault & JCR */}
         <Link
           to="/documents"
-          className="p-5 bg-card rounded-2xl border border-border hover:border-emerald-500/50 hover:shadow-md transition shadow-xs group flex flex-col justify-between space-y-3"
+          className="p-5 bg-card rounded-2xl border border-border hover:border-emerald-500/50 hover:shadow-md transition shadow-sm group flex flex-col justify-between space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold group-hover:scale-105 transition">
@@ -161,7 +161,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Stage 1: Equipment & Panel Barcodes */}
-          <div className="bg-card p-5 rounded-2xl border border-border shadow-xs hover:border-solar-500/40 transition flex flex-col justify-between space-y-4">
+          <div className="bg-card p-5 rounded-2xl border border-border shadow-sm hover:border-solar-500/40 transition flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-solar-500/10 text-solar-600 flex items-center justify-center font-bold">
@@ -185,7 +185,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
             </div>
             <Link
               to="/equipment-barcodes"
-              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
             >
               <Barcode className="w-4 h-4" />
               <span>Open Barcode Register</span>
@@ -194,7 +194,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
           </div>
 
           {/* Stage 2: Site Inspection Photos */}
-          <div className="bg-card p-5 rounded-2xl border border-border shadow-xs hover:border-orange-500/40 transition flex flex-col justify-between space-y-4">
+          <div className="bg-card p-5 rounded-2xl border border-border shadow-sm hover:border-orange-500/40 transition flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold">
@@ -218,7 +218,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
             </div>
             <Link
               to="/site-photos"
-              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
             >
               <Camera className="w-4 h-4" />
               <span>Open Inspection Photos</span>
@@ -227,7 +227,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
           </div>
 
           {/* Stage 3: After-Installation Documents */}
-          <div className="bg-card p-5 rounded-2xl border border-border shadow-xs hover:border-emerald-500/40 transition flex flex-col justify-between space-y-4">
+          <div className="bg-card p-5 rounded-2xl border border-border shadow-sm hover:border-emerald-500/40 transition flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
@@ -251,7 +251,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
             </div>
             <Link
               to="/installation-docs"
-              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
             >
               <ClipboardCheck className="w-4 h-4" />
               <span>Open Handover Docs</span>
@@ -260,7 +260,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
           </div>
 
           {/* Stage 4: Net Metering & BM Installation */}
-          <div className="bg-card p-5 rounded-2xl border border-border shadow-xs hover:border-cyan-500/40 transition flex flex-col justify-between space-y-4">
+          <div className="bg-card p-5 rounded-2xl border border-border shadow-sm hover:border-cyan-500/40 transition flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 flex items-center justify-center font-bold">
@@ -284,7 +284,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
             </div>
             <Link
               to="/net-metering"
-              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs shadow-sm transition cursor-pointer"
             >
               <Zap className="w-4 h-4" />
               <span>Open Net Meter Register</span>
@@ -295,7 +295,7 @@ export const InstallerDashboard: React.FC<InstallerDashboardProps> = () => {
       </div>
 
       {/* 3. Assigned Solar Clients Quick Workstation Launcher */}
-      <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+      <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="flex items-center space-x-2.5">
             <div className="w-9 h-9 rounded-xl bg-solar-500/10 text-solar-600 flex items-center justify-center font-bold text-xs">

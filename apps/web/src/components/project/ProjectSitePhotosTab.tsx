@@ -88,7 +88,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-card border border-border/70 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card border border-border/70 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-lg bg-solar-500/10 text-solar-600">
@@ -107,7 +107,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
 
         <Link
           to={`/site-photos?projectId=${projectId}&customerId=${customerId}`}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Camera className="w-4 h-4" />
           <span>Launch Camera &amp; Upload Photos</span>
@@ -171,7 +171,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
               return (
                 <div
                   key={photo._id || idx}
-                  className="bg-card border border-border rounded-xl overflow-hidden shadow-xs flex flex-col group hover:border-solar-500/50 transition-all"
+                  className="bg-card border border-border rounded-xl overflow-hidden shadow-sm flex flex-col group hover:border-solar-500/50 transition-all"
                 >
                   <div className="relative aspect-4/3 bg-muted/60 flex items-center justify-center overflow-hidden">
                     {photoUrl ? (
@@ -192,7 +192,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
                       <Eye className="w-5 h-5 mr-1" />
                       <span className="text-xs font-semibold">View Full</span>
                     </button>
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-black/70 text-white backdrop-blur-sm">
                       {photo.category?.replace(/_/g, ' ') || 'INSPECTION'}
                     </span>
                   </div>
@@ -225,7 +225,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
 
           {/* Scanned Hardware Barcodes / Serials */}
           {panelDetails && (panelDetails.panelSerialNumbers?.length > 0 || barcodes.length > 0) && (
-            <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
                   <Barcode className="w-4 h-4 text-solar-600" />

@@ -8,12 +8,10 @@
  * rather than an executive dashboard.
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext.js';
 import { PanelType, getDefaultPanelForRole, UserRole, Department } from '@ins-solar/shared';
-import { DashboardHeader } from '../components/dashboard/DashboardHeader.js';
 import { AdminDashboard } from '../components/dashboard/AdminDashboard.js';
 import { SalesDashboard } from '../components/dashboard/SalesDashboard.js';
 import { AccountsDashboard } from '../components/dashboard/AccountsDashboard.js';
@@ -21,7 +19,6 @@ import { DateFilterRange } from '../components/dashboard/dashboardUtils.js';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
-  const queryClient = useQueryClient();
 
   // Field installation crew does not use an executive analytics dashboard -> route straight to field execution
   if (user?.role === UserRole.INSTALLATION_CREW || user?.role === UserRole.TECHNICIAN) {
@@ -43,8 +40,7 @@ export const DashboardPage: React.FC = () => {
   const canSwitchView = !user || user.role === UserRole.SUPERADMIN || user.role === UserRole.ADMIN;
 
   const [currentView, setCurrentView] = useState<PanelType>(userDefaultPanel);
-  const [dateRange, setDateRange] = useState<DateFilterRange>('ALL');
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [dateRange] = useState<DateFilterRange>('ALL');
 
   // Sync currentView if user role loads after initial render
   useEffect(() => {
@@ -52,14 +48,6 @@ export const DashboardPage: React.FC = () => {
       setCurrentView(userDefaultPanel);
     }
   }, [userDefaultPanel, canSwitchView]);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await queryClient.invalidateQueries();
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 600);
-  }, [queryClient]);
 
   return (
     <div className="space-y-6 pb-12 max-w-full overflow-x-hidden">

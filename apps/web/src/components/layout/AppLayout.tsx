@@ -28,8 +28,7 @@ import {
   LifeBuoy,
   Wrench,
   PackageCheck,
-  Compass,
-  SunMedium
+  Compass
 } from 'lucide-react';
 import { ErrorBoundary } from '../common/ErrorBoundary.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -300,7 +299,7 @@ export const AppLayout: React.FC = () => {
           to={activePanel === PanelType.INSTALLER ? '/projects' : isInventorySpecialist ? '/inventory' : '/'}
           className="flex items-center space-x-2.5 group min-w-0"
         >
-          <div className="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-zinc-100 text-amber-500 dark:text-amber-600 flex items-center justify-center shrink-0 shadow-xs border border-zinc-800/10 dark:border-zinc-200/10">
+          <div className="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-zinc-100 text-amber-500 dark:text-amber-600 flex items-center justify-center shrink-0 shadow-sm border border-zinc-800/10 dark:border-zinc-200/10">
             <Sun className="w-4 h-4 stroke-[2.2]" />
           </div>
           {!isCollapsed && (
@@ -441,7 +440,7 @@ export const AppLayout: React.FC = () => {
                       isCollapsed ? 'justify-center p-2 min-h-[38px]' : 'justify-between px-2.5 py-1.5 min-h-[36px]'
                     } rounded-lg text-[13px] transition-colors group ${
                       isActive
-                        ? 'bg-secondary text-foreground font-semibold shadow-2xs'
+                        ? 'bg-secondary text-foreground font-semibold shadow-sm'
                         : 'text-muted-foreground/80 hover:bg-secondary/50 hover:text-foreground font-medium'
                     }`}
                   >
@@ -521,7 +520,7 @@ export const AppLayout: React.FC = () => {
       <aside
         className={`hidden lg:flex ${
           sidebarCollapsed ? 'w-16' : 'w-64'
-        } flex-col fixed inset-y-0 left-0 z-40 bg-card border-r border-border/60 shadow-xs transition-all duration-200`}
+        } flex-col fixed inset-y-0 left-0 z-40 bg-card border-r border-border/60 shadow-sm transition-all duration-200`}
       >
         {renderNavContent(sidebarCollapsed)}
       </aside>
@@ -530,7 +529,7 @@ export const AppLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
@@ -597,7 +596,7 @@ export const AppLayout: React.FC = () => {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors shadow-2xs"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors shadow-sm"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>

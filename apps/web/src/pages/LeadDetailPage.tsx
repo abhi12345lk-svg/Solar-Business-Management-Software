@@ -387,7 +387,7 @@ export const LeadDetailPage: React.FC = () => {
             <button
               onClick={() => handleQuickStatusChange(LeadStatus.CONTACTED)}
               disabled={updatingStatus}
-              className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer"
+              className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5 cursor-pointer"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Mark as Contacted →</span>
@@ -398,7 +398,7 @@ export const LeadDetailPage: React.FC = () => {
             <div className="flex items-center space-x-2">
               <Link
                 to={`/quotations?leadId=${lead.id}&prospectName=${encodeURIComponent(lead.prospectName)}`}
-                className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Create Quotation Proposal →</span>
@@ -430,7 +430,7 @@ export const LeadDetailPage: React.FC = () => {
                   })
                 }
                 disabled={updatingStatus}
-                className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Mark Proposal Delivered →</span>
@@ -442,7 +442,7 @@ export const LeadDetailPage: React.FC = () => {
             <button
               onClick={() => handleQuickStatusChange(LeadStatus.NEGOTIATION)}
               disabled={updatingStatus}
-              className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer"
+              className="px-4 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5 cursor-pointer"
             >
               <ArrowRight className="w-3.5 h-3.5" />
               <span>Move to Negotiation →</span>
@@ -463,7 +463,7 @@ export const LeadDetailPage: React.FC = () => {
           {lead.status === LeadStatus.CONVERTED && (
             <Link
               to="/customers"
-              className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5"
+              className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5"
             >
               <UserCheck className="w-3.5 h-3.5" />
               <span>Customer Profile →</span>
@@ -497,7 +497,7 @@ export const LeadDetailPage: React.FC = () => {
       )}
 
       {/* 6-Stage Commercial Lead Conversion Stepper */}
-      <div className="bg-card border rounded-2xl p-4 shadow-xs space-y-3">
+      <div className="bg-card border rounded-2xl p-4 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b pb-2">
           <div className="flex items-center space-x-2">
             <Sparkles className="w-4 h-4 text-solar-500" />
@@ -543,7 +543,7 @@ export const LeadDetailPage: React.FC = () => {
                   lead.status === LeadStatus.CONVERTED ? 'cursor-default' : 'cursor-pointer'
                 } select-none ${
                   isCurrent
-                    ? 'bg-solar-50/80 dark:bg-solar-950/40 border-solar-400 dark:border-solar-700 ring-2 ring-solar-500/20 shadow-xs'
+                    ? 'bg-solar-50/80 dark:bg-solar-950/40 border-solar-400 dark:border-solar-700 ring-2 ring-solar-500/20 shadow-sm'
                     : isCompleted
                       ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800'
                       : 'bg-muted/30 border-border opacity-60 hover:opacity-100'
@@ -582,7 +582,7 @@ export const LeadDetailPage: React.FC = () => {
 
       {/* Converted Customer Notification Banner */}
       {lead.status === LeadStatus.CONVERTED && (
-        <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-2xs">
+        <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-sm">
           <div className="flex items-center space-x-2">
             <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
               ✓
@@ -603,7 +603,7 @@ export const LeadDetailPage: React.FC = () => {
 
       {/* Lost / Dropped Banner */}
       {lead.status === LeadStatus.LOST && (
-        <div className="bg-rose-500/10 border-2 border-rose-500/30 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-rose-500/10 border-2 border-rose-500/30 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-2 text-rose-600 dark:text-rose-400 font-bold text-sm">
               <XCircle className="w-4 h-4" />
@@ -619,7 +619,7 @@ export const LeadDetailPage: React.FC = () => {
           <button
             onClick={() => handleQuickStatusChange(LeadStatus.CONTACTED)}
             disabled={updatingStatus}
-            className="px-4 py-2 text-xs font-semibold bg-white dark:bg-card border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 rounded-lg transition flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs"
+            className="px-4 py-2 text-xs font-semibold bg-white dark:bg-card border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 rounded-lg transition flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${updatingStatus ? 'animate-spin' : ''}`} />
             <span>Re-Open Inquiry</span>
@@ -989,7 +989,7 @@ export const LeadDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={addingActivity}
-                  className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
                 >
                   {addingActivity ? 'Saving...' : 'Record Activity ✓'}
                 </button>
@@ -1277,7 +1277,7 @@ export const LeadDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleConfirmStageAdvance}
                 disabled={advancingStage}
-                className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm disabled:opacity-50"
               >
                 {advancingStage ? 'Updating...' : 'Advance Milestone ➔'}
               </button>
@@ -1365,7 +1365,7 @@ export const LeadDetailPage: React.FC = () => {
                 type="button"
                 onClick={handleExecuteConvert}
                 disabled={converting}
-                className="px-4 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-xs disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-sm disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
               >
                 {converting ? (
                   <>

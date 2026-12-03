@@ -19,6 +19,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import { PageHeader, ERP_BTN_PRIMARY } from '../components/ui/index.js';
 
 export const CustomerServicePortalPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'COMPLAINTS' | 'WARRANTIES' | 'AMC'>('COMPLAINTS');
@@ -110,32 +111,21 @@ export const CustomerServicePortalPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 border border-solar-500/30 rounded-lg text-solar-600">
-              <LifeBuoy className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Customer Service & Support Portal
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Track ticket resolution progress, plant maintenance visits, and equipment warranties
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm text-sm"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          Request Service / Report Issue
-        </button>
-      </div>
+      <PageHeader
+        title="Customer Service & Support Portal"
+        subtitle="Track ticket resolution progress, plant maintenance visits, and equipment warranties"
+        icon={<LifeBuoy className="w-6 h-6" />}
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className={ERP_BTN_PRIMARY}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Request Service / Report Issue</span>
+          </button>
+        }
+      />
 
       {error && (
         <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-lg">
@@ -375,7 +365,7 @@ export const CustomerServicePortalPage: React.FC = () => {
 
       {/* Modal: Request Service / Register Complaint */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4">
           <div className="bg-card border rounded-xl shadow-xl max-w-md w-full p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">

@@ -953,7 +953,7 @@ export const InstallationWorkflowPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-20">
       {/* Top Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center space-x-3">
           <Link
             to="/installations"
@@ -985,7 +985,7 @@ export const InstallationWorkflowPage: React.FC = () => {
             type="button"
             onClick={() => saveDraft()}
             disabled={isSaving || !selectedCustomer}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
           >
             <Save className="w-4 h-4 text-slate-500" />
             <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
@@ -994,7 +994,7 @@ export const InstallationWorkflowPage: React.FC = () => {
       </div>
 
       {/* Wizard Progress Ribbon */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
+      <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <div className="flex items-center justify-between min-w-[720px] px-2">
           {stepLabels.map((label, idx) => {
             const stepNum = idx + 1;
@@ -1036,7 +1036,7 @@ export const InstallationWorkflowPage: React.FC = () => {
       </div>
 
       {/* Step Container Card */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         {/* STEP 1: SELECT EXISTING CUSTOMER OR QUICK REGISTER */}
         {currentStep === 1 && (
           <div className="space-y-6">
@@ -1054,7 +1054,7 @@ export const InstallationWorkflowPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowQuickAddCustomer(!showQuickAddCustomer)}
-                className={`inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer ${
+                className={`inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ${
                   showQuickAddCustomer
                     ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     : 'bg-solar-600 hover:bg-solar-700 text-white'
@@ -1201,7 +1201,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isCreatingQuickCustomer}
-                      className="w-full px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer flex items-center justify-center space-x-1.5 disabled:opacity-50"
+                      className="w-full px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center space-x-1.5 disabled:opacity-50"
                     >
                       {isCreatingQuickCustomer ? (
                         <>
@@ -1288,7 +1288,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                         onClick={() => handleSelectCustomer(cust)}
                         className={`p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${
                           isSelected
-                            ? 'bg-solar-50/90 border-solar-500 ring-2 ring-solar-500/30 shadow-xs'
+                            ? 'bg-solar-50/90 border-solar-500 ring-2 ring-solar-500/30 shadow-sm'
                             : 'bg-white border-slate-200 hover:border-solar-300 hover:bg-slate-50/50'
                         }`}
                       >
@@ -1660,7 +1660,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-white px-5 py-3 rounded-xl border border-solar-200 shadow-2xs text-center">
+              <div className="bg-white px-5 py-3 rounded-xl border border-solar-200 shadow-sm text-center">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   Grid Export Rating
                 </span>
@@ -1973,7 +1973,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                   };
                   setInventory([...inventory, newRow]);
                 }}
-                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer self-start sm:self-auto"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Equipment Row</span>
@@ -2098,7 +2098,7 @@ export const InstallationWorkflowPage: React.FC = () => {
 
             {/* Barcode Scanner Modal */}
             {scannerOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
                 <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center space-x-2">
@@ -2171,7 +2171,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                         type="button"
                         onClick={() => applyScannedBarcode(manualBarcodeInput)}
                         disabled={!manualBarcodeInput.trim()}
-                        className="px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition shadow-xs disabled:opacity-50"
+                        className="px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-50"
                       >
                         Apply
                       </button>
@@ -2211,7 +2211,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                 return (
                   <div
                     key={category}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-2xs"
+                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm"
                   >
                     <div className="p-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                       <span className="text-[11px] font-bold text-slate-800 truncate" title={label}>
@@ -2295,7 +2295,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                 type="button"
                 onClick={handleCaptureGps}
                 disabled={isCapturingGps}
-                className="inline-flex items-center justify-center space-x-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center justify-center space-x-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {isCapturingGps ? (
                   <>
@@ -2501,7 +2501,7 @@ export const InstallationWorkflowPage: React.FC = () => {
                 type="button"
                 onClick={handleSubmitInstallation}
                 disabled={isSaving}
-                className="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-xs transition cursor-pointer flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer flex items-center justify-center space-x-2"
               >
                 <ShieldCheck className="w-5 h-5" />
                 <span>Submit Installation Report</span>
@@ -2526,7 +2526,7 @@ export const InstallationWorkflowPage: React.FC = () => {
             <button
               type="button"
               onClick={handleNextStep}
-              className="inline-flex items-center space-x-1.5 px-5 py-2.5 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 bg-solar-600 hover:bg-solar-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
             >
               <span>Next: {stepLabels[currentStep]}</span>
               <ArrowRight className="w-4 h-4" />
@@ -2535,7 +2535,7 @@ export const InstallationWorkflowPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSubmitInstallation}
-              className="inline-flex items-center space-x-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Submit Final Report</span>

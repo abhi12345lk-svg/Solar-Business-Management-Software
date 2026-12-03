@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
-  Search,
   Plus,
   AlertTriangle,
   Clock,
@@ -23,6 +22,14 @@ import {
   Info
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface WarrantyRecord {
   _id: string;
@@ -247,26 +254,13 @@ export const WarrantiesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 border border-solar-500/30 rounded-lg text-solar-600">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Hardware Warranties & Claims
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Serialized solar assets, manufacturer guarantee periods, and RMA claims
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center space-x-2">
+      <PageHeader
+        title="Hardware Warranties & Claims"
+        subtitle="Serialized solar assets, manufacturer guarantee periods, and RMA claims"
+        icon={<ShieldCheck className="w-6 h-6" />}
+        actions={
           <button
+            type="button"
             onClick={() => {
               setSelectedSerial(null);
               setClaimForm({
@@ -279,32 +273,31 @@ export const WarrantiesPage: React.FC = () => {
               });
               setShowClaimModal(true);
             }}
-            className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm text-sm"
+            className={ERP_BTN_PRIMARY}
           >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Submit Warranty Claim
+            <Plus className="w-4 h-4" />
+            <span>Submit Warranty Claim</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Error Alert */}
       {error && (
-        <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-xs font-semibold underline">
+          <button type="button" onClick={() => setError(null)} className="text-xs font-semibold underline cursor-pointer">
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Tabs */}
       <div className="flex border-b space-x-6 text-sm">
         <button
+          type="button"
           onClick={() => {
             setActiveTab('EQUIPMENT');
             setPage(1);
           }}
-          className={`pb-3 font-semibold transition-colors flex items-center gap-2 ${
+          className={`pb-3 font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
             activeTab === 'EQUIPMENT'
               ? 'border-b-2 border-solar-600 text-solar-600'
               : 'text-muted-foreground hover:text-foreground'
@@ -315,11 +308,12 @@ export const WarrantiesPage: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => {
             setActiveTab('CLAIMS');
             setPage(1);
           }}
-          className={`pb-3 font-semibold transition-colors flex items-center gap-2 ${
+          className={`pb-3 font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
             activeTab === 'CLAIMS'
               ? 'border-b-2 border-solar-600 text-solar-600'
               : 'text-muted-foreground hover:text-foreground'
@@ -330,52 +324,37 @@ export const WarrantiesPage: React.FC = () => {
         </button>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>TRACKED ASSETS</span>
-            <ShieldCheck className="w-4 h-4 text-solar-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-foreground">{total}</div>
-          <div className="text-xs text-muted-foreground mt-1">Serialized panels & inverters</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>ACTIVE COVERAGE</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-emerald-500">
-            {warranties.filter(w => !w.isExpired && w.warrantyStatus === 'ACTIVE').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Under valid manufacturer terms</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>EXPIRED WARRANTIES</span>
-            <AlertTriangle className="w-4 h-4 text-rose-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-rose-500">
-            {warranties.filter(w => w.isExpired || w.warrantyStatus === 'EXPIRED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Standard period elapsed</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>PENDING CLAIMS</span>
-            <Clock className="w-4 h-4 text-purple-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-purple-500">
-            {warranties.filter(w => w.warrantyStatus === 'CLAIM_PENDING').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">RMA decisions in progress</div>
-        </div>
+        <KpiStatCard
+          label="TRACKED ASSETS"
+          value={total}
+          subtext="Serialized panels & inverters"
+          icon={<ShieldCheck className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="ACTIVE COVERAGE"
+          value={warranties.filter(w => !w.isExpired && w.warrantyStatus === 'ACTIVE').length}
+          valueClassName="text-emerald-500"
+          subtext="Under valid manufacturer terms"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="EXPIRED WARRANTIES"
+          value={warranties.filter(w => w.isExpired || w.warrantyStatus === 'EXPIRED').length}
+          valueClassName="text-rose-500"
+          subtext="Standard period elapsed"
+          icon={<AlertTriangle className="w-4 h-4 text-rose-500" />}
+        />
+        <KpiStatCard
+          label="PENDING CLAIMS"
+          value={warranties.filter(w => w.warrantyStatus === 'CLAIM_PENDING').length}
+          valueClassName="text-purple-500"
+          subtext="RMA decisions in progress"
+          icon={<Clock className="w-4 h-4 text-purple-500" />}
+        />
       </div>
 
-      <div className="p-3 bg-secondary/40 border border-secondary rounded-lg flex items-start gap-2.5 text-xs text-muted-foreground">
+      <div className="p-3 bg-secondary/40 border border-secondary rounded-xl flex items-start gap-2.5 text-xs text-muted-foreground">
         <Info className="w-4 h-4 text-solar-500 shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-foreground">Manufacturer RMA Policy:</span> Warranty
@@ -384,50 +363,50 @@ export const WarrantiesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="p-4 rounded-xl border bg-card flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder={
-              activeTab === 'EQUIPMENT'
-                ? 'Search serial number, product, or reference...'
-                : 'Search claim #, serial number, or manufacturer...'
-            }
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-md border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-solar-500"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder={
+          activeTab === 'EQUIPMENT'
+            ? 'Search serial number, product, or reference...'
+            : 'Search claim #, serial number, or manufacturer...'
+        }
+        hasActiveFilters={Boolean(searchTerm || statusFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setPage(1);
+        }}
+        filters={
+          activeTab === 'EQUIPMENT' ? (
+            <>
+              <select
+                value={statusFilter}
+                onChange={e => setStatusFilter(e.target.value)}
+                className={ERP_SELECT_CLASS}
+              >
+                <option value="">All Warranty Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="CLAIM_PENDING">Claim Pending</option>
+              </select>
 
-        {activeTab === 'EQUIPMENT' && (
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-            >
-              <option value="">All Warranty Statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="EXPIRED">Expired</option>
-              <option value="CLAIM_PENDING">Claim Pending</option>
-            </select>
-
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('');
-                setPage(1);
-              }}
-              className="p-2 border rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground"
-              title="Reset Filters"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('');
+                  setPage(1);
+                }}
+                className={ERP_BTN_SECONDARY}
+                title="Reset Filters"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            </>
+          ) : undefined
+        }
+      />
 
       {/* Content Tables */}
       {activeTab === 'EQUIPMENT' ? (

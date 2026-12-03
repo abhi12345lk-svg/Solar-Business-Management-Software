@@ -250,7 +250,7 @@ export const InstallationDetailPage: React.FC = () => {
         </p>
         <Link
           to="/installations"
-          className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 text-white rounded-xl text-xs font-bold shadow-xs hover:bg-solar-700 transition"
+          className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 text-white rounded-xl text-xs font-bold shadow-sm hover:bg-solar-700 transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Installation Hub</span>
@@ -311,7 +311,7 @@ export const InstallationDetailPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16 print:p-0 print:m-0 print:space-y-4">
       {/* Navigation & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs print:border-none print:shadow-none">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm print:border-none print:shadow-none">
         <div>
           <div className="flex items-center space-x-2">
             <Link
@@ -369,7 +369,7 @@ export const InstallationDetailPage: React.FC = () => {
         <div className="flex items-center space-x-2.5 print:hidden">
           <button
             onClick={printReport}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition shadow-sm cursor-pointer"
           >
             <Printer className="w-4 h-4 text-slate-500" />
             <span>Print Report</span>
@@ -381,7 +381,7 @@ export const InstallationDetailPage: React.FC = () => {
             installation.isDraft) && (
             <Link
               to={`/installations/${installation._id}/edit`}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition shadow-sm cursor-pointer"
             >
               <Edit className="w-4 h-4" />
               <span>Continue / Edit Form</span>
@@ -396,7 +396,7 @@ export const InstallationDetailPage: React.FC = () => {
                 setRejectionReason('');
                 setReviewRemarks('');
               }}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>QA Review & Verification</span>
@@ -425,7 +425,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             System Capacity
           </div>
@@ -436,7 +436,7 @@ export const InstallationDetailPage: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-0.5">Rooftop Solar PV</div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             Total Solar Panels
           </div>
@@ -449,7 +449,7 @@ export const InstallationDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             Site Photographs
           </div>
@@ -460,7 +460,7 @@ export const InstallationDetailPage: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-0.5">Verified site photos</div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             GPS Geotagging
           </div>
@@ -475,7 +475,7 @@ export const InstallationDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             Inventory Rows
           </div>
@@ -486,7 +486,7 @@ export const InstallationDetailPage: React.FC = () => {
           <div className="text-[11px] text-slate-400 mt-0.5">Barcodes scanned</div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             Technical Manuals
           </div>
@@ -532,7 +532,7 @@ export const InstallationDetailPage: React.FC = () => {
       {(activeTab === 'overview' || window.matchMedia('print').matches) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Customer Details */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center space-x-2 pb-3 border-b border-slate-100">
               <Building className="w-5 h-5 text-solar-600" />
               <h3 className="font-bold text-slate-900">Customer & Site Profile</h3>
@@ -570,7 +570,7 @@ export const InstallationDetailPage: React.FC = () => {
           </div>
 
           {/* Installation Project Meta */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center space-x-2 pb-3 border-b border-slate-100">
               <HardHat className="w-5 h-5 text-blue-600" />
               <h3 className="font-bold text-slate-900">Field Execution Status</h3>
@@ -626,7 +626,7 @@ export const InstallationDetailPage: React.FC = () => {
       {(activeTab === 'equipment' || window.matchMedia('print').matches) && (
         <div className="space-y-6">
           {/* Solar Panel Calculation Card */}
-          <div className="bg-gradient-to-r from-solar-50 via-amber-50 to-orange-50 p-6 rounded-2xl border border-solar-200 shadow-xs">
+          <div className="bg-gradient-to-r from-solar-50 via-amber-50 to-orange-50 p-6 rounded-2xl border border-solar-200 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <div className="flex items-center space-x-2 text-solar-800 font-black text-lg">
@@ -638,7 +638,7 @@ export const InstallationDetailPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-white px-6 py-3 rounded-xl border border-solar-300 shadow-2xs text-center">
+              <div className="bg-white px-6 py-3 rounded-xl border border-solar-300 shadow-sm text-center">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
                   Calculated Capacity
                 </span>
@@ -683,7 +683,7 @@ export const InstallationDetailPage: React.FC = () => {
           {/* 6 Equipment Sections */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Earthing System */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -719,7 +719,7 @@ export const InstallationDetailPage: React.FC = () => {
             </div>
 
             {/* Solar Mounting Structure */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -755,7 +755,7 @@ export const InstallationDetailPage: React.FC = () => {
             </div>
 
             {/* Solar Panels Equipment */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-solar-100 text-solar-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -791,7 +791,7 @@ export const InstallationDetailPage: React.FC = () => {
             </div>
 
             {/* Lightning Protection */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -827,7 +827,7 @@ export const InstallationDetailPage: React.FC = () => {
             </div>
 
             {/* Solar Inverter */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -863,7 +863,7 @@ export const InstallationDetailPage: React.FC = () => {
             </div>
 
             {/* Net Meter / Generation Meter */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="font-bold text-sm text-slate-900 flex items-center">
                   <span className="w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center mr-2">
@@ -903,7 +903,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Tab: Inventory & Scanned Barcodes */}
       {(activeTab === 'inventory' || window.matchMedia('print').matches) && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 className="font-bold text-slate-900 text-base">Equipment Inventory & Barcode Scans</h3>
@@ -984,7 +984,7 @@ export const InstallationDetailPage: React.FC = () => {
               return (
                 <div
                   key={category}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col"
+                  className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col"
                 >
                   {/* Photo Header */}
                   <div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
@@ -1055,7 +1055,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Tab: Live GPS Site Location */}
       {(activeTab === 'location' || window.matchMedia('print').matches) && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="font-bold text-slate-900 text-base flex items-center">
@@ -1072,7 +1072,7 @@ export const InstallationDetailPage: React.FC = () => {
                 href={`https://maps.google.com/?q=${installation.gpsLocation.latitude},${installation.gpsLocation.longitude}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer print:hidden"
+                className="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer print:hidden"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Open in Google Maps</span>
@@ -1144,7 +1144,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Tab: Technical Manuals & Documents */}
       {(activeTab === 'manuals' || window.matchMedia('print').matches) && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 className="font-bold text-slate-900 text-base">Technical Manuals & Commissioning Documents</h3>
@@ -1201,7 +1201,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Tab: Audit History Timeline */}
       {(activeTab === 'audit' || window.matchMedia('print').matches) && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center space-x-2 pb-3 border-b border-slate-100">
             <Clock className="w-5 h-5 text-slate-600" />
             <h3 className="font-bold text-slate-900">Installation Audit Trail & Verification Logs</h3>
@@ -1303,7 +1303,7 @@ export const InstallationDetailPage: React.FC = () => {
 
       {/* Modal: Admin QA Review */}
       {showReviewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <div className="flex items-center space-x-2">
@@ -1415,7 +1415,7 @@ export const InstallationDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingReview}
-                  className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition shadow-xs disabled:opacity-50 ${
+                  className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition shadow-sm disabled:opacity-50 ${
                     reviewDecision === 'APPROVE'
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : 'bg-rose-600 hover:bg-rose-700'

@@ -617,17 +617,17 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 1: Stock Balances */}
       {activeTab === 'balances' && (
-        <div className="border rounded-xl bg-card overflow-hidden">
+        <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
           <div className="overflow-x-auto -mx-1 sm:mx-0">
             <table className="w-full text-left text-sm min-w-[600px]">
               <thead className="bg-muted/50 border-b text-xs uppercase font-medium text-muted-foreground">
                 <tr>
                   <th className="px-4 sm:px-6 py-3">Product Name & SKU</th>
                   <th className="px-4 sm:px-6 py-3">Warehouse Location</th>
-                  <th className="px-4 sm:px-6 py-3 text-center">On-Hand Qty</th>
-                  <th className="px-4 sm:px-6 py-3 text-center">Reserved Qty</th>
-                  <th className="px-4 sm:px-6 py-3 text-center">Available Qty</th>
-                  <th className="px-4 sm:px-6 py-3 text-right">Status</th>
+                  <th className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">On-Hand Qty</th>
+                  <th className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">Reserved Qty</th>
+                  <th className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">Available Qty</th>
+                  <th className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -670,16 +670,16 @@ export const InventoryPage: React.FC = () => {
                           Code: {b.warehouseId?.code}
                         </div>
                       </td>
-                      <td className="px-4 sm:px-6 py-4 text-center font-bold text-foreground">
+                      <td className="px-4 sm:px-6 py-4 text-right font-mono tabular-nums font-bold text-foreground whitespace-nowrap">
                         {b.onHandQuantity}
                       </td>
-                      <td className="px-4 sm:px-6 py-4 text-center font-bold text-indigo-400">
+                      <td className="px-4 sm:px-6 py-4 text-right font-mono tabular-nums font-bold text-indigo-400 whitespace-nowrap">
                         {b.reservedQuantity}
                       </td>
-                      <td className="px-4 sm:px-6 py-4 text-center font-bold text-emerald-400">
+                      <td className="px-4 sm:px-6 py-4 text-right font-mono tabular-nums font-bold text-emerald-400 whitespace-nowrap">
                         {b.availableQuantity}
                       </td>
-                      <td className="px-4 sm:px-6 py-4 text-right">
+                      <td className="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
                         {b.availableQuantity > 0 ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                             In Stock
@@ -728,7 +728,7 @@ export const InventoryPage: React.FC = () => {
             )}
           </div>
 
-          <div className="border rounded-xl bg-card overflow-hidden">
+          <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
             {/* Mobile Card View */}
             <div className="block md:hidden divide-y divide-border">
               {loadingProducts ? (
@@ -892,7 +892,7 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 3: Stock Movement Ledger */}
       {activeTab === 'movements' && (
-        <div className="border rounded-xl bg-card overflow-hidden">
+        <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
           {/* Mobile Card View */}
           <div className="block md:hidden divide-y divide-border">
             {loadingMovements ? (
@@ -1020,7 +1020,7 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 4: Serial Numbers */}
       {activeTab === 'serials' && (
-        <div className="border rounded-xl bg-card overflow-hidden">
+        <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
           {/* Mobile Card View */}
           <div className="block md:hidden divide-y divide-border">
             {loadingSerials ? (
@@ -1110,7 +1110,7 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 5: Warehouses & Depots */}
       {activeTab === 'warehouses' && (
-        <div className="border rounded-xl bg-card overflow-hidden">
+        <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/50 border-b text-xs uppercase font-medium text-muted-foreground">

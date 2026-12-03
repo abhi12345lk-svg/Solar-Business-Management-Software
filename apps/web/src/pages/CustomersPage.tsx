@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   UserCheck,
-  Search,
   Plus,
   Phone,
   Mail,
@@ -42,6 +41,12 @@ import { apiClient, getFullApiUrl } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
 import { CustomerDto, CustomerType, CustomerStatus, PanelType, getDefaultPanelForRole } from '@ins-solar/shared';
 import { isDocVisibleInPanel } from '../lib/documentVisibility.js';
+import {
+  PageHeader,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 interface VaultSlotConfig {
   key: string;
@@ -226,11 +231,6 @@ export const CustomersPage: React.FC = () => {
   useEffect(() => {
     fetchCustomers();
   }, [statusFilter]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchCustomers();
-  };
 
   const getStatusBadgeConfig = (status?: string) => {
     switch (status) {
@@ -944,95 +944,53 @@ export const CustomersPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div className="flex items-center space-x-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              {isInstaller ? 'Site List' : 'Customer Directory'}
-            </h1>
-            <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              {totalCount} Active {isInstaller ? 'Sites' : 'Clients'}
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {isInstaller
-              ? 'Select an assigned rooftop solar site to capture 4-point inspection photos & hardware barcodes.'
-              : 'Registered solar clients, rooftop site installation profiles, and ongoing projects.'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          {!isInstaller && canCreateCustomer && (
+      <PageHeader
+        title={isInstaller ? 'Site List' : 'Customer Directory'}
+        badge={
+          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            {totalCount} Active {isInstaller ? 'Sites' : 'Clients'}
+          </span>
+        }
+        subtitle={
+          isInstaller
+            ? 'Select an assigned rooftop solar site to capture 4-point inspection photos & hardware barcodes.'
+            : 'Registered solar clients, rooftop site installation profiles, and ongoing projects.'
+        }
+        actions={
+          !isInstaller && canCreateCustomer ? (
             <button
+              type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-solar-600 hover:bg-solar-700 text-white shadow-xs transition cursor-pointer"
+              className={ERP_BTN_PRIMARY}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Register New Customer</span>
             </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
-      {/* Sleek Filter & Search Strip */}
-      <div className="p-2.5 bg-card border rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-xs">
-        {/* Quick Filter Tabs (Only shown for Non-Installer CRM) */}
-        {!isInstaller && (
-          <div className="inline-flex rounded-lg bg-muted/60 p-0.5 border border-border text-xs">
-            <button
-              type="button"
-              onClick={() => setTypeFilter('ALL')}
-              className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-                typeFilter === 'ALL'
-                  ? 'bg-background text-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              All Clients ({totalCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTypeFilter(CustomerType.INDIVIDUAL)}
-              className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-                typeFilter === CustomerType.INDIVIDUAL
-                  ? 'bg-background text-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Residential ({residentialCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTypeFilter(CustomerType.COMMERCIAL)}
-              className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-                typeFilter === CustomerType.COMMERCIAL || typeFilter === CustomerType.INDUSTRIAL
-                  ? 'bg-background text-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Commercial &amp; Industrial ({commercialCount})
-            </button>
-          </div>
-        )}
-
-        {/* Live Search & Status */}
-        <form onSubmit={handleSearchSubmit} className={`flex items-center gap-2 flex-1 ${isInstaller ? 'w-full' : 'sm:max-w-md'}`}>
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by site name, phone, customer code, city..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
-            />
-          </div>
-          {isInstaller ? (
+      <FilterBar
+        tabs={
+          !isInstaller
+            ? [
+                { id: 'ALL', label: `All Clients (${totalCount})` },
+                { id: CustomerType.INDIVIDUAL, label: `Residential (${residentialCount})` },
+                { id: CustomerType.COMMERCIAL, label: `Commercial & Industrial (${commercialCount})` }
+              ]
+            : undefined
+        }
+        activeTab={typeFilter}
+        onTabChange={val => setTypeFilter(val)}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by site name, phone, customer code, city..."
+        filters={
+          isInstaller ? (
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-background border rounded-lg text-foreground font-semibold cursor-pointer shrink-0"
+              className={ERP_SELECT_CLASS}
             >
               <option value="ALL">All Sites (Inspection Status)</option>
               <option value="INSPECTION_PENDING">⏳ Inspection Pending</option>
@@ -1042,7 +1000,7 @@ export const CustomersPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-background border rounded-lg text-muted-foreground"
+              className={ERP_SELECT_CLASS}
             >
               <option value="ALL">All Statuses</option>
               <option value={CustomerStatus.QUOTATION_SHARED}>Quotation Shared (Ask to Client)</option>
@@ -1051,9 +1009,15 @@ export const CustomersPage: React.FC = () => {
               <option value={CustomerStatus.ACTIVE}>Completed / Active</option>
               <option value={CustomerStatus.INACTIVE}>Inactive</option>
             </select>
-          )}
-        </form>
-      </div>
+          )
+        }
+        hasActiveFilters={Boolean(search.trim() || typeFilter !== 'ALL' || statusFilter !== 'ALL')}
+        onReset={() => {
+          setSearch('');
+          setTypeFilter('ALL');
+          setStatusFilter('ALL');
+        }}
+      />
 
       {/* Live Status Notification Banner */}
       {statusNotification && (
@@ -1091,7 +1055,7 @@ export const CustomersPage: React.FC = () => {
       )}
 
       {/* Customers Data Table */}
-      <div className="bg-card border rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-card border rounded-2xl overflow-hidden shadow-sm">
         {loading ? (
           <div className="p-16 text-center text-muted-foreground flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-8 h-8 animate-spin text-solar-500" />
@@ -1296,7 +1260,7 @@ export const CustomersPage: React.FC = () => {
                                 <Link
                                   to={`/site-photos?customerId=${customer.id}`}
                                   onClick={() => localStorage.setItem('solar_installer_active_customer_id', customer.id)}
-                                  className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer ${
+                                  className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer ${
                                     inspStatus === 'DONE'
                                       ? 'bg-muted hover:bg-muted/80 text-foreground border border-border'
                                       : 'bg-solar-600 hover:bg-solar-700 text-white'
@@ -1317,7 +1281,7 @@ export const CustomersPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openCustomerVault(customer)}
-                              className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-xs cursor-pointer group/btn ${
+                              className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm cursor-pointer group/btn ${
                                 (customer.documentCount || 0) > 0
                                   ? 'bg-blue-500/10 text-blue-700 border-blue-500/30 hover:bg-blue-500/20 dark:text-blue-400'
                                   : 'bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground'
@@ -1337,7 +1301,7 @@ export const CustomersPage: React.FC = () => {
                                 value={customer.status || CustomerStatus.ACTIVE}
                                 disabled={updatingId === customer.id}
                                 onChange={e => handleStatusChange(customer.id, e.target.value)}
-                                className={`appearance-none cursor-pointer pl-3 pr-7 py-1 rounded-full text-xs font-semibold border transition shadow-xs focus:outline-none focus:ring-2 focus:ring-solar-500 disabled:opacity-50 ${getStatusBadgeConfig(customer.status).className}`}
+                                className={`appearance-none cursor-pointer pl-3 pr-7 py-1 rounded-full text-xs font-semibold border transition shadow-sm focus:outline-none focus:ring-2 focus:ring-solar-500 disabled:opacity-50 ${getStatusBadgeConfig(customer.status).className}`}
                               >
                                 <option value={CustomerStatus.QUOTATION_SHARED}>Quotation Shared (Ask to Client)</option>
                                 <option value={CustomerStatus.ORDER_CONFIRMED}>Order Confirmed</option>
@@ -1412,7 +1376,7 @@ export const CustomersPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <Link
                     to={`/site-photos?customerId=${selectedCustomer.id}`}
-                    className="p-3 bg-card hover:bg-muted/50 border border-solar-500/30 rounded-xl transition shadow-xs flex items-center space-x-3 group"
+                    className="p-3 bg-card hover:bg-muted/50 border border-solar-500/30 rounded-xl transition shadow-sm flex items-center space-x-3 group"
                   >
                     <div className="w-8 h-8 rounded-lg bg-solar-500/20 text-solar-600 flex items-center justify-center shrink-0">
                       <Camera className="w-4 h-4" />
@@ -1425,7 +1389,7 @@ export const CustomersPage: React.FC = () => {
 
                   <Link
                     to={`/documents?customerId=${selectedCustomer.id}`}
-                    className="p-3 bg-card hover:bg-muted/50 border border-border rounded-xl transition shadow-xs flex items-center space-x-3 group"
+                    className="p-3 bg-card hover:bg-muted/50 border border-border rounded-xl transition shadow-sm flex items-center space-x-3 group"
                   >
                     <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0">
                       <FolderLock className="w-4 h-4" />
@@ -1446,7 +1410,7 @@ export const CustomersPage: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <Link
                     to={`/quotations?customerId=${selectedCustomer.id}`}
-                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-xs flex flex-col items-start space-y-1 group"
+                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-sm flex flex-col items-start space-y-1 group"
                   >
                     <div className="flex items-center space-x-1.5 text-solar-600 font-semibold text-xs">
                       <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -1457,7 +1421,7 @@ export const CustomersPage: React.FC = () => {
 
                   <Link
                     to={`/orders?customerId=${selectedCustomer.id}`}
-                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-xs flex flex-col items-start space-y-1 group"
+                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-sm flex flex-col items-start space-y-1 group"
                   >
                     <div className="flex items-center space-x-1.5 text-solar-600 font-semibold text-xs">
                       <ShoppingCart className="w-3.5 h-3.5" />
@@ -1468,7 +1432,7 @@ export const CustomersPage: React.FC = () => {
 
                   <Link
                     to={`/projects?customerId=${selectedCustomer.id}&customerName=${encodeURIComponent(selectedCustomer.name)}`}
-                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-xs flex flex-col items-start space-y-1 group"
+                    className="p-2.5 bg-card hover:bg-muted/50 border rounded-lg transition shadow-sm flex flex-col items-start space-y-1 group"
                   >
                     <div className="flex items-center space-x-1.5 text-solar-600 font-semibold text-xs">
                       <FolderKanban className="w-3.5 h-3.5" />
@@ -1484,7 +1448,7 @@ export const CustomersPage: React.FC = () => {
                       setSelectedCustomer(null);
                       openCustomerVault(cust);
                     }}
-                    className="p-2.5 bg-card hover:bg-muted/50 border border-blue-500/20 rounded-lg transition shadow-xs flex flex-col items-start space-y-1 group text-left cursor-pointer"
+                    className="p-2.5 bg-card hover:bg-muted/50 border border-blue-500/20 rounded-lg transition shadow-sm flex flex-col items-start space-y-1 group text-left cursor-pointer"
                   >
                     <div className="flex items-center space-x-1.5 text-blue-600 font-semibold text-xs">
                       <FolderLock className="w-3.5 h-3.5" />
@@ -1588,7 +1552,7 @@ export const CustomersPage: React.FC = () => {
                       type="button"
                       onClick={handleFetchCurrentLocation}
                       disabled={fetchingLocation}
-                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-2xs disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
                     >
                       {fetchingLocation ? (
                         <>
@@ -1877,7 +1841,7 @@ export const CustomersPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-5 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-5 py-2 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
                 >
                   {creating ? (
                     <>
@@ -1947,7 +1911,7 @@ export const CustomersPage: React.FC = () => {
                   {isInstaller ? (
                     <Link
                       to={`/site-photos?customerId=${vaultCustomer.id || (vaultCustomer as any)._id}`}
-                      className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-xs transition cursor-pointer"
+                      className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-sm transition cursor-pointer"
                       title="Open Site Photos Workstation"
                     >
                       <Camera className="w-3.5 h-3.5" />
@@ -1957,7 +1921,7 @@ export const CustomersPage: React.FC = () => {
                     <>
                       <Link
                         to={`/create-document?customerId=${vaultCustomer.id || (vaultCustomer as any)._id}`}
-                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-xs transition cursor-pointer"
+                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-sm transition cursor-pointer"
                         title="Generate RTS Agreement or Subsidy Form"
                       >
                         <FilePlus2 className="w-3.5 h-3.5" />
@@ -2170,7 +2134,7 @@ export const CustomersPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isUploadingDoc}
-                        className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-xs disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+                        className="px-4 py-1.5 text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white rounded-lg transition shadow-sm disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
                       >
                         {isUploadingDoc ? (
                           <>
@@ -2209,7 +2173,7 @@ export const CustomersPage: React.FC = () => {
                     {isInstaller ? (
                       <Link
                         to={`/site-photos?customerId=${vaultCustomer.id || (vaultCustomer as any)._id}`}
-                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-xs transition cursor-pointer"
+                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-solar-600 hover:bg-solar-700 text-white shadow-sm transition cursor-pointer"
                       >
                         <Camera className="w-3.5 h-3.5" />
                         <span>Open Site Photos Workstation &rarr;</span>
@@ -2218,7 +2182,7 @@ export const CustomersPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVaultUploadOpen(!vaultUploadOpen)}
-                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-muted text-foreground border transition shadow-xs cursor-pointer"
+                        className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-muted text-foreground border transition shadow-sm cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5 text-solar-600" />
                         <span>{vaultUploadOpen ? 'Close Form' : '+ Custom Document'}</span>
@@ -2236,7 +2200,7 @@ export const CustomersPage: React.FC = () => {
                       return (
                         <div
                           key={slot.key}
-                          className={`p-3.5 rounded-xl border transition-all shadow-xs flex flex-col justify-between ${
+                          className={`p-3.5 rounded-xl border transition-all shadow-sm flex flex-col justify-between ${
                             existingDoc
                               ? 'bg-emerald-500/[0.04] border-emerald-500/30'
                               : 'bg-card border-border hover:border-solar-500/40 hover:bg-muted/10'
@@ -2334,7 +2298,7 @@ export const CustomersPage: React.FC = () => {
                             ) : isInstaller && slot.key === 'SITE_PHOTOS' ? (
                               <Link
                                 to={`/site-photos?customerId=${vaultCustomer.id || (vaultCustomer as any)._id}`}
-                                className="w-full py-1.5 px-2.5 rounded-lg text-center text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-solar-600 hover:bg-solar-700 text-white shadow-xs"
+                                className="w-full py-1.5 px-2.5 rounded-lg text-center text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-solar-600 hover:bg-solar-700 text-white shadow-sm"
                               >
                                 <Camera className="w-3.5 h-3.5" />
                                 <span>Capture in Site Photos &rarr;</span>
@@ -2343,7 +2307,7 @@ export const CustomersPage: React.FC = () => {
                               <label className={`w-full py-1.5 px-2.5 rounded-lg text-center text-xs font-semibold cursor-pointer transition flex items-center justify-center space-x-1.5 ${
                                 isUploading
                                   ? 'bg-muted text-muted-foreground'
-                                  : 'bg-solar-600 hover:bg-solar-700 text-white shadow-xs'
+                                  : 'bg-solar-600 hover:bg-solar-700 text-white shadow-sm'
                               }`}>
                                 {isUploading ? (
                                   <>
@@ -2504,7 +2468,7 @@ export const CustomersPage: React.FC = () => {
       {/* In-App Document Deletion Confirmation Dialog */}
       {deleteModalDoc && (
         <div
-          className="fixed inset-0 z-100 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn"
+          className="fixed inset-0 z-100 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn"
           style={{ zIndex: 110 }}
           onClick={e => {
             if (e.target === e.currentTarget && !isDeletingDoc) setDeleteModalDoc(null);
@@ -2539,7 +2503,7 @@ export const CustomersPage: React.FC = () => {
                 type="button"
                 disabled={isDeletingDoc}
                 onClick={handleConfirmVaultDelete}
-                className="px-4 py-1.5 text-xs font-bold bg-destructive hover:bg-destructive/90 text-white rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 text-xs font-bold bg-destructive hover:bg-destructive/90 text-white rounded-lg transition shadow-sm flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isDeletingDoc ? (
                   <>
@@ -2670,7 +2634,7 @@ export const CustomersPage: React.FC = () => {
                 <a
                   href={getFullApiUrl(previewModal.downloadUrl)}
                   download={previewModal.originalFilename}
-                  className="inline-flex items-center space-x-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-solar-600 hover:bg-solar-700 text-white shadow-2xs transition"
+                  className="inline-flex items-center space-x-1 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-solar-600 hover:bg-solar-700 text-white shadow-sm transition"
                   title="Download Document"
                 >
                   <Download className="w-3.5 h-3.5" />

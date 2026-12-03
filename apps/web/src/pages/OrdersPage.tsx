@@ -9,7 +9,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ShoppingCart,
-  Search,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -20,6 +19,12 @@ import {
   Plus
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 interface OrderItem {
   _id: string;
@@ -88,11 +93,6 @@ export const OrdersPage: React.FC = () => {
   useEffect(() => {
     fetchOrders();
   }, [statusFilter, reservationFilter, customerIdParam]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchOrders();
-  };
 
   const openCreateModal = async () => {
     setShowCreateModal(true);
@@ -224,95 +224,35 @@ export const OrdersPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header & Metric Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <ShoppingCart className="w-6 h-6 text-solar-500" />
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Sales Orders</h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track confirmed customer solar projects, commercial snapshots, and inventory
-            reservations.
-          </p>
-        </div>
-
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-500 text-white font-medium text-sm transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Create Order from Quotation
-        </button>
-      </div>
-
-      {/* Sleek Filter & Search Toolbar */}
-      <div className="bg-card border border-border/70 rounded-xl p-2.5 sm:p-3 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        {/* Status Category Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              statusFilter === ''
-                ? 'bg-solar-500 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
-          >
-            All Orders ({orders.length})
+      <PageHeader
+        title="Sales Orders"
+        subtitle="Track confirmed customer solar projects, commercial snapshots, and inventory reservations."
+        icon={<ShoppingCart className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={openCreateModal} className={ERP_BTN_PRIMARY}>
+            <Plus className="w-4 h-4" />
+            <span>Create Order from Quotation</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('CONFIRMED')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              statusFilter === 'CONFIRMED'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-emerald-600 hover:bg-emerald-500/10'
-            }`}
-          >
-            Confirmed
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('IN_PROGRESS')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              statusFilter === 'IN_PROGRESS'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-amber-600 hover:bg-amber-500/10'
-            }`}
-          >
-            In Progress
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('COMPLETED')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-              statusFilter === 'COMPLETED'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-muted-foreground hover:text-blue-600 hover:bg-blue-500/10'
-            }`}
-          >
-            Completed
-          </button>
-        </div>
+        }
+      />
 
-        {/* Search & Reservation Filter */}
-        <div className="flex items-center gap-2">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search by order #..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-background border border-border/80 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-solar-500"
-            />
-          </form>
-
+      <FilterBar
+        tabs={[
+          { id: '', label: `All Orders (${orders.length})` },
+          { id: 'CONFIRMED', label: 'Confirmed' },
+          { id: 'IN_PROGRESS', label: 'In Progress' },
+          { id: 'COMPLETED', label: 'Completed' }
+        ]}
+        activeTab={statusFilter}
+        onTabChange={setStatusFilter}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by order #..."
+        filters={
           <select
             value={reservationFilter}
             onChange={e => setReservationFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-background border border-border/80 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-solar-500"
+            className={ERP_SELECT_CLASS}
           >
             <option value="">All Allocations</option>
             <option value="NONE">No Stock Reserved</option>
@@ -320,8 +260,14 @@ export const OrdersPage: React.FC = () => {
             <option value="FULLY_RESERVED">Fully Reserved</option>
             <option value="RELEASED">Released</option>
           </select>
-        </div>
-      </div>
+        }
+        hasActiveFilters={Boolean(search.trim() || statusFilter || reservationFilter)}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('');
+          setReservationFilter('');
+        }}
+      />
 
         {customerIdParam && (
           <div className="flex items-center justify-between text-xs bg-solar-500/10 text-solar-700 dark:text-solar-300 px-3 py-1.5 rounded-lg border border-solar-500/20">
@@ -444,7 +390,7 @@ export const OrdersPage: React.FC = () => {
                     <th className="px-6 py-3">Order Number</th>
                     <th className="px-6 py-3">Customer</th>
                     <th className="px-6 py-3">Capacity</th>
-                    <th className="px-6 py-3">Net Agreed Total</th>
+                    <th className="px-6 py-3 text-right">Net Agreed Total</th>
                     <th className="px-6 py-3">Order Status</th>
                     <th className="px-6 py-3">Stock Allocation</th>
                     <th className="px-6 py-3">Date</th>
@@ -473,15 +419,15 @@ export const OrdersPage: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4 font-medium text-foreground">
+                      <td className="px-6 py-4 font-medium text-foreground whitespace-nowrap">
                         {order.systemCapacityKwp} kWp
                       </td>
-                      <td className="px-6 py-4 font-medium text-foreground">
+                      <td className="px-6 py-4 text-right font-mono font-bold text-foreground whitespace-nowrap">
                         ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')}
                       </td>
-                      <td className="px-6 py-4">{getStatusBadge(order.status)}</td>
-                      <td className="px-6 py-4">{getReservationBadge(order.reservationStatus)}</td>
-                      <td className="px-6 py-4 text-xs text-muted-foreground">
+                      <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(order.status)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">{getReservationBadge(order.reservationStatus)}</td>
+                      <td className="px-6 py-4 text-xs text-muted-foreground whitespace-nowrap">
                         {new Date(order.orderDate || order.createdAt).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -492,7 +438,7 @@ export const OrdersPage: React.FC = () => {
                         <div className="flex items-center justify-end">
                           <Link
                             to={`/orders/${order._id}`}
-                            className="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-300 border border-solar-500/20 transition-all shadow-xs"
+                            className="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-300 border border-solar-500/20 transition-all shadow-sm"
                           >
                             <span>View Order</span>
                             <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -541,7 +487,7 @@ export const OrdersPage: React.FC = () => {
                     <p>No quotation proposals found. Please create a proposal in the Quotations Suite first.</p>
                     <Link
                       to="/quotations"
-                      className="inline-block px-3 py-1 bg-solar-600 text-white rounded font-bold text-xs hover:bg-solar-700 shadow-xs"
+                      className="inline-block px-3 py-1 bg-solar-600 text-white rounded font-bold text-xs hover:bg-solar-700 shadow-sm"
                     >
                       Go to Quotation Suite →
                     </Link>
@@ -595,7 +541,7 @@ export const OrdersPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={creatingOrder || allQuotations.length === 0}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
                 >
                   {creatingOrder ? 'Generating Order...' : 'Confirm & Generate Sales Order'}
                 </button>

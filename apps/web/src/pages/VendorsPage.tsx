@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Building2,
-  Search,
   Plus,
   Phone,
   Mail,
@@ -15,6 +14,13 @@ import {
   FileCheck
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 interface VendorItem {
   _id?: string;
@@ -194,92 +200,59 @@ export function VendorsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Building2 className="w-7 h-7 text-solar-600" />
-            Vendor Directory
-          </h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Manage Tier-1 solar module OEMs, string inverter suppliers, and hardware credit terms.
-          </p>
-        </div>
-        <button
-          onClick={openRegisterModal}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-solar-600 text-white font-semibold text-sm hover:bg-solar-500 shadow-xs transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Register New Vendor</span>
-        </button>
-      </div>
+      <PageHeader
+        title="Vendor Directory"
+        subtitle="Manage Tier-1 solar module OEMs, string inverter suppliers, and hardware credit terms."
+        icon={<Building2 className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={openRegisterModal} className={ERP_BTN_PRIMARY}>
+            <Plus className="w-4 h-4" />
+            <span>Register New Vendor</span>
+          </button>
+        }
+      />
 
-      {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Total Suppliers
-            </p>
-            <p className="text-2xl font-black text-foreground mt-1">{totalCount}</p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-solar-500/10 text-solar-600">
-            <Building2 className="w-6 h-6" />
-          </div>
-        </div>
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Active Suppliers
-            </p>
-            <p className="text-2xl font-black text-emerald-600 mt-1">{activeCount}</p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-        </div>
-        <div className="p-4 rounded-xl border border-border bg-card shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Inactive
-            </p>
-            <p className="text-2xl font-black text-muted-foreground mt-1">
-              {totalCount - activeCount}
-            </p>
-          </div>
-          <div className="p-2.5 rounded-xl bg-secondary text-muted-foreground">
-            <XCircle className="w-6 h-6" />
-          </div>
-        </div>
+        <KpiStatCard
+          label="Total Suppliers"
+          value={totalCount}
+          icon={<Building2 className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="Active Suppliers"
+          value={activeCount}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="Inactive"
+          value={totalCount - activeCount}
+          valueClassName="text-muted-foreground"
+          icon={<XCircle className="w-4 h-4 text-muted-foreground" />}
+        />
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-card p-3 rounded-xl border border-border">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search by vendor name, code, GSTIN..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-solar-500"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">
-            Filter Status:
-          </label>
+      <FilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by vendor name, code, GSTIN..."
+        hasActiveFilters={Boolean(search.trim() || statusFilter !== 'ALL')}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('ALL');
+        }}
+        filters={
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value as any)}
-            className="px-3 py-2 rounded-lg border border-input bg-background text-xs font-medium focus:outline-none focus:ring-2 focus:ring-solar-500 cursor-pointer"
+            className={ERP_SELECT_CLASS}
           >
             <option value="ALL">All Vendors ({totalCount})</option>
             <option value="ACTIVE">Active Suppliers ({activeCount})</option>
             <option value="INACTIVE">Inactive ({totalCount - activeCount})</option>
           </select>
-        </div>
-      </div>
+        }
+      />
 
       {/* Error Alert */}
       {error && (
@@ -290,7 +263,7 @@ export function VendorsPage() {
       )}
 
       {/* Vendors Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm min-w-[700px]">
             <thead className="bg-secondary/40 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
@@ -403,7 +376,7 @@ export function VendorsPage() {
 
       {/* Spacious 2-Column Vendor Register / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
           <div className="w-full max-w-2xl bg-card rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-border pb-3">
               <div>
@@ -610,7 +583,7 @@ export function VendorsPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-solar-600 text-white text-xs font-bold hover:bg-solar-500 transition shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-solar-600 text-white text-xs font-bold hover:bg-solar-500 transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Saving...' : editingVendor ? 'Update Supplier Profile' : 'Register Supplier'}
                 </button>

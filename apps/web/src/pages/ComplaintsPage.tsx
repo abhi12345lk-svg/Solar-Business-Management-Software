@@ -11,7 +11,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   LifeBuoy,
-  Search,
   Plus,
   AlertTriangle,
   Clock,
@@ -21,6 +20,14 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface ServiceComplaintRecord {
   _id: string;
@@ -250,159 +257,128 @@ export const ComplaintsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
-        <div>
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-solar-500/10 border border-solar-500/30 rounded-lg text-solar-600">
-              <LifeBuoy className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Service Complaints
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Customer break-fix requests, inverter alerts, and technician dispatch lifecycle
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Register Complaint
-        </button>
-      </div>
+      <PageHeader
+        title="Service Complaints"
+        subtitle="Customer break-fix requests, inverter alerts, and technician dispatch lifecycle"
+        icon={<LifeBuoy className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={() => setShowCreateModal(true)} className={ERP_BTN_PRIMARY}>
+            <Plus className="w-4 h-4" />
+            <span>Register Complaint</span>
+          </button>
+        }
+      />
 
       {error && (
-        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-lg">
+        <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-xl">
           {error}
         </div>
       )}
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>TOTAL TICKETS</span>
-            <LifeBuoy className="w-4 h-4 text-solar-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-foreground">{total}</div>
-          <div className="text-xs text-muted-foreground mt-1">Logged in service system</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>OPEN / TRIAGED</span>
-            <AlertTriangle className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-amber-500">
-            {complaints.filter(c => c.status === 'OPEN' || c.status === 'TRIAGED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Awaiting technician assignment</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>IN FIELD PROGRESS</span>
-            <Clock className="w-4 h-4 text-sky-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-sky-500">
-            {
-              complaints.filter(c => c.status === 'IN_PROGRESS' || c.status === 'VISIT_SCHEDULED')
-                .length
-            }
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Technicians dispatched on-site</div>
-        </div>
-
-        <div className="p-4 rounded-xl border bg-card/60 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>RESOLVED & CLOSED</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-bold mt-2 text-emerald-500">
-            {complaints.filter(c => c.status === 'RESOLVED' || c.status === 'CLOSED').length}
-          </div>
-          <div className="text-xs text-muted-foreground mt-1">Resolution confirmed</div>
-        </div>
+        <KpiStatCard
+          label="TOTAL TICKETS"
+          value={total}
+          subtext="Logged in service system"
+          icon={<LifeBuoy className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="OPEN / TRIAGED"
+          value={complaints.filter(c => c.status === 'OPEN' || c.status === 'TRIAGED').length}
+          valueClassName="text-amber-500"
+          subtext="Awaiting technician assignment"
+          icon={<AlertTriangle className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="IN FIELD PROGRESS"
+          value={complaints.filter(c => c.status === 'IN_PROGRESS' || c.status === 'VISIT_SCHEDULED').length}
+          valueClassName="text-sky-500"
+          subtext="Technicians dispatched on-site"
+          icon={<Clock className="w-4 h-4 text-sky-500" />}
+        />
+        <KpiStatCard
+          label="RESOLVED & CLOSED"
+          value={complaints.filter(c => c.status === 'RESOLVED' || c.status === 'CLOSED').length}
+          valueClassName="text-emerald-500"
+          subtext="Resolution confirmed"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="p-4 rounded-xl border bg-card flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search complaint #, title, or project..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-md border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-solar-500"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search complaint #, title, or project..."
+        hasActiveFilters={Boolean(searchTerm || statusFilter || categoryFilter || severityFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setCategoryFilter('');
+          setSeverityFilter('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="TRIAGED">Triaged</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="VISIT_SCHEDULED">Visit Scheduled</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="CLOSED">Closed</option>
+              <option value="REOPENED">Reopened</option>
+            </select>
 
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="OPEN">Open</option>
-            <option value="TRIAGED">Triaged</option>
-            <option value="ASSIGNED">Assigned</option>
-            <option value="VISIT_SCHEDULED">Visit Scheduled</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="RESOLVED">Resolved</option>
-            <option value="CLOSED">Closed</option>
-            <option value="REOPENED">Reopened</option>
-          </select>
+            <select
+              value={categoryFilter}
+              onChange={e => setCategoryFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Categories</option>
+              <option value="INVERTER_FAULT">Inverter Fault</option>
+              <option value="PANEL_ISSUE">Panel Issue</option>
+              <option value="GRID_TRIP">Grid Trip</option>
+              <option value="MONITORING_OFFLINE">Monitoring Offline</option>
+              <option value="EARTHING_FAULT">Earthing Fault</option>
+              <option value="WATER_LEAKAGE">Water Leakage</option>
+              <option value="OTHER">Other</option>
+            </select>
 
-          <select
-            value={categoryFilter}
-            onChange={e => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Categories</option>
-            <option value="INVERTER_FAULT">Inverter Fault</option>
-            <option value="PANEL_ISSUE">Panel Issue</option>
-            <option value="GRID_TRIP">Grid Trip</option>
-            <option value="MONITORING_OFFLINE">Monitoring Offline</option>
-            <option value="EARTHING_FAULT">Earthing Fault</option>
-            <option value="WATER_LEAKAGE">Water Leakage</option>
-            <option value="OTHER">Other</option>
-          </select>
+            <select
+              value={severityFilter}
+              onChange={e => setSeverityFilter(e.target.value)}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Severities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="MAJOR">Major</option>
+              <option value="MINOR">Minor</option>
+              <option value="LOW">Low</option>
+            </select>
 
-          <select
-            value={severityFilter}
-            onChange={e => setSeverityFilter(e.target.value)}
-            className="px-3 py-2 rounded-md border bg-background text-sm focus:outline-none"
-          >
-            <option value="">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="MAJOR">Major</option>
-            <option value="MINOR">Minor</option>
-            <option value="LOW">Low</option>
-          </select>
-
-          <button
-            onClick={() => {
-              setSearchTerm('');
-              setStatusFilter('');
-              setCategoryFilter('');
-              setSeverityFilter('');
-              setPage(1);
-            }}
-            className="p-2 border rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground"
-            title="Reset Filters"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setStatusFilter('');
+                setCategoryFilter('');
+                setSeverityFilter('');
+                setPage(1);
+              }}
+              className={ERP_BTN_SECONDARY}
+              title="Reset Filters"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </>
+        }
+      />
 
       {/* Main Complaints Table */}
       <div className="rounded-xl border bg-card overflow-hidden shadow-sm">

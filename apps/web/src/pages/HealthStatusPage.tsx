@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Database, RefreshCw, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import { LoadingSpinner } from '../components/common/LoadingSpinner.js';
+import { PageHeader, ErpCard, StatusBadge, ERP_BTN_SECONDARY } from '../components/ui/index.js';
 
 interface HealthLiveResult {
   success: boolean;
@@ -87,49 +88,50 @@ export const HealthStatusPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">System Health & Telemetry</h1>
-          <p className="text-xs text-muted-foreground">
-            Direct monitoring of backend process liveness and database readiness probes.
-          </p>
-        </div>
-        <button
-          onClick={handleRefresh}
-          className="inline-flex items-center px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-          Refresh Probes
-        </button>
-      </div>
+      <PageHeader
+        title="System Health & Telemetry"
+        subtitle="Direct monitoring of backend process liveness and database readiness probes."
+        icon={<Activity className="w-6 h-6" />}
+        actions={
+          <button type="button" onClick={handleRefresh} className={ERP_BTN_SECONDARY}>
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Refresh Probes</span>
+          </button>
+        }
+      />
 
       {(isLiveLoading || isReadyLoading) && <LoadingSpinner message="Querying health probes..." />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Process Liveness Probe */}
-        <div className="bg-card border rounded-lg p-5 space-y-3">
+        <ErpCard padding="md" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="p-2 rounded-md bg-primary/10 text-primary">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Activity className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-semibold">Process Liveness (/live)</h2>
             </div>
             {liveData?.data?.status === 'alive' ? (
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                <CheckCircle2 className="w-3 h-3 mr-1" /> Alive
-              </span>
+              <StatusBadge
+                label="Alive"
+                tone="success"
+                icon={<CheckCircle2 className="w-3 h-3" />}
+              />
             ) : (
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
-                <XCircle className="w-3 h-3 mr-1" /> Offline
-              </span>
+              <StatusBadge
+                label="Offline"
+                tone="danger"
+                icon={<XCircle className="w-3 h-3" />}
+              />
             )}
           </div>
 
           <div className="text-xs space-y-2 pt-2 border-t text-muted-foreground font-mono">
             <div className="flex justify-between">
               <span>Uptime:</span>
-              <span className="text-foreground">{liveData?.data?.uptimeSeconds ?? 0} seconds</span>
+              <span className="text-foreground tabular-nums">
+                {liveData?.data?.uptimeSeconds ?? 0} seconds
+              </span>
             </div>
             <div className="flex justify-between">
               <span>Timestamp:</span>
@@ -142,13 +144,12 @@ export const HealthStatusPage: React.FC = () => {
               </span>
             </div>
           </div>
-        </div>
+        </ErpCard>
 
-        {/* System Readiness Probe */}
-        <div className="bg-card border rounded-lg p-5 space-y-3">
+        <ErpCard padding="md" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="p-2 rounded-md bg-primary/10 text-primary">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Database className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-semibold">Database Readiness (/ready)</h2>
@@ -172,7 +173,7 @@ export const HealthStatusPage: React.FC = () => {
               <span className="text-emerald-600 font-semibold">Strictly Enforced</span>
             </div>
           </div>
-        </div>
+        </ErpCard>
       </div>
     </div>
   );

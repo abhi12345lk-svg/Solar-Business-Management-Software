@@ -13,7 +13,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Banknote,
   Plus,
-  Search,
   RefreshCw,
   Printer,
   Edit3,
@@ -32,6 +31,14 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY,
+  ERP_BTN_SECONDARY
+} from '../components/ui/index.js';
 
 interface CustomerPaymentRecord {
   _id: string;
@@ -804,46 +811,29 @@ export const PaymentsPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* =========================================================================
-          PAGE HEADER: Title, Subtitle, & Primary Action Button
-         ========================================================================= */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card border rounded-2xl p-5 sm:p-6 shadow-xs">
-        <div>
-          <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-              <Banknote className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                <span>Customer Payment Collections</span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary border text-muted-foreground">
-                  Accounts
-                </span>
-              </h1>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Record customer advance payments, milestone billing receipts, and bank realizations.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {canRecordPayment ? (
-          <div className="flex items-center space-x-2.5 self-end sm:self-auto shrink-0">
-            <button
-              onClick={() => openRecordModal()}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+      <PageHeader
+        title="Customer Payment Collections"
+        badge={
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-secondary border text-muted-foreground">
+            Accounts
+          </span>
+        }
+        subtitle="Record customer advance payments, milestone billing receipts, and bank realizations."
+        icon={<Banknote className="w-5 h-5" />}
+        actions={
+          canRecordPayment ? (
+            <button type="button" onClick={() => openRecordModal()} className={ERP_BTN_PRIMARY}>
+              <Plus className="w-4 h-4" />
               <span>Record Payment</span>
             </button>
-          </div>
-        ) : (
-          <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-secondary/80 border text-[11px] text-muted-foreground self-end sm:self-auto">
-            <Lock className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>Read-Only Ledger (Accounts Protected)</span>
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-secondary/80 border text-[11px] text-muted-foreground">
+              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>Read-Only Ledger (Accounts Protected)</span>
+            </div>
+          )
+        }
+      />
 
       {actionBanner && (
         <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between">
@@ -854,133 +844,96 @@ export const PaymentsPage: React.FC = () => {
         </div>
       )}
 
-      {/* =========================================================================
-          FINANCIAL KPI SUMMARY (4 CLEAN CARDS)
-         ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Realized Collections</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-foreground mt-2 font-mono">
-            {formatINR(totalRealizedPaise)}
-          </div>
-          <span className="text-[11px] text-emerald-600 font-medium mt-0.5 block">
-            {verifiedPayments.length} verified receipts realized
-          </span>
-        </div>
-
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Pending Clearance</span>
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-foreground mt-2 font-mono">
-            {formatINR(totalPendingPaise)}
-          </div>
-          <span className="text-[11px] text-amber-600 font-medium mt-0.5 block">
-            {pendingPayments.length} receipts awaiting bank check
-          </span>
-        </div>
-
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Applied to Solar Orders</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-foreground mt-2 font-mono">
-            {formatINR(totalAllocatedPaise)}
-          </div>
-          <span className="text-[11px] text-muted-foreground mt-0.5 block">
-            Milestone payments allocated
-          </span>
-        </div>
-
-        <div className="bg-card border rounded-2xl p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Total Payment Records</span>
-            <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
-              <Receipt className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-black text-foreground mt-2 font-mono">{total}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5 block">
-            Customer receipts on ledger
-          </span>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiStatCard
+          label="Realized Collections"
+          value={formatINR(totalRealizedPaise)}
+          subtext={`${verifiedPayments.length} verified receipts realized`}
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="Pending Clearance"
+          value={formatINR(totalPendingPaise)}
+          subtext={`${pendingPayments.length} receipts awaiting bank check`}
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="Applied to Solar Orders"
+          value={formatINR(totalAllocatedPaise)}
+          subtext="Milestone payments allocated"
+          icon={<TrendingUp className="w-4 h-4 text-blue-500" />}
+        />
+        <KpiStatCard
+          label="Total Payment Records"
+          value={total}
+          subtext="Customer receipts on ledger"
+          icon={<Receipt className="w-4 h-4 text-indigo-500" />}
+        />
       </div>
 
-      {/* =========================================================================
-          FILTER & SEARCH BAR (SIMPLE & LOGICAL)
-         ========================================================================= */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-card border rounded-2xl p-3 shadow-xs items-center justify-between">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search receipt #, customer, UTR / ref..."
-            value={searchTerm}
-            onChange={e => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
-            className="w-full pl-9 pr-3 py-1.5 border rounded-xl text-xs bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={val => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
+        searchPlaceholder="Search receipt #, customer, UTR / ref..."
+        hasActiveFilters={Boolean(searchTerm || statusFilter || methodFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setMethodFilter('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Statuses</option>
+              <option value="VERIFIED">Verified / Realized</option>
+              <option value="RECORDED">Pending Verification</option>
+              <option value="REVERSED">Reversed / Void</option>
+              <option value="REFUNDED">Refunded</option>
+            </select>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <select
-            value={statusFilter}
-            onChange={e => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-1.5 border rounded-xl text-xs bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
-          >
-            <option value="">All Statuses</option>
-            <option value="VERIFIED">Verified / Realized</option>
-            <option value="RECORDED">Pending Verification</option>
-            <option value="REVERSED">Reversed / Void</option>
-            <option value="REFUNDED">Refunded</option>
-          </select>
+            <select
+              value={methodFilter}
+              onChange={e => {
+                setMethodFilter(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Payment Methods</option>
+              <option value="BANK_TRANSFER">Bank Transfer (NEFT / RTGS)</option>
+              <option value="UPI">UPI</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="CASH">Cash</option>
+              <option value="PAYMENT_GATEWAY">Online Gateway</option>
+            </select>
 
-          <select
-            value={methodFilter}
-            onChange={e => {
-              setMethodFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-1.5 border rounded-xl text-xs bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
-          >
-            <option value="">All Payment Methods</option>
-            <option value="BANK_TRANSFER">Bank Transfer (NEFT / RTGS)</option>
-            <option value="UPI">UPI</option>
-            <option value="CHEQUE">Cheque</option>
-            <option value="CASH">Cash</option>
-            <option value="PAYMENT_GATEWAY">Online Gateway</option>
-          </select>
-
-          <button
-            onClick={() => fetchPayments()}
-            className="p-2 border rounded-xl hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
-            title="Refresh payment register"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => fetchPayments()}
+              className={ERP_BTN_SECONDARY}
+              title="Refresh payment register"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
+          </>
+        }
+      />
 
       {/* =========================================================================
           PAYMENTS REGISTER TABLE
          ========================================================================= */}
-      <div className="bg-card border rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-card border rounded-2xl overflow-hidden shadow-sm">
         {loading ? (
           <div className="flex items-center justify-center p-12 text-xs text-muted-foreground">
             <RefreshCw className="w-4 h-4 animate-spin mr-2 text-amber-500" />
@@ -1195,7 +1148,7 @@ export const PaymentsPage: React.FC = () => {
           MODAL 1: UNIFIED RECORD PAYMENT MODAL (WITH 1-CLICK 3-STAGE MILESTONES)
          ========================================================================= */}
       {showRecordModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[95vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
@@ -1319,15 +1272,15 @@ export const PaymentsPage: React.FC = () => {
 
                   {/* Milestone Status Badges */}
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
-                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-xs">
+                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm">
                       <Lock className="w-3 h-3 text-emerald-600" />
                       <span>Stage 1: {formatINR(m1Target * 100)} ✓</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-xs">
+                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm">
                       <Lock className="w-3 h-3 text-emerald-600" />
                       <span>Stage 2: {formatINR(m2Target * 100)} ✓</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-xs">
+                    <div className="p-2 rounded-xl bg-background/80 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm">
                       <Lock className="w-3 h-3 text-emerald-600" />
                       <span>Stage 3: {formatINR(m3Target * 100)} ✓</span>
                     </div>
@@ -1344,7 +1297,7 @@ export const PaymentsPage: React.FC = () => {
                         setShowRecordModal(false);
                         openCustomerStatement(recordForm.customerId);
                       }}
-                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>View Customer Statement</span>
@@ -1842,7 +1795,7 @@ export const PaymentsPage: React.FC = () => {
           </div>
 
           {/* On-Screen Modal Dialog (Hidden during print) */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 print:hidden !mt-0 !m-0">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 print:hidden !mt-0 !m-0">
             <div className="bg-card border rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl max-h-[95vh] overflow-y-auto space-y-5">
               {/* Header */}
               <div className="flex items-start justify-between border-b pb-4">
@@ -1946,7 +1899,7 @@ export const PaymentsPage: React.FC = () => {
           MODAL 4: CUSTOMER RECEIVABLES LEDGER / STATEMENT
          ========================================================================= */}
       {showStatementModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
@@ -2108,7 +2061,7 @@ export const PaymentsPage: React.FC = () => {
           MODAL 5: EDIT PAYMENT REFERENCE & DATE
          ========================================================================= */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
@@ -2196,7 +2149,7 @@ export const PaymentsPage: React.FC = () => {
           MODAL 6: REVERSE / VOID PAYMENT MODAL
          ========================================================================= */}
       {showReverseModal && selectedReversePayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-base font-bold text-rose-600 flex items-center gap-2">
@@ -2257,7 +2210,7 @@ export const PaymentsPage: React.FC = () => {
           MODAL 7: ALLOCATE VERIFIED PAYMENT TO SALES ORDER
          ========================================================================= */}
       {showAllocateModal && selectedAllocatePayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 !mt-0 !m-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 !mt-0 !m-0">
           <div className="bg-card border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-base font-bold text-foreground">

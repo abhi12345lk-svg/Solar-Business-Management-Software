@@ -12,8 +12,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Zap,
-  Search,
-  Filter,
   Clock,
   Calendar,
   CheckCircle2,
@@ -28,6 +26,13 @@ import {
   Edit3
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import {
+  PageHeader,
+  KpiStatCard,
+  FilterBar,
+  ERP_INPUT_CLASS,
+  ERP_SELECT_CLASS
+} from '../components/ui/index.js';
 
 interface NetMeteringRecord {
   _id: string;
@@ -193,129 +198,103 @@ export const NetMeteringPage: React.FC = () => {
   const meterInstalledCount = applications.filter(a => a.meterInstallation?.meterInstalled).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="p-2 rounded-lg bg-solar-500/10 text-solar-600 border border-solar-500/20">
-              <Zap className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl font-extrabold tracking-tight text-foreground">
-              Net Metering Applications
-            </h1>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            DISCOM synchronization pipeline, site inspections, and bi-directional meter records
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Net Metering Applications"
+        subtitle="DISCOM synchronization pipeline, site inspections, and bi-directional meter records"
+        icon={<Zap className="w-5 h-5" />}
+      />
 
-      {/* Action Success Alert */}
       {actionSuccess && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-2xs">
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-sm">
           <div className="flex items-center space-x-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{actionSuccess}</span>
           </div>
-          <button onClick={() => setActionSuccess(null)} className="font-bold ml-2">
+          <button type="button" onClick={() => setActionSuccess(null)} className="font-bold ml-2 cursor-pointer">
             ×
           </button>
         </div>
       )}
 
-      {/* Metrics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border rounded-xl p-4 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Total Tracked</span>
-            <Zap className="w-4 h-4 text-solar-600" />
-          </div>
-          <p className="text-2xl font-black text-foreground tracking-tight">{total}</p>
-          <span className="text-[11px] text-muted-foreground">Active interconnection filings</span>
-        </div>
-
-        <div className="bg-card border rounded-xl p-4 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Docs Pending</span>
-            <Clock className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-black text-amber-700 tracking-tight">{pendingDocsCount}</p>
-          <span className="text-[11px] text-muted-foreground">Awaiting consumer bills / SLD</span>
-        </div>
-
-        <div className="bg-card border rounded-xl p-4 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">Inspections Scheduled</span>
-            <Calendar className="w-4 h-4 text-cyan-600" />
-          </div>
-          <p className="text-2xl font-black text-cyan-700 tracking-tight">
-            {inspectionScheduledCount}
-          </p>
-          <span className="text-[11px] text-muted-foreground">Field inspection due</span>
-        </div>
-
-        <div className="bg-card border rounded-xl p-4 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold">BM Meters Active</span>
-            <Gauge className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-black text-emerald-700 tracking-tight">
-            {meterInstalledCount}
-          </p>
-          <span className="text-[11px] text-muted-foreground">Bi-directional grid synchronized</span>
-        </div>
+        <KpiStatCard
+          label="Total Tracked"
+          value={total}
+          subtext="Active interconnection filings"
+          icon={<Zap className="w-4 h-4 text-solar-500" />}
+        />
+        <KpiStatCard
+          label="Docs Pending"
+          value={pendingDocsCount}
+          valueClassName="text-amber-600 dark:text-amber-400"
+          subtext="Awaiting consumer bills / SLD"
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
+        />
+        <KpiStatCard
+          label="Inspections Scheduled"
+          value={inspectionScheduledCount}
+          valueClassName="text-cyan-600 dark:text-cyan-400"
+          subtext="Field inspection due"
+          icon={<Calendar className="w-4 h-4 text-cyan-500" />}
+        />
+        <KpiStatCard
+          label="BM Meters Active"
+          value={meterInstalledCount}
+          valueClassName="text-emerald-600 dark:text-emerald-400"
+          subtext="Bi-directional grid synchronized"
+          icon={<Gauge className="w-4 h-4 text-emerald-500" />}
+        />
       </div>
 
-      {/* Filters & Search */}
-      <div className="bg-card border rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={e => {
-              setSearchTerm(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search by consumer #, BP number, BM meter no., or DISCOM..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500/20"
-          />
-        </div>
+      <FilterBar
+        searchValue={searchTerm}
+        onSearchChange={val => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
+        searchPlaceholder="Search by consumer #, BP number, BM meter no., or DISCOM..."
+        hasActiveFilters={Boolean(searchTerm || statusFilter || discomFilter)}
+        onReset={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setDiscomFilter('');
+          setPage(1);
+        }}
+        filters={
+          <>
+            <select
+              value={statusFilter}
+              onChange={e => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className={ERP_SELECT_CLASS}
+            >
+              <option value="">All Statuses</option>
+              <option value="DRAFT">Draft</option>
+              <option value="DOCUMENTS_PENDING">Documents Pending</option>
+              <option value="READY_TO_SUBMIT">Ready to Submit</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="UNDER_REVIEW">Under Review</option>
+              <option value="INSPECTION_SCHEDULED">Inspection Scheduled</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
 
-        <div className="flex items-center space-x-2">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          <select
-            value={statusFilter}
-            onChange={e => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-2 text-xs bg-background border rounded-lg focus:outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="DOCUMENTS_PENDING">Documents Pending</option>
-            <option value="READY_TO_SUBMIT">Ready to Submit</option>
-            <option value="SUBMITTED">Submitted</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="INSPECTION_SCHEDULED">Inspection Scheduled</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
-
-          <input
-            type="text"
-            value={discomFilter}
-            onChange={e => {
-              setDiscomFilter(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Filter DISCOM"
-            className="w-32 px-3 py-2 text-xs bg-background border rounded-lg focus:outline-none"
-          />
-        </div>
-      </div>
+            <input
+              type="text"
+              value={discomFilter}
+              onChange={e => {
+                setDiscomFilter(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Filter DISCOM"
+              className={`${ERP_INPUT_CLASS} !w-36`}
+            />
+          </>
+        }
+      />
 
       {/* Error state */}
       {error && (
@@ -359,7 +338,7 @@ export const NetMeteringPage: React.FC = () => {
               <tbody className="divide-y">
                 {applications.map(app => (
                   <tr key={app._id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-foreground">
+                    <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
                       {app.applicationNumber}
                     </td>
                     <td className="py-3 px-4">
@@ -376,10 +355,10 @@ export const NetMeteringPage: React.FC = () => {
                         {app.division || 'Standard Circle'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-foreground">
+                    <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
                       {app.consumerNumber}
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap font-mono tabular-nums">
                       <span className="font-semibold text-foreground">
                         {app.proposedCapacityKw || 0} kW
                       </span>
@@ -392,7 +371,7 @@ export const NetMeteringPage: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4">{getStatusBadge(app.status)}</td>
+                    <td className="py-3 px-4 whitespace-nowrap">{getStatusBadge(app.status)}</td>
                     <td className="py-3 px-4">
                       {app.inspectionSchedule?.scheduledDate ? (
                         <div className="text-[11px]">
@@ -448,11 +427,11 @@ export const NetMeteringPage: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
                       {app.projectId?._id && (
                         <Link
                           to={`/projects/${app.projectId._id}`}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs border transition-colors"
+                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs border transition-colors whitespace-nowrap"
                           title="Open EPC Project"
                         >
                           <span>Open Project</span>
@@ -648,7 +627,7 @@ export const NetMeteringPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingMeter}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-xs transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {submittingMeter ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
                   <span>{submittingMeter ? 'Saving BM Meter...' : 'Save BM Meter Record'}</span>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { PackageCheck, Search, ChevronDown, ChevronUp } from 'lucide-react';
+import { PackageCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import { PageHeader, FilterBar, DataTableContainer } from '../components/ui/index.js';
 
 interface GoodsReceiptItem {
   _id: string;
@@ -84,204 +85,179 @@ export function GoodsReceiptsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <PackageCheck className="w-7 h-7 text-primary" />
-            Goods Receipt Notes (GRN)
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Audited warehouse intake records, QA inspection reports, and serial-tracked inventory
-            movements.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Goods Receipt Notes (GRN)"
+        subtitle="Audited warehouse intake records, QA inspection reports, and serial-tracked inventory movements."
+        icon={<PackageCheck className="w-6 h-6" />}
+      />
 
-      {/* Filter and Search Bar */}
-      <div className="flex items-center gap-3">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search GRN, PO number, or vendor..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-        </div>
-      </div>
+      <FilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search GRN, PO number, or vendor..."
+        hasActiveFilters={Boolean(search.trim())}
+        onReset={() => setSearch('')}
+      />
 
-      {/* Error Alert */}
       {error && (
-        <div className="p-4 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm">
+        <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-sm">
           {error}
         </div>
       )}
 
-      {/* GRN Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-        <div className="overflow-x-auto -mx-1 sm:mx-0">
-          <table className="w-full text-left text-sm min-w-[700px]">
-            <thead className="bg-secondary/40 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
-              <tr>
-                <th className="py-3 px-4">GRN Number</th>
-                <th className="py-3 px-4">PO Reference</th>
-                <th className="py-3 px-4">Supplier / Vendor</th>
-                <th className="py-3 px-4">Warehouse</th>
-                <th className="py-3 px-4">Receipt Date</th>
-                <th className="py-3 px-4">Received By</th>
-                <th className="py-3 px-4 text-center">Items Intake</th>
-                <th className="py-3 px-4 text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                    Loading Goods Receipt Notes...
-                  </td>
-                </tr>
-              ) : filteredGRNs.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                    No Goods Receipt Notes found.
-                  </td>
-                </tr>
-              ) : (
-                filteredGRNs.map(grn => {
-                  const isExpanded = expandedRow === grn._id;
-                  const totalAccepted = grn.lineItems.reduce(
-                    (acc, l) => acc + l.acceptedQuantity,
-                    0
-                  );
-                  const totalRejected = grn.lineItems.reduce(
-                    (acc, l) => acc + l.rejectedQuantity,
-                    0
-                  );
+      <DataTableContainer
+        loading={loading}
+        loadingMessage="Loading Goods Receipt Notes..."
+        isEmpty={filteredGRNs.length === 0}
+        emptyIcon={<PackageCheck className="w-10 h-10" />}
+        emptyTitle="No Goods Receipt Notes found."
+        emptyDescription="GRNs will appear here once incoming material deliveries against purchase orders are recorded."
+      >
+        <table className="w-full text-left text-sm min-w-[780px]">
+          <thead className="bg-muted/40 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
+            <tr>
+              <th className="py-3 px-4">GRN Number</th>
+              <th className="py-3 px-4">PO Reference</th>
+              <th className="py-3 px-4">Supplier / Vendor</th>
+              <th className="py-3 px-4">Warehouse</th>
+              <th className="py-3 px-4">Receipt Date</th>
+              <th className="py-3 px-4">Received By</th>
+              <th className="py-3 px-4 text-right">Items Intake</th>
+              <th className="py-3 px-4 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {filteredGRNs.map(grn => {
+              const isExpanded = expandedRow === grn._id;
+              const totalAccepted = grn.lineItems.reduce(
+                (acc, l) => acc + l.acceptedQuantity,
+                0
+              );
+              const totalRejected = grn.lineItems.reduce(
+                (acc, l) => acc + l.rejectedQuantity,
+                0
+              );
 
-                  return (
-                    <React.Fragment key={grn._id}>
-                      <tr className="hover:bg-secondary/20 transition-colors">
-                        <td className="py-3 px-4 font-mono font-medium text-foreground">
-                          {grn.grnNumber}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs">
-                          {grn.purchaseOrderId ? (
-                            <Link
-                              to={`/purchase-orders/${grn.purchaseOrderId._id}`}
-                              className="text-primary hover:underline font-medium"
-                            >
-                              {grn.purchaseOrderId.poNumber}
-                            </Link>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-medium text-foreground">
-                            {grn.vendorId?.name || '—'}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-xs text-foreground">
-                          {grn.destinationWarehouseId?.name || '—'}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-foreground">
-                          {new Date(grn.receiptDate).toLocaleDateString('en-IN')}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-muted-foreground">
-                          {grn.receivedBy?.firstName} {grn.receivedBy?.lastName}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          <span className="text-xs font-semibold text-emerald-600">
-                            +{totalAccepted}
-                          </span>
-                          {totalRejected > 0 && (
-                            <span className="text-xs font-semibold text-red-500 ml-1">
-                              ({totalRejected} rej)
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => toggleRow(grn._id)}
-                            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground font-medium p-1 rounded"
-                          >
-                            {isExpanded ? (
-                              <ChevronUp className="w-4 h-4" />
-                            ) : (
-                              <ChevronDown className="w-4 h-4" />
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-
-                      {/* Expanded Line Items */}
-                      {isExpanded && (
-                        <tr className="bg-secondary/10">
-                          <td colSpan={8} className="p-4 border-b border-border">
-                            <div className="space-y-3">
-                              <div className="flex justify-between items-center text-xs text-muted-foreground">
-                                <span>Challan: {grn.deliveryChallanNumber || 'N/A'}</span>
-                                <span>Vehicle: {grn.vehicleNumber || 'N/A'}</span>
-                              </div>
-
-                              <div className="rounded-lg border border-border bg-card overflow-hidden">
-                                <table className="w-full text-left text-xs">
-                                  <thead className="bg-secondary/30 text-muted-foreground border-b border-border">
-                                    <tr>
-                                      <th className="py-2 px-3">Item SKU / Name</th>
-                                      <th className="py-2 px-3 text-center">Delivered</th>
-                                      <th className="py-2 px-3 text-center text-emerald-600">
-                                        Accepted (Stock In)
-                                      </th>
-                                      <th className="py-2 px-3 text-center text-red-500">
-                                        Rejected
-                                      </th>
-                                      <th className="py-2 px-3">Rejection Remarks</th>
-                                      <th className="py-2 px-3 font-mono">Serial Numbers</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-border">
-                                    {grn.lineItems.map((line, lIdx) => (
-                                      <tr key={lIdx}>
-                                        <td className="py-2 px-3 font-medium text-foreground">
-                                          {line.sku} — {line.productName}
-                                        </td>
-                                        <td className="py-2 px-3 text-center">
-                                          {line.deliveredQuantity}
-                                        </td>
-                                        <td className="py-2 px-3 text-center text-emerald-600 font-semibold">
-                                          +{line.acceptedQuantity}
-                                        </td>
-                                        <td className="py-2 px-3 text-center text-red-500 font-semibold">
-                                          {line.rejectedQuantity}
-                                        </td>
-                                        <td className="py-2 px-3 text-muted-foreground italic">
-                                          {line.rejectionReason || '—'}
-                                        </td>
-                                        <td className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
-                                          {line.serialNumbers && line.serialNumbers.length > 0
-                                            ? line.serialNumbers.join(', ')
-                                            : '—'}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
+              return (
+                <React.Fragment key={grn._id}>
+                  <tr className="hover:bg-muted/30 transition-colors">
+                    <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
+                      {grn.grnNumber}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs whitespace-nowrap">
+                      {grn.purchaseOrderId ? (
+                        <Link
+                          to={`/purchase-orders/${grn.purchaseOrderId._id}`}
+                          className="text-solar-600 dark:text-solar-400 hover:underline font-semibold"
+                        >
+                          {grn.purchaseOrderId.poNumber}
+                        </Link>
+                      ) : (
+                        '—'
                       )}
-                    </React.Fragment>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-medium text-foreground">
+                        {grn.vendorId?.name || '—'}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-xs text-foreground">
+                      {grn.destinationWarehouseId?.name || '—'}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
+                      {new Date(grn.receiptDate).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
+                      {grn.receivedBy?.firstName} {grn.receivedBy?.lastName}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        +{totalAccepted}
+                      </span>
+                      {totalRejected > 0 && (
+                        <span className="text-xs font-semibold text-rose-500 ml-1">
+                          ({totalRejected} rej)
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => toggleRow(grn._id)}
+                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground font-medium p-1.5 rounded-lg hover:bg-muted cursor-pointer"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+
+                  {isExpanded && (
+                    <tr className="bg-muted/20">
+                      <td colSpan={8} className="p-4 border-b border-border">
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center text-xs text-muted-foreground">
+                            <span>Challan: {grn.deliveryChallanNumber || 'N/A'}</span>
+                            <span>Vehicle: {grn.vehicleNumber || 'N/A'}</span>
+                          </div>
+
+                          <div className="rounded-lg border border-border bg-card overflow-x-auto">
+                            <table className="w-full text-left text-xs min-w-[600px]">
+                              <thead className="bg-muted/40 text-muted-foreground border-b border-border">
+                                <tr>
+                                  <th className="py-2 px-3">Item SKU / Name</th>
+                                  <th className="py-2 px-3 text-right">Delivered</th>
+                                  <th className="py-2 px-3 text-right text-emerald-600">
+                                    Accepted (Stock In)
+                                  </th>
+                                  <th className="py-2 px-3 text-right text-rose-500">
+                                    Rejected
+                                  </th>
+                                  <th className="py-2 px-3">Rejection Remarks</th>
+                                  <th className="py-2 px-3 font-mono">Serial Numbers</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-border">
+                                {grn.lineItems.map((line, lIdx) => (
+                                  <tr key={lIdx}>
+                                    <td className="py-2 px-3 font-medium text-foreground">
+                                      {line.sku} — {line.productName}
+                                    </td>
+                                    <td className="py-2 px-3 text-right font-mono tabular-nums">
+                                      {line.deliveredQuantity}
+                                    </td>
+                                    <td className="py-2 px-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">
+                                      +{line.acceptedQuantity}
+                                    </td>
+                                    <td className="py-2 px-3 text-right font-mono tabular-nums text-rose-500 font-semibold">
+                                      {line.rejectedQuantity}
+                                    </td>
+                                    <td className="py-2 px-3 text-muted-foreground italic">
+                                      {line.rejectionReason || '—'}
+                                    </td>
+                                    <td className="py-2 px-3 font-mono text-[11px] text-muted-foreground">
+                                      {line.serialNumbers && line.serialNumbers.length > 0
+                                        ? line.serialNumbers.join(', ')
+                                        : '—'}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </DataTableContainer>
     </div>
   );
 }

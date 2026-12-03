@@ -20,6 +20,7 @@ import {
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
 import { UserRole } from '@ins-solar/shared';
+import { PageHeader, ERP_BTN_PRIMARY } from '../components/ui/index.js';
 
 interface ProjectListItem {
   _id: string;
@@ -527,29 +528,23 @@ export function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <FolderKanban className="w-6 h-6 text-solar-600" />
-            <span>{isInstaller ? 'Assigned Field Projects' : 'Projects'}</span>
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {isInstaller
-              ? 'Authorized rooftop installation sites, bill of materials, dispatches, and commissioning checklists.'
-              : 'End-to-end solar EPC project execution, milestones, statutory approvals, and COD.'}
-          </p>
-        </div>
-        {!isInstaller && (
-          <button
-            onClick={openNewProjectModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-solar-600 text-white font-medium text-sm hover:bg-solar-700 transition-colors shadow-sm self-start sm:self-auto cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            New Project
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title={isInstaller ? 'Assigned Field Projects' : 'Projects'}
+        subtitle={
+          isInstaller
+            ? 'Authorized rooftop installation sites, bill of materials, dispatches, and commissioning checklists.'
+            : 'End-to-end solar EPC project execution, milestones, statutory approvals, and COD.'
+        }
+        icon={<FolderKanban className="w-6 h-6" />}
+        actions={
+          !isInstaller ? (
+            <button type="button" onClick={openNewProjectModal} className={ERP_BTN_PRIMARY}>
+              <Plus className="w-4 h-4" />
+              <span>New Project</span>
+            </button>
+          ) : undefined
+        }
+      />
 
       {/* 5 Real Functional KPI Cards with Filter Triggers */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
@@ -561,8 +556,8 @@ export function ProjectsPage() {
           }}
           className={`p-4 rounded-xl border transition-all cursor-pointer select-none ${
             statusFilter === 'ACTIVE_ONLY'
-              ? 'bg-solar-500/15 border-solar-500 ring-2 ring-solar-500/20 shadow-xs'
-              : 'bg-card border-border/70 hover:border-solar-500/50 hover:bg-muted/40 shadow-xs'
+              ? 'bg-solar-500/15 border-solar-500 ring-2 ring-solar-500/20 shadow-sm'
+              : 'bg-card border-border/70 hover:border-solar-500/50 hover:bg-muted/40 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
@@ -584,8 +579,8 @@ export function ProjectsPage() {
           }}
           className={`p-4 rounded-xl border transition-all cursor-pointer select-none ${
             statusFilter === 'IN_PROGRESS'
-              ? 'bg-blue-500/15 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
-              : 'bg-card border-border/70 hover:border-blue-500/50 hover:bg-muted/40 shadow-xs'
+              ? 'bg-blue-500/15 border-blue-500 ring-2 ring-blue-500/20 shadow-sm'
+              : 'bg-card border-border/70 hover:border-blue-500/50 hover:bg-muted/40 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
@@ -612,8 +607,8 @@ export function ProjectsPage() {
           }}
           className={`p-4 rounded-xl border transition-all cursor-pointer select-none ${
             stageFilter === 'STAGE_2_MATERIAL_DISPATCH'
-              ? 'bg-amber-500/15 border-amber-500 ring-2 ring-amber-500/20 shadow-xs'
-              : 'bg-card border-border/70 hover:border-amber-500/50 hover:bg-muted/40 shadow-xs'
+              ? 'bg-amber-500/15 border-amber-500 ring-2 ring-amber-500/20 shadow-sm'
+              : 'bg-card border-border/70 hover:border-amber-500/50 hover:bg-muted/40 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
@@ -637,8 +632,8 @@ export function ProjectsPage() {
           }}
           className={`p-4 rounded-xl border transition-all cursor-pointer select-none ${
             statusFilter === 'COMPLETED'
-              ? 'bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs'
-              : 'bg-card border-border/70 hover:border-emerald-500/50 hover:bg-muted/40 shadow-xs'
+              ? 'bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
+              : 'bg-card border-border/70 hover:border-emerald-500/50 hover:bg-muted/40 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
@@ -661,7 +656,7 @@ export function ProjectsPage() {
             setStatusFilter('ACTIVE_ONLY');
             setCurrentPage(1);
           }}
-          className="col-span-2 sm:col-span-1 p-4 rounded-xl border bg-card border-border/70 hover:border-solar-500/50 hover:bg-muted/40 shadow-xs transition-all cursor-pointer select-none"
+          className="col-span-2 sm:col-span-1 p-4 rounded-xl border bg-card border-border/70 hover:border-solar-500/50 hover:bg-muted/40 shadow-sm transition-all cursor-pointer select-none"
         >
           <div className="flex items-center justify-between text-muted-foreground text-xs font-semibold">
             <span>Execution Capacity</span>
@@ -676,7 +671,7 @@ export function ProjectsPage() {
       </div>
 
       {/* Comprehensive Filter Toolbar */}
-      <div className="bg-card border border-border/70 rounded-xl p-3.5 shadow-xs space-y-3">
+      <div className="bg-card border border-border/70 rounded-xl p-3.5 shadow-sm space-y-3">
         {/* Row 1: Search, Stage, Status & Primary Actions */}
         <div className="flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
           {/* Search Box */}
@@ -713,7 +708,7 @@ export function ProjectsPage() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   statusFilter === tab.value
-                    ? 'bg-solar-500 text-white shadow-xs'
+                    ? 'bg-solar-500 text-white shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 }`}
               >

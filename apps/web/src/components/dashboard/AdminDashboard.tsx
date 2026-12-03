@@ -7,30 +7,11 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import {
-  Users,
-  FolderKanban,
-  ShoppingCart,
-  Boxes,
-  CreditCard,
-  Building2,
-  AlertTriangle,
-  ArrowRight,
-  TrendingUp,
-  Zap,
-  PackageCheck,
-  ArrowUpRight,
-  Activity,
-  Layers,
-  Sparkles,
-  MapPin
-} from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { apiClient } from '../../lib/api.js';
-import { DashboardKpiCard } from './DashboardKpiCard.js';
 import {
   DateFilterRange,
-  isWithinDateRange,
-  formatPaiseToInr
+  isWithinDateRange
 } from './dashboardUtils.js';
 
 interface AdminDashboardProps {
@@ -169,178 +150,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     [purchaseOrders, dateRange]
   );
 
-  // Executive KPI Calculations
-  const totalCustomersCount = filteredCustomers.length;
-  const totalLeadsCount = filteredLeads.length;
-  const newLeadsCount = filteredLeads.filter(l => l.status === 'NEW').length;
-
-  const activeProjects = filteredProjects.filter(
-    p => p.status === 'ACTIVE' || p.status === 'IN_PROGRESS' || !p.status
-  );
-  const completedProjects = filteredProjects.filter(p => p.status === 'COMPLETED');
-
-  // Pending Installations: projects in physical execution stages (Civil, DC, Inverter, Earthing)
-  const pendingInstallations = filteredProjects.filter(p => {
-    const stage = p.currentStage || p.stage;
-    return (
-      stage === 'CIVIL_WORK' ||
-      stage === 'MODULE_MOUNTING' ||
-      stage === 'ELECTRICAL_WIRING' ||
-      stage === 'INVERTER_INSTALL' ||
-      stage === 'TESTING_COMMISSIONING' ||
-      stage === 'STAGE_4' ||
-      stage === 'STAGE_5' ||
-      stage === 'STAGE_6' ||
-      stage === 'STAGE_7'
-    );
-  }).length;
-
-  // Inventory Low Stock Alerts
-  const lowStockCount = inventoryBalances.filter(
-    b => (b.availableQuantity ?? b.quantity ?? 0) <= (b.reorderLevel ?? 10)
-  ).length;
-
-  // Pending PO approvals
-  const pendingPurchaseOrdersCount = filteredPurchaseOrders.filter(
-    po => po.status === 'PENDING_APPROVAL' || po.status === 'DRAFT'
-  ).length;
-
-  // Financial calculations (in integer paise)
-  const totalOrderValuePaise = filteredOrders.reduce(
-    (sum, o) => sum + (o.netTotalPaise || o.totalAmountPaise || 0),
-    0
-  );
-  const realizedPaymentsPaise = filteredPayments
-    .filter(p => p.status === 'VERIFIED')
-    .reduce((sum, p) => sum + (p.amountPaise || 0), 0);
-
-  // Total Customer Receivables
-  const totalReceivablesPaise = Math.max(0, totalOrderValuePaise - realizedPaymentsPaise);
-
-  // Fast Customer Lookup Map
-  const customerMap = useMemo(() => {
-    const map: Record<string, any> = {};
-    customers.forEach(c => {
-      const id = (c._id || c.id)?.toString?.();
-      if (id) map[id] = c;
-    });
-    return map;
-  }, [customers]);
-
-  const getCustomerName = (customerId: any) => {
-    if (!customerId) return 'Valued Client';
-    if (typeof customerId === 'object' && customerId.name) return customerId.name;
-    const cid = (customerId?._id || customerId?.id || customerId)?.toString?.();
-    const cust = customerMap[cid];
-    return cust?.name || cust?.companyName || 'Valued Client';
-  };
-
-  const unreservedOrdersCount = filteredOrders.filter(
-    o => o.status === 'CONFIRMED' && (!o.reservationStatus || o.reservationStatus === 'NONE')
-  ).length;
-
-  // 5-Stage Master Project Execution Breakdown
-  const standardStages = [
-    { num: '01', name: 'Design & Approval', stageKey: 'STAGE_1_DESIGN_APPROVAL' },
-    { num: '02', name: 'Material Dispatch', stageKey: 'STAGE_2_MATERIAL_DISPATCH' },
-    { num: '03', name: 'Site Installation', stageKey: 'STAGE_3_SITE_INSTALLATION' },
-    { num: '04', name: 'Net Meter Sync', stageKey: 'STAGE_4_NET_METER_SYNC' },
-    { num: '05', name: 'Handover & COD', stageKey: 'STAGE_5_HANDOVER_COMMISSIONING' }
-  ];
-
-  // Map active projects to 5 stages (Aggregating legacy stages cleanly)
-  const stageCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      STAGE_1_DESIGN_APPROVAL: 0,
-      STAGE_2_MATERIAL_DISPATCH: 0,
-      STAGE_3_SITE_INSTALLATION: 0,
-      STAGE_4_NET_METER_SYNC: 0,
-      STAGE_5_HANDOVER_COMMISSIONING: 0
-    };
-
-    // Pipeline reflects current active sites; fallback to all active or within date filter
-    const pipelineProjects = dateRange === 'ALL'
-      ? projects
-      : projects.filter(p => p.status === 'PLANNING' || p.status === 'IN_PROGRESS' || isWithinDateRange(p.createdAt, dateRange));
-
-    pipelineProjects.forEach(p => {
-      const stage = p.currentStage || 'STAGE_1_DESIGN_APPROVAL';
-      let target = 'STAGE_1_DESIGN_APPROVAL';
-      switch (stage) {
-        case 'STAGE_1_DESIGN_APPROVAL':
-        case 'STAGE_1_ENGINEERING_DESIGN':
-        case 'STAGE_2_NET_METERING_APPLY':
-          target = 'STAGE_1_DESIGN_APPROVAL';
-          break;
-        case 'STAGE_2_MATERIAL_DISPATCH':
-        case 'STAGE_3_MATERIAL_DISPATCH':
-          target = 'STAGE_2_MATERIAL_DISPATCH';
-          break;
-        case 'STAGE_3_SITE_INSTALLATION':
-        case 'STAGE_4_CIVIL_STRUCTURE':
-        case 'STAGE_5_MODULE_DC_CABLING':
-        case 'STAGE_6_INVERTER_ACDB':
-        case 'STAGE_7_EARTHING_LIGHTNING':
-        case 'STAGE_8_TESTING_PRE_COMMISSION':
-          target = 'STAGE_3_SITE_INSTALLATION';
-          break;
-        case 'STAGE_4_NET_METER_SYNC':
-        case 'STAGE_9_DISCOM_METER_INSTALL':
-          target = 'STAGE_4_NET_METER_SYNC';
-          break;
-        case 'STAGE_5_HANDOVER_COMMISSIONING':
-        case 'STAGE_10_COMMISSION_HANDOVER':
-          target = 'STAGE_5_HANDOVER_COMMISSIONING';
-          break;
-        default:
-          target = 'STAGE_1_DESIGN_APPROVAL';
-      }
-      counts[target] = (counts[target] ?? 0) + 1;
-    });
-    return counts;
-  }, [projects, dateRange]);
-
-  const getStageMeta = (stageKey?: string) => {
-    let canonicalKey = 'STAGE_1_DESIGN_APPROVAL';
-    switch (stageKey) {
-      case 'STAGE_2_MATERIAL_DISPATCH':
-      case 'STAGE_3_MATERIAL_DISPATCH':
-        canonicalKey = 'STAGE_2_MATERIAL_DISPATCH';
-        break;
-      case 'STAGE_3_SITE_INSTALLATION':
-      case 'STAGE_4_CIVIL_STRUCTURE':
-      case 'STAGE_5_MODULE_DC_CABLING':
-      case 'STAGE_6_INVERTER_ACDB':
-      case 'STAGE_7_EARTHING_LIGHTNING':
-      case 'STAGE_8_TESTING_PRE_COMMISSION':
-        canonicalKey = 'STAGE_3_SITE_INSTALLATION';
-        break;
-      case 'STAGE_4_NET_METER_SYNC':
-      case 'STAGE_9_DISCOM_METER_INSTALL':
-        canonicalKey = 'STAGE_4_NET_METER_SYNC';
-        break;
-      case 'STAGE_5_HANDOVER_COMMISSIONING':
-      case 'STAGE_10_COMMISSION_HANDOVER':
-        canonicalKey = 'STAGE_5_HANDOVER_COMMISSIONING';
-        break;
-      default:
-        canonicalKey = 'STAGE_1_DESIGN_APPROVAL';
-    }
-    const found = standardStages.find(s => s.stageKey === canonicalKey);
-    if (found) {
-      const num = parseInt(found.num, 10);
-      return {
-        num: found.num,
-        name: found.name,
-        progressPercent: Math.round((num / 5) * 100)
-      };
-    }
-    return {
-      num: '01',
-      name: 'Design & Approval',
-      progressPercent: 20
-    };
-  };
+  // Executive derived subsets kept only for module pipeline metrics below
+  void filteredCustomers;
+  void filteredLeads;
+  void filteredProjects;
+  void filteredOrders;
+  void filteredPayments;
+  void filteredPurchaseOrders;
+  void inventoryBalances;
 
   return (
     <div className="space-y-6">
@@ -370,7 +187,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
 
         {/* Section 1: Commercial & CRM */}
         <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
-          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
             1. Commercial &amp; CRM Flow
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -385,6 +202,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
                 {leads.filter(l => l.status === 'CONVERTED').length}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Converted Leads</div>
+            </Link>
+            <Link to="/customers" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {customers.length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Total Customers</div>
             </Link>
             <Link to="/surveys" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
@@ -404,18 +227,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Sales Orders</div>
             </Link>
-            <Link to="/customers" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {customers.length}
-              </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Total Customers</div>
-            </Link>
           </div>
         </div>
 
         {/* Section 2: Projects (5 Stages) & Liaison */}
         <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
-          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
             2. Projects (5 Stages), Net Metering &amp; Subsidies
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -474,7 +291,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
           {/* Supply Chain */}
           <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
-            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
               3. Supply Chain
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -507,7 +324,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
 
           {/* Finance & Accounts */}
           <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
-            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
               4. Finance &amp; Accounts
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -540,7 +357,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
 
           {/* Service & Organization */}
           <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
-            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-2xs">
+            <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
               5. Service &amp; Organization
             </div>
             <div className="grid grid-cols-2 gap-2.5">

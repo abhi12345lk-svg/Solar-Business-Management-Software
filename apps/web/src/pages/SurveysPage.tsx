@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  Search,
   Camera,
   AlertCircle,
   Layers,
@@ -23,6 +22,12 @@ import {
   SurveyPhotoCategory,
   LeadDto
 } from '@ins-solar/shared';
+import {
+  PageHeader,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 // Helper to optimize/compress image files in browser for fast, real uploads
 const compressImage = (
@@ -151,11 +156,6 @@ export const SurveysPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchSurveys();
   };
 
   const handleUpdateStatus = async (surveyId: string, newStatus: SurveyStatus) => {
@@ -402,81 +402,37 @@ export const SurveysPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Site Surveys & Feasibility
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Rooftop audits, shadow analyses, electrical loads, and site evidence logs.
-          </p>
-        </div>
-
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm cursor-pointer"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          <span>New Site Survey</span>
-        </button>
-      </div>
-
-      {/* Sleek Filter & Search Strip */}
-      <div className="p-2.5 bg-card border rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-xs">
-        {/* Quick Filter Tabs */}
-        <div className="inline-flex rounded-lg bg-muted/60 p-0.5 border border-border text-xs flex-wrap">
+      <PageHeader
+        title="Site Surveys & Feasibility"
+        subtitle="Rooftop audits, shadow analyses, electrical loads, and site evidence logs."
+        actions={
           <button
             type="button"
-            onClick={() => setStatusFilter('ALL')}
-            className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === 'ALL'
-                ? 'bg-background text-foreground shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            onClick={() => setShowCreateModal(true)}
+            className={ERP_BTN_PRIMARY}
           >
-            All Surveys ({totalCount})
+            <Plus className="w-4 h-4" />
+            <span>New Site Survey</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('DRAFT')}
-            className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === 'DRAFT'
-                ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Pending / Draft ({draftCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(SurveyStatus.COMPLETED)}
-            className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === SurveyStatus.COMPLETED
-                ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Completed ({completedCount})
-          </button>
-        </div>
+        }
+      />
 
-        {/* Live Search & Status Select */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 sm:max-w-md">
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search survey number, lead, city..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
-            />
-          </div>
+      <FilterBar
+        tabs={[
+          { id: 'ALL', label: `All Surveys (${totalCount})` },
+          { id: 'DRAFT', label: `Pending / Draft (${draftCount})` },
+          { id: SurveyStatus.COMPLETED, label: `Completed (${completedCount})` }
+        ]}
+        activeTab={statusFilter}
+        onTabChange={setStatusFilter}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search survey number, lead, city..."
+        filters={
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs bg-background border rounded-lg text-muted-foreground"
+            className={ERP_SELECT_CLASS}
           >
             <option value="ALL">All Statuses</option>
             {Object.values(SurveyStatus).map(s => (
@@ -485,8 +441,13 @@ export const SurveysPage: React.FC = () => {
               </option>
             ))}
           </select>
-        </form>
-      </div>
+        }
+        hasActiveFilters={Boolean(search.trim() || statusFilter !== 'ALL')}
+        onReset={() => {
+          setStatusFilter('ALL');
+          setSearch('');
+        }}
+      />
 
       {/* Survey List Table */}
       <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
@@ -615,11 +576,11 @@ export const SurveysPage: React.FC = () => {
                     <th className="py-3 px-4">Originating Lead</th>
                     <th className="py-3 px-4">Site Location</th>
                     <th className="py-3 px-4">Roof Type</th>
-                    <th className="py-3 px-4">Usable Area</th>
-                    <th className="py-3 px-4">Load / Phase</th>
-                    <th className="py-3 px-4">Proposed</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Usable Area</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Load / Phase</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Proposed</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -659,14 +620,14 @@ export const SurveysPage: React.FC = () => {
                         <td className="py-3 px-4 text-muted-foreground">
                           {srv.siteAddress.city}, {srv.siteAddress.state}
                         </td>
-                        <td className="py-3 px-4 font-medium text-foreground">{srv.roofType}</td>
-                        <td className="py-3 px-4 font-medium text-foreground">
+                        <td className="py-3 px-4 font-medium text-foreground whitespace-nowrap">{srv.roofType}</td>
+                        <td className="py-3 px-4 font-medium font-mono tabular-nums text-right text-foreground whitespace-nowrap">
                           {srv.usableRoofAreaSqFt} sq.ft
                         </td>
-                        <td className="py-3 px-4 text-muted-foreground">
+                        <td className="py-3 px-4 text-muted-foreground whitespace-nowrap font-mono tabular-nums">
                           {srv.sanctionedLoadKw} kW ({srv.connectionPhase})
                         </td>
-                        <td className="py-3 px-4 font-semibold text-foreground">
+                        <td className="py-3 px-4 font-semibold text-right font-mono tabular-nums text-foreground whitespace-nowrap">
                           {srv.proposedCapacityKw ? `${srv.proposedCapacityKw} kWp` : '5 kWp'}
                           {Boolean(
                             srv.proposedCapacityKw &&
@@ -723,7 +684,7 @@ export const SurveysPage: React.FC = () => {
 
       {/* Create Survey Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-card border rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="p-4 sm:p-5 border-b flex items-center justify-between shrink-0">
               <h2 className="text-base sm:text-lg font-bold text-foreground">
@@ -1066,7 +1027,7 @@ export const SurveysPage: React.FC = () => {
 
       {/* Details & Photos Attachment Modal */}
       {activeSurvey && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-card border rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="p-4 sm:p-5 border-b flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-3">
@@ -1189,7 +1150,7 @@ export const SurveysPage: React.FC = () => {
                         type="button"
                         disabled={updatingStatus}
                         onClick={() => handleUpdateStatus(activeSurvey.id, SurveyStatus.COMPLETED)}
-                        className="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition shadow-sm cursor-pointer disabled:opacity-50"
                       >
                         {updatingStatus ? 'Updating...' : 'Mark Survey Completed ✓'}
                       </button>

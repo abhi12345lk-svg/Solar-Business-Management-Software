@@ -865,7 +865,7 @@ export const ProjectDetailPage: React.FC = () => {
           <button
             onClick={() => window.print()}
             title="Print or export project engineering & site dossier"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-xs transition-colors print:hidden"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm transition-colors print:hidden"
           >
             <Printer className="w-3.5 h-3.5" /> Print Dossier
           </button>
@@ -877,7 +877,7 @@ export const ProjectDetailPage: React.FC = () => {
                 setTargetStatus('IN_PROGRESS');
                 setStatusModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-sm transition-colors"
             >
               <PlayCircle className="w-4 h-4" /> Start Project
             </button>
@@ -894,7 +894,7 @@ export const ProjectDetailPage: React.FC = () => {
                   );
                   setStageModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-sm transition-colors"
               >
                 <ChevronRight className="w-4 h-4" /> Advance Stage
               </button>
@@ -928,7 +928,7 @@ export const ProjectDetailPage: React.FC = () => {
                 setTargetStatus('IN_PROGRESS');
                 setStatusModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-sm transition-colors"
             >
               <PlayCircle className="w-4 h-4" /> Resume Project
             </button>
@@ -1118,7 +1118,7 @@ export const ProjectDetailPage: React.FC = () => {
                 setTargetStatus('IN_PROGRESS');
                 setStatusModalOpen(true);
               }}
-              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <PlayCircle className="w-4 h-4" />
               <span>Start Project Now</span>
@@ -1146,7 +1146,7 @@ export const ProjectDetailPage: React.FC = () => {
                     setTargetStage(FIVE_STAGES[currentStageIndex + 1]?.key || '');
                     setStageModalOpen(true);
                   }}
-                  className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-xs inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Advance to Stage {currentStageIndex + 2} ({FIVE_STAGES[currentStageIndex + 1]?.label})</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1423,7 +1423,7 @@ export const ProjectDetailPage: React.FC = () => {
                       });
                       setAddMilestoneModalOpen(true);
                     }}
-                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-semibold shadow-xs"
+                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-semibold shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" /> Add
                   </button>
@@ -1562,7 +1562,7 @@ export const ProjectDetailPage: React.FC = () => {
                         setTaskModalError(null);
                         setAddTaskModalOpen(true);
                       }}
-                      className="inline-flex items-center px-2.5 py-1 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-semibold shadow-xs"
+                      className="inline-flex items-center px-2.5 py-1 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-semibold shadow-sm"
                     >
                       <Plus className="w-3.5 h-3.5 mr-1" /> New Task
                     </button>

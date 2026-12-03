@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus,
-  Search,
   Phone,
   AlertCircle,
   Sun,
@@ -14,6 +13,12 @@ import {
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
 import { LeadDto, LeadStatus, LeadSource, LeadPriority, SolarRequirement } from '@ins-solar/shared';
+import {
+  PageHeader,
+  FilterBar,
+  ERP_SELECT_CLASS,
+  ERP_BTN_PRIMARY
+} from '../components/ui/index.js';
 
 export const LeadsPage: React.FC = () => {
   const { isAdmin, hasPermission } = useAuth();
@@ -103,11 +108,6 @@ export const LeadsPage: React.FC = () => {
   useEffect(() => {
     fetchLeads();
   }, [priorityFilter]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchLeads();
-  };
 
   // Direct Inline Status Update
   const handleStatusChange = async (leadId: string, newStatus: LeadStatus) => {
@@ -307,7 +307,7 @@ export const LeadsPage: React.FC = () => {
       {/* Status feedback notification banner */}
       {statusNotification && (
         <div
-          className={`p-3.5 rounded-xl border text-sm font-semibold flex items-center justify-between shadow-xs transition-all ${
+          className={`p-3.5 rounded-xl border text-sm font-semibold flex items-center justify-between shadow-sm transition-all ${
             statusNotification.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
               : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
@@ -330,122 +330,47 @@ export const LeadsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Top Banner & Add Lead Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center">
-            <span>Lead Management</span>
-            <span className="text-xs ml-2.5 px-2.5 py-0.5 rounded-full font-semibold bg-solar-500/10 text-solar-700 dark:text-solar-400 border border-solar-500/20">
-              Rarebox CRM
-            </span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Capture prospective solar clients, track references, and manage lead statuses in one simple view.
-          </p>
-        </div>
-        <div>
-          {canCreateLead && (
-            <button
-              onClick={() => setShowModal(true)}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-solar-600 text-white font-medium hover:bg-solar-700 transition shadow-sm hover:shadow cursor-pointer"
-            >
-              <Plus className="w-4 h-4 mr-1.5" />
-              <span>Add Lead</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Sleek Filter & Search Strip (Exact 4 Statuses: New, Follow Up, Payment Pending, Converted) */}
-      <div className="p-2.5 bg-card border rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-xs">
-        {/* Quick Filter Tabs */}
-        <div className="inline-flex rounded-lg bg-muted/60 p-0.5 border border-border text-xs flex-wrap gap-1">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('ALL')}
-            className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === 'ALL'
-                ? 'bg-background text-foreground shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            All Leads ({totalCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(LeadStatus.NEW)}
-            className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === LeadStatus.NEW
-                ? 'bg-background text-blue-600 dark:text-blue-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            New ({newCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(LeadStatus.FOLLOW_UP)}
-            className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === LeadStatus.FOLLOW_UP
-                ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Follow Up ({followUpCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(LeadStatus.PAYMENT_PENDING)}
-            className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === LeadStatus.PAYMENT_PENDING
-                ? 'bg-background text-purple-600 dark:text-purple-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Payment Pending ({paymentPendingCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter(LeadStatus.CONVERTED)}
-            className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-              statusFilter === LeadStatus.CONVERTED
-                ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs font-bold'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Converted ({convertedCount})
-          </button>
-          {lostCount > 0 && (
+      <PageHeader
+        title="Lead Management"
+        badge={
+          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-solar-500/10 text-solar-700 dark:text-solar-400 border border-solar-500/20">
+            Rarebox CRM
+          </span>
+        }
+        subtitle="Capture prospective solar clients, track references, and manage lead statuses in one simple view."
+        actions={
+          canCreateLead ? (
             <button
               type="button"
-              onClick={() => setStatusFilter(LeadStatus.LOST)}
-              className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
-                statusFilter === LeadStatus.LOST
-                  ? 'bg-background text-rose-600 dark:text-rose-400 shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              onClick={() => setShowModal(true)}
+              className={ERP_BTN_PRIMARY}
             >
-              Lost ({lostCount})
+              <Plus className="w-4 h-4" />
+              <span>Add Lead</span>
             </button>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
 
-        {/* Live Search & Priority Filter */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 sm:max-w-md">
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search name, phone, city..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
-            />
-          </div>
+      <FilterBar
+        tabs={[
+          { id: 'ALL', label: `All Leads (${totalCount})` },
+          { id: LeadStatus.NEW, label: `New (${newCount})` },
+          { id: LeadStatus.FOLLOW_UP, label: `Follow Up (${followUpCount})` },
+          { id: LeadStatus.PAYMENT_PENDING, label: `Payment Pending (${paymentPendingCount})` },
+          { id: LeadStatus.CONVERTED, label: `Converted (${convertedCount})` },
+          ...(lostCount > 0 ? [{ id: LeadStatus.LOST, label: `Lost (${lostCount})` }] : [])
+        ]}
+        activeTab={statusFilter}
+        onTabChange={setStatusFilter}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search name, phone, city..."
+        filters={
           <select
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs bg-background border rounded-lg text-muted-foreground cursor-pointer"
+            className={ERP_SELECT_CLASS}
           >
             <option value="ALL">All Priorities</option>
             {Object.values(LeadPriority).map(p => (
@@ -454,8 +379,14 @@ export const LeadsPage: React.FC = () => {
               </option>
             ))}
           </select>
-        </form>
-      </div>
+        }
+        hasActiveFilters={Boolean(search.trim() || statusFilter !== 'ALL' || priorityFilter !== 'ALL')}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('ALL');
+          setPriorityFilter('ALL');
+        }}
+      />
 
       {/* Leads Table View (Clean, Direct, No Action Buttons) */}
       <div className="bg-card border rounded-xl overflow-hidden shadow-sm">
@@ -666,7 +597,7 @@ export const LeadsPage: React.FC = () => {
                                 onChange={e =>
                                   handleStatusChange(lead.id, e.target.value as LeadStatus)
                                 }
-                                className={`text-xs font-bold py-1.5 px-3 pr-7 rounded-lg border shadow-2xs transition cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-solar-500 ${getStatusBadge(
+                                className={`text-xs font-bold py-1.5 px-3 pr-7 rounded-lg border shadow-sm transition cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-solar-500 ${getStatusBadge(
                                   lead.status
                                 )} ${isUpdating ? 'opacity-50 cursor-wait' : ''}`}
                               >
@@ -733,7 +664,7 @@ export const LeadsPage: React.FC = () => {
 
       {/* New Lead Creation Modal (The only modal: opened only by clicking "+ Add Lead") */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-card border rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="p-4 sm:p-5 border-b flex items-center justify-between shrink-0">
               <h2 className="text-base sm:text-lg font-bold text-foreground">

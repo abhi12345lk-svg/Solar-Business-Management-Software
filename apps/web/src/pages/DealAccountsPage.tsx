@@ -137,14 +137,14 @@ export function DealAccountsPage() {
     : 0;
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6 animate-fadeIn">
+      <div className="erp-page-header">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <FileSpreadsheet className="h-6 w-6 text-amber-600" />
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground tracking-tight">
+            <FileSpreadsheet className="h-6 w-6 text-solar-600" />
             Deal Accounts &amp; Negotiation Register
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground mt-1">
             Track Original Quotation Amounts separately from Negotiated Final Deal Amounts.
           </p>
         </div>
@@ -152,42 +152,42 @@ export function DealAccountsPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Total Quotation Value</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{formatINR(metrics.totalOriginal)}</p>
+        <div className="erp-card p-4">
+          <p className="text-xs font-medium uppercase text-muted-foreground">Total Quotation Value</p>
+          <p className="mt-1 text-2xl font-bold text-foreground tabular-nums">{formatINR(metrics.totalOriginal)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Total Final Deal Value</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">{formatINR(metrics.totalFinal)}</p>
+        <div className="erp-card p-4">
+          <p className="text-xs font-medium uppercase text-muted-foreground">Total Final Deal Value</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatINR(metrics.totalFinal)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Total Negotiated Discount</p>
-          <p className="mt-1 text-2xl font-bold text-amber-600">{formatINR(metrics.totalDiscount)}</p>
+        <div className="erp-card p-4">
+          <p className="text-xs font-medium uppercase text-muted-foreground">Total Negotiated Discount</p>
+          <p className="mt-1 text-2xl font-bold text-solar-600 tabular-nums">{formatINR(metrics.totalDiscount)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Pending Deal Approvals</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{metrics.pendingCount}</p>
+        <div className="erp-card p-4">
+          <p className="text-xs font-medium uppercase text-muted-foreground">Pending Deal Approvals</p>
+          <p className="mt-1 text-2xl font-bold text-foreground tabular-nums">{metrics.pendingCount}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="erp-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search quotation #, customer, or sales order..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-amber-500 focus:outline-none"
+            className="w-full rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm focus:border-solar-500 focus:outline-none"
           />
         </div>
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-slate-400" />
+          <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-solar-500 focus:outline-none"
           >
             <option value="ALL">All Deal Statuses</option>
             <option value="NONE">No Negotiation</option>
@@ -198,9 +198,9 @@ export function DealAccountsPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
+      <div className="erp-table-container">
+        <table className="w-full text-left text-sm min-w-[900px]">
+          <thead className="border-b border-border bg-muted/50 text-xs font-semibold uppercase text-muted-foreground">
             <tr>
               <th className="px-4 py-3">Quotation #</th>
               <th className="px-4 py-3">Customer</th>

@@ -623,7 +623,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & WORKSTATION TAB NAVIGATOR                                  */}
       {/* ========================================================================= */}
-      <div className="bg-card border-b border-border shadow-2xs sticky top-0 z-30 backdrop-blur-md bg-card/95">
+      <div className="bg-card border-b border-border shadow-sm sticky top-0 z-30 backdrop-blur-md bg-card/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             {/* Title & Brand Icon */}
@@ -651,7 +651,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsClientDrawerOpen(true)}
-                className="px-3 py-1.5 bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-400 text-xs font-bold rounded-xl border border-solar-500/30 flex items-center space-x-2 cursor-pointer transition shadow-2xs"
+                className="px-3 py-1.5 bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-400 text-xs font-bold rounded-xl border border-solar-500/30 flex items-center space-x-2 cursor-pointer transition shadow-sm"
                 title="Search and change client"
               >
                 <UserCheck className="w-3.5 h-3.5 text-solar-600" />
@@ -663,7 +663,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
 
           {/* Real-time Alerts */}
           {saveSuccess && (
-            <div className="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs rounded-xl flex items-center justify-between shadow-xs animate-in fade-in">
+            <div className="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs rounded-xl flex items-center justify-between shadow-sm animate-in fade-in">
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span className="font-semibold">{saveSuccess}</span>
@@ -673,7 +673,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
           )}
 
           {errorNotification && (
-            <div className="mt-3 p-3 bg-destructive/10 border border-destructive/30 text-destructive text-xs rounded-xl flex items-center justify-between shadow-xs animate-in fade-in">
+            <div className="mt-3 p-3 bg-destructive/10 border border-destructive/30 text-destructive text-xs rounded-xl flex items-center justify-between shadow-sm animate-in fade-in">
               <div className="flex items-center space-x-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span className="font-semibold">{errorNotification}</span>
@@ -689,7 +689,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
       {/* ========================================================================= */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 flex-1">
         {/* Row 1: Customer Info & Installation Lifecycle Ribbon */}
-        <div className="bg-card border rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="bg-card border rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center space-x-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-solar-500/10 text-solar-600 flex items-center justify-center shrink-0 font-bold border border-solar-500/20">
               <Building2 className="w-5 h-5" />
@@ -728,7 +728,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                   <span>Loading...</span>
                 </span>
               ) : activeInstallation ? (
-                <span className="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-solar-500/15 text-solar-700 dark:text-solar-400 border border-solar-500/30 flex items-center space-x-1.5 shadow-2xs">
+                <span className="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-solar-500/15 text-solar-700 dark:text-solar-400 border border-solar-500/30 flex items-center space-x-1.5 shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span>{activeInstallation.installationNumber}</span>
                 </span>
@@ -737,7 +737,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                   type="button"
                   onClick={handleInitializeInstallation}
                   disabled={isSavingInstallation}
-                  className="px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   + Start Record
                 </button>
@@ -767,7 +767,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 type="button"
                 onClick={handleSubmitForQaApproval}
                 disabled={isSubmittingApproval}
-                className="px-3 py-1 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center space-x-1 shadow-xs transition cursor-pointer disabled:opacity-50"
+                className="px-3 py-1 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition cursor-pointer disabled:opacity-50"
               >
                 {isSubmittingApproval ? <Loader2 className="w-3 h-3 animate-spin" /> : <ClipboardCheck className="w-3 h-3" />}
                 <span>Submit for QA</span>
@@ -779,7 +779,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 type="button"
                 onClick={handleApproveInstallation}
                 disabled={isReviewingApproval}
-                className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1 shadow-xs transition cursor-pointer disabled:opacity-50"
+                className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1 shadow-sm transition cursor-pointer disabled:opacity-50"
               >
                 {isReviewingApproval ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
                 <span>Approve (Admin QA)</span>
@@ -791,7 +791,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
         {/* Row 2: Inverter Specifications & PV Modules Specifications (2 Simple Cards) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Card A: Inverter Details */}
-          <div className="bg-card border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div className="flex items-center justify-between border-b pb-2.5">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-lg bg-solar-500/10 text-solar-600 flex items-center justify-center font-bold">
@@ -865,7 +865,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
           </div>
 
           {/* Card B: Solar PV Modules Overview */}
-          <div className="bg-card border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-card border rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div className="flex items-center justify-between border-b pb-2.5">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
@@ -936,7 +936,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
         </div>
 
         {/* Row 3: Interactive Barcodes Table & Scanner */}
-        <div className="bg-card border rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-card border rounded-2xl shadow-sm overflow-hidden">
           {/* Table Header Controls */}
           <div className="p-4 sm:p-5 border-b flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-muted/20">
             <div>
@@ -964,7 +964,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleGeneratePanelSlots(quickPanelCountInput)}
-                  className="px-2.5 py-1 bg-solar-600 hover:bg-solar-700 text-white rounded-lg font-bold transition shadow-2xs cursor-pointer"
+                  className="px-2.5 py-1 bg-solar-600 hover:bg-solar-700 text-white rounded-lg font-bold transition shadow-sm cursor-pointer"
                   title="Generate slots matching this number"
                 >
                   ⚡ Set Slots
@@ -974,7 +974,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsBulkPasteOpen(true)}
-                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-bold rounded-xl transition flex items-center space-x-1.5 border border-border cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-bold rounded-xl transition flex items-center space-x-1.5 border border-border cursor-pointer shadow-sm"
                 title="Paste multiple barcodes at once from scanner gun or invoice"
               >
                 <ClipboardList className="w-3.5 h-3.5 text-solar-600" />
@@ -993,7 +993,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-bold rounded-xl transition flex items-center space-x-1.5 border border-border cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-bold rounded-xl transition flex items-center space-x-1.5 border border-border cursor-pointer shadow-sm"
                 title="Export Barcode Register to CSV file"
               >
                 <Download className="w-3.5 h-3.5 text-solar-600" />
@@ -1004,7 +1004,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 type="button"
                 onClick={handleSaveEquipmentToDb}
                 disabled={isSavingInstallation}
-                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {isSavingInstallation ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 <span>Save to Database</span>
@@ -1110,7 +1110,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
               type="button"
               onClick={handleSaveEquipmentToDb}
               disabled={isSavingInstallation}
-              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center space-x-1.5 self-end sm:self-auto"
+              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-sm transition cursor-pointer disabled:opacity-50 flex items-center space-x-1.5 self-end sm:self-auto"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Save &amp; Sync to Database</span>
@@ -1185,7 +1185,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleApplyScannedBarcode(scannerManualInput)}
-                  className="px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-lg text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-3.5 py-2 bg-solar-600 hover:bg-solar-700 text-white rounded-lg text-xs font-bold transition shadow-sm cursor-pointer"
                 >
                   Apply
                 </button>
@@ -1254,7 +1254,7 @@ export const EquipmentBarcodesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleApplyBulkBarcodes}
-                  className="px-4 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-xs transition"
+                  className="px-4 py-1.5 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition"
                 >
                   Populate Table
                 </button>

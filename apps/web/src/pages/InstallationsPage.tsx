@@ -289,7 +289,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
     <div className={`space-y-6 ${embedded ? '' : 'max-w-7xl mx-auto'} pb-12`}>
       {/* Header & Actions */}
       {!embedded ? (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div>
             <div className="flex items-center space-x-2">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-solar-50 text-solar-700 border border-solar-200">
@@ -310,14 +310,14 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
             <button
               onClick={fetchData}
               disabled={isRefreshing}
-              className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs cursor-pointer"
+              className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-sm cursor-pointer"
               title="Refresh Data"
             >
               <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-solar-600' : ''}`} />
             </button>
             <Link
               to="/site-photos"
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 border border-amber-300 font-bold text-sm transition shadow-2xs cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 border border-amber-300 font-bold text-sm transition shadow-sm cursor-pointer"
               title="Generate Client Site Photos Compliance Document (SITE PHOTOS AT ...)"
             >
               <Camera className="w-4 h-4 text-amber-600" />
@@ -325,7 +325,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
             </Link>
             <Link
               to="/installations/new"
-              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>New Installation Entry</span>
@@ -334,7 +334,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
         </div>
       ) : (
         /* Sleek quick toolbar for embedded dashboard to prevent redundant stacked banners */
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div className="flex items-center space-x-2.5">
             <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-solar-50 text-solar-700 border border-solar-200">
               <HardHat className="w-3.5 h-3.5 mr-1.5 text-solar-600" />
@@ -363,7 +363,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
             </Link>
             <Link
               to="/installations/new"
-              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Installation Entry</span>
@@ -380,7 +380,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === InstallationStatus.ASSIGNED
               ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-500/20'
-              : 'bg-white border-slate-200 hover:border-blue-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-blue-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-blue-600 mb-1">
@@ -397,7 +397,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === InstallationStatus.PENDING
               ? 'bg-slate-100 border-slate-400 ring-2 ring-slate-500/20'
-              : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-slate-600 mb-1">
@@ -414,7 +414,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === InstallationStatus.IN_PROGRESS
               ? 'bg-amber-50/80 border-amber-300 ring-2 ring-amber-500/20'
-              : 'bg-white border-slate-200 hover:border-amber-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-amber-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-amber-600 mb-1">
@@ -431,7 +431,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === InstallationStatus.COMPLETED
               ? 'bg-green-50/80 border-green-300 ring-2 ring-green-500/20'
-              : 'bg-white border-slate-200 hover:border-green-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-green-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-green-600 mb-1">
@@ -448,7 +448,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === 'UNDER_REVIEW'
               ? 'bg-indigo-50/80 border-indigo-300 ring-2 ring-indigo-500/20'
-              : 'bg-white border-slate-200 hover:border-indigo-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-indigo-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-indigo-600 mb-1">
@@ -465,7 +465,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
           className={`p-4 rounded-xl border transition cursor-pointer ${
             selectedStatus === InstallationStatus.REJECTED
               ? 'bg-rose-50/80 border-rose-300 ring-2 ring-rose-500/20'
-              : 'bg-white border-slate-200 hover:border-rose-300 shadow-2xs'
+              : 'bg-white border-slate-200 hover:border-rose-300 shadow-sm'
           }`}
         >
           <div className="flex items-center justify-between text-rose-600 mb-1">
@@ -478,7 +478,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -539,7 +539,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
       </div>
 
       {/* Installation Records Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center">
             <RotateCw className="w-8 h-8 animate-spin text-solar-500 mx-auto mb-3" />
@@ -558,7 +558,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
             </p>
             <Link
               to="/installations/new"
-              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl shadow-xs transition"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
             >
               <Plus className="w-4 h-4" />
               <span>Create New Installation</span>
@@ -764,7 +764,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
 
       {/* Modal: Assign Installer */}
       {assignModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <div className="flex items-center space-x-2">
@@ -842,7 +842,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
                 <button
                   type="submit"
                   disabled={isAssigning || !selectedInstallerId}
-                  className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-sm disabled:opacity-50"
                 >
                   {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
                 </button>
@@ -854,7 +854,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
 
       {/* Modal: Admin QA Approval / Rejection */}
       {reviewModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
               <div className="flex items-center space-x-2">
@@ -972,7 +972,7 @@ export const InstallationsPage: React.FC<InstallationsPageProps> = ({ embedded =
                 <button
                   type="submit"
                   disabled={isSubmittingReview}
-                  className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition shadow-xs disabled:opacity-50 ${
+                  className={`px-4 py-2 text-xs font-bold text-white rounded-xl transition shadow-sm disabled:opacity-50 ${
                     reviewDecision === 'APPROVE'
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : 'bg-rose-600 hover:bg-rose-700'
