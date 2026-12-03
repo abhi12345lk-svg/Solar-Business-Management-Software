@@ -21,7 +21,9 @@ import {
   RefreshCw,
   Clock,
   Plus,
-  FileCheck
+  FileCheck,
+  Download,
+  Upload
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 
@@ -89,6 +91,11 @@ export const SubsidyPage: React.FC = () => {
   const [isSanctionModalOpen, setIsSanctionModalOpen] = useState(false);
   const [isDisburseModalOpen, setIsDisburseModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
+  const [csvPayload, setCsvPayload] = useState<{ headers: string[]; rows: Record<string, string>[] } | null>(null);
+  const [csvPreview, setCsvPreview] = useState<any>(null);
+  const [csvLoading, setCsvLoading] = useState(false);
+  const [csvError, setCsvError] = useState<string | null>(null);
 
   // Data for Register Modal
   const [customersList, setCustomersList] = useState<any[]>([]);
@@ -499,14 +506,72 @@ export const SubsidyPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenRegisterModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-md transition cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Register Subsidy Claim</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setCsvPayload(null);
+              setCsvPreview(null);
+              setCsvError(null);
+              setIsCsvModalOpen(true);
+            }}
+            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl border border-blue-600 text-blue-700 hover:bg-blue-50 font-bold text-xs transition cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            <span>Import CSV (32-Col)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const headers = [
+                'Serial Number', 'Application Submitted Date', 'Current Status of Application',
+                'Consumer Name', 'Mobile No. of Consumer', 'Email of Consumer', 'Consumer Address',
+                'District Name', 'State Name', 'Consumer Number', 'Vendor Selection Date By Consumer',
+                'Vendor Consent Date', 'Proposed PV Capacity (kWp)', 'Loan Taken (Yes/No)',
+                'Loan Application Date', 'Loan Applied at Bank', 'Loan Status : Pending/ Sanctioned/Rejected',
+                'Loan Sanctioned date', 'Loan Disbursed Date (First Tranche)', 'Loan Disbursed Amount (First Tranche)',
+                'Loan First Tranche Disbursal UTR', 'Loan Disbursed Date (Second Tranche)',
+                'Loan Disbursed Amount (Second Tranche)', 'Loan Second Tranche Disbursal UTR',
+                'Solar Plant Installation Date', 'PV Module Make', 'Module Capacity (WP)',
+                'Module Quantity', 'Inverter Capacity (kW)', 'Inverter Make', 'Inspection Date', 'Subsidy Redeem Date'
+              ];
+              const rows = records.map((r: any, idx: number) => [
+                idx + 1,
+                r.submittedAt ? new Date(r.submittedAt).toLocaleDateString('en-IN') : '',
+                r.status || '',
+                r.customerId?.name || '',
+                r.customerId?.phone || r.customerId?.primaryPhone || '',
+                r.customerId?.email || '',
+                r.customerId?.billingAddress?.addressLine1 || '',
+                r.customerId?.billingAddress?.city || '',
+                r.customerId?.billingAddress?.state || '',
+                r.consumerNumber || '',
+                '', '', r.proposedCapacityKwp || '', 'No',
+                '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''
+              ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+              const csv = [headers.join(','), ...rows].join('\n');
+              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `PM-Surya-Ghar-MIS-${new Date().toISOString().slice(0, 10)}.csv`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs transition cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            <span>MIS Export (CSV)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenRegisterModal}
+            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-md transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Register Subsidy Claim</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. Success Alert */}
@@ -1426,6 +1491,53 @@ export const SubsidyPage: React.FC = () => {
               )}
             </div>
 
+            {/* PM Surya Ghar 10-Step Portal Timeline, DISCOM & 2-Tranche Loan */}
+            <div className="p-3 rounded-xl border bg-muted/20 space-y-2 text-xs">
+              <div className="font-bold text-foreground">PM Surya Ghar 10-Step Portal Timeline</div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                {[
+                  { key: 'REGISTRATION', label: '1. Registration', owner: 'Consumer' },
+                  { key: 'APPLICATION', label: '2. Application', owner: 'Consumer' },
+                  { key: 'FEASIBILITY', label: '3. Feasibility', owner: 'Discom' },
+                  { key: 'VENDOR_SELECTION', label: '4. Vendor Sel.', owner: 'Consumer' },
+                  { key: 'UPLOAD_AGREEMENT', label: '5. Agreement', owner: 'Vendor' },
+                  { key: 'INSTALLATION', label: '6. Installation', owner: 'Vendor' },
+                  { key: 'INSPECTION', label: '7. Inspection', owner: 'Discom' },
+                  { key: 'COMMISSIONING', label: '8. Commissioning', owner: 'Discom' },
+                  { key: 'SUBSIDY_REQUEST', label: '9. Subsidy Req.', owner: 'Consumer' },
+                  { key: 'SUBSIDY_DISBURSAL', label: '10. Disbursal', owner: 'REC' }
+                ].map(step => {
+                  const saved = ((selectedSubsidy as any).portalMilestones || []).find((m: any) => m.stepKey === step.key);
+                  const st = saved?.status || 'PENDING';
+                  return (
+                    <div key={step.key} className={`p-1.5 rounded-lg border text-[10px] ${st === 'COMPLETED' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : st === 'IN_PROGRESS' ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-background border-border text-muted-foreground'}`}>
+                      <div className="font-semibold truncate">{step.label}</div>
+                      <div className="opacity-75">{step.owner} • {st}</div>
+                    </div>
+                  );
+                })}
+              </div>
+              {(selectedSubsidy as any).discomDetails && (
+                <div className="pt-2 border-t text-[11px] grid grid-cols-2 gap-1 text-muted-foreground">
+                  <span>DISCOM: <strong className="text-foreground">{(selectedSubsidy as any).discomDetails.discomName || '—'}</strong></span>
+                  <span>Circle: <strong className="text-foreground">{(selectedSubsidy as any).discomDetails.circle || '—'}</strong></span>
+                  <span>Division: <strong className="text-foreground">{(selectedSubsidy as any).discomDetails.division || '—'}</strong></span>
+                  <span>Sub Div: <strong className="text-foreground">{(selectedSubsidy as any).discomDetails.subDivision || '—'}</strong></span>
+                  {(selectedSubsidy as any).discomDetails.returnForCorrectionRemarks && (
+                    <span className="col-span-2 text-rose-600">Correction: {(selectedSubsidy as any).discomDetails.returnForCorrectionRemarks}</span>
+                  )}
+                </div>
+              )}
+              {(selectedSubsidy as any).loanDetails?.loanTaken && (
+                <div className="pt-2 border-t text-[11px] grid grid-cols-2 gap-1 text-muted-foreground">
+                  <span>Bank: <strong className="text-foreground">{(selectedSubsidy as any).loanDetails.loanAppliedBank || '—'}</strong></span>
+                  <span>Loan Status: <strong className="text-foreground">{(selectedSubsidy as any).loanDetails.loanStatus || 'PENDING'}</strong></span>
+                  <span>1st Tranche UTR: <strong className="text-foreground">{(selectedSubsidy as any).loanDetails.firstTrancheUtr || '—'}</strong></span>
+                  <span>2nd Tranche UTR: <strong className="text-foreground">{(selectedSubsidy as any).loanDetails.secondTrancheUtr || '—'}</strong></span>
+                </div>
+              )}
+            </div>
+
             <div className="pt-3 border-t text-right">
               <button
                 type="button"
@@ -1433,6 +1545,98 @@ export const SubsidyPage: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs cursor-pointer"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {isCsvModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="bg-card border rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-bold text-foreground">Import PM Surya Ghar 32-Column CSV</h3>
+              <button onClick={() => setIsCsvModalOpen(false)} className="p-1 rounded-lg text-muted-foreground hover:bg-muted">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              onChange={async e => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setCsvError(null);
+                setCsvLoading(true);
+                try {
+                  const text = await file.text();
+                  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                  const parseLine = (line: string) =>
+                    line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                  const headers = parseLine(lines[0] || '');
+                  const rows = lines.slice(1).map(line => {
+                    const cols = parseLine(line);
+                    const obj: Record<string, string> = {};
+                    headers.forEach((h, i) => {
+                      obj[h] = cols[i] ?? '';
+                    });
+                    return obj;
+                  });
+                  setCsvPayload({ headers, rows });
+                  const res = await apiClient<any>('/subsidies/import-csv', {
+                    method: 'POST',
+                    body: JSON.stringify({ headers, rows, commit: false })
+                  });
+                  setCsvPreview(res);
+                } catch (err: any) {
+                  setCsvError(err?.message || 'CSV validation failed.');
+                } finally {
+                  setCsvLoading(false);
+                }
+              }}
+              className="block w-full text-xs border rounded-lg p-2"
+            />
+            {csvError && <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">{csvError}</div>}
+            {csvPreview && (
+              <div className="space-y-3 text-xs">
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">Valid: {csvPreview.validCount}</div>
+                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">Duplicates: {csvPreview.duplicateCount}</div>
+                  <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-semibold">Errors: {csvPreview.errorCount}</div>
+                </div>
+                <div className="max-h-48 overflow-y-auto border rounded-lg divide-y">
+                  {(csvPreview.results || []).map((r: any) => (
+                    <div key={r.rowNumber} className="p-2 flex justify-between items-center">
+                      <span>Row {r.rowNumber} ({r.consumerNumber || '—'}): {r.message}</span>
+                      <span className="font-bold">{r.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-2 border-t">
+              <button onClick={() => setIsCsvModalOpen(false)} className="px-4 py-2 rounded-xl border text-xs font-semibold">Cancel</button>
+              <button
+                disabled={csvLoading || !csvPayload || !csvPreview?.validCount}
+                onClick={async () => {
+                  if (!csvPayload) return;
+                  setCsvLoading(true);
+                  try {
+                    await apiClient('/subsidies/import-csv', {
+                      method: 'POST',
+                      body: JSON.stringify({ ...csvPayload, commit: true })
+                    });
+                    setIsCsvModalOpen(false);
+                    setActionSuccess('PM Surya Ghar CSV imported successfully.');
+                    fetchSubsidies();
+                  } catch (err: any) {
+                    setCsvError(err?.message || 'Import failed.');
+                  } finally {
+                    setCsvLoading(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-solar-600 text-white text-xs font-bold disabled:opacity-50"
+              >
+                Confirm Import
               </button>
             </div>
           </div>

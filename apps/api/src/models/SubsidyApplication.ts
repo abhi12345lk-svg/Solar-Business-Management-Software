@@ -62,6 +62,38 @@ export interface ISubsidyApplicationDocument extends Document {
   documents: IApplicationDocument[];
   disbursements: IDisbursementRecord[];
   statusHistory: ISubsidyStatusHistory[];
+  discomDetails?: {
+    discomName?: string;
+    circle?: string;
+    division?: string;
+    subDivision?: string;
+    consumerNumber?: string;
+    bpNumber?: string;
+    approvedCapacityKwp?: number;
+    installedCapacityKwp?: number;
+    returnForCorrectionRemarks?: string;
+  };
+  portalMilestones?: Array<{
+    stepKey: string;
+    label: string;
+    responsibleParty: string;
+    status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+    completedAt?: Date;
+    remarks?: string;
+  }>;
+  loanDetails?: {
+    loanTaken: boolean;
+    loanApplicationDate?: Date;
+    loanAppliedBank?: string;
+    loanStatus?: 'PENDING' | 'SANCTIONED' | 'DISBURSED' | 'REJECTED';
+    loanSanctionedDate?: Date;
+    firstTrancheDate?: Date;
+    firstTrancheAmountPaise?: number;
+    firstTrancheUtr?: string;
+    secondTrancheDate?: Date;
+    secondTrancheAmountPaise?: number;
+    secondTrancheUtr?: string;
+  };
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -166,6 +198,40 @@ const SubsidyApplicationSchema = new Schema<ISubsidyApplicationDocument>(
     effectivePeriod: { type: String, trim: true },
     portalApplicationNumber: { type: String, trim: true, index: true },
     submissionDate: { type: Date },
+    discomDetails: {
+      discomName: { type: String, trim: true },
+      circle: { type: String, trim: true },
+      division: { type: String, trim: true },
+      subDivision: { type: String, trim: true },
+      consumerNumber: { type: String, trim: true },
+      bpNumber: { type: String, trim: true },
+      approvedCapacityKwp: { type: Number, min: 0 },
+      installedCapacityKwp: { type: Number, min: 0 },
+      returnForCorrectionRemarks: { type: String, trim: true }
+    },
+    portalMilestones: [
+      {
+        stepKey: { type: String, required: true },
+        label: { type: String, required: true },
+        responsibleParty: { type: String, required: true },
+        status: { type: String, enum: ['PENDING', 'IN_PROGRESS', 'COMPLETED'], default: 'PENDING' },
+        completedAt: { type: Date },
+        remarks: { type: String, trim: true }
+      }
+    ],
+    loanDetails: {
+      loanTaken: { type: Boolean, default: false },
+      loanApplicationDate: { type: Date },
+      loanAppliedBank: { type: String, trim: true },
+      loanStatus: { type: String, enum: ['PENDING', 'SANCTIONED', 'DISBURSED', 'REJECTED'] },
+      loanSanctionedDate: { type: Date },
+      firstTrancheDate: { type: Date },
+      firstTrancheAmountPaise: { type: Number, min: 0 },
+      firstTrancheUtr: { type: String, trim: true },
+      secondTrancheDate: { type: Date },
+      secondTrancheAmountPaise: { type: Number, min: 0 },
+      secondTrancheUtr: { type: String, trim: true }
+    },
     systemCapacityKw: { type: Number, required: true, min: 0.1 },
     estimatedAmountPaise: {
       type: Number,
