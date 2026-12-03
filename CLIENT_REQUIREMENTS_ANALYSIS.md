@@ -58,3 +58,29 @@
 5. **Final Post-Installation Sequence:** Documentation, Final Payment, aur Net Metering ka exact order.
 6. **Master Lists:** Dispatch ke 15–20 items, opening stock, SLD/SMD document names, aur Expense categories.
 7. **Sample Customer File & PM Surya Ghar Format:** Anonymized sample folder aur portal table format.
+
+---
+
+## 4. PM Surya Ghar Portal & CSV Master Data Mapping (Client Screenshot + CSV)
+
+Client ne **PM Surya Ghar Portal** ka live screenshot aur **32-column CSV/Excel format** share kiya hai. Isko hamare existing ERP ke saath logically is tarah map kiya jayega:
+
+### A. 10-Step PM Surya Ghar Tracker (Subsidy / Net-Metering Tab mein)
+Screenshot ke hisaab se exact 10 portal milestones:
+1. `Registration` (Consumer)
+2. `Application` (Consumer)
+3. `Feasibility` (DISCOM)
+4. `Vendor Selection` (Consumer)
+5. `Upload Agreement` (Vendor)
+6. `Installation` (Vendor)
+7. `Inspection` (DISCOM)
+8. `Project Commissioning` (DISCOM)
+9. `Subsidy Request` (Consumer)
+10. `Subsidy Disbursal` (REC)
+
+### B. Portal & CSV Fields Mapping
+- **Consumer & DISCOM Info:** `Application Number` (e.g., `NP-CGSPD25-8357490`), `Consumer Number`, `Discom Name` (`CSPDCL`), `Circle`, `Division`, `Sub Division`, `District`, `State`, `Pin Code`.
+- **Capacity & Subsidy:** `Proposed PV Capacity (kWp)`, `Approved capacity (kWp)`, `Installed PV Capacity (kWp)`, `Subsidy Amount (Rs)`, `Return for correction remarks` (e.g., *"7 digit lat, long.. DCR certificate not uploaded"*).
+- **Loan Tracking (2 Tranches):** `Loan Taken (Yes/No)`, `Loan Application Date`, `Loan Applied at Bank`, `Loan Status (Pending/Sanctioned/Rejected)`, `Loan Sanctioned Date`, `1st Tranche Date / Amount / UTR`, `2nd Tranche Date / Amount / UTR`.
+- **Equipment & Dates:** `PV Module Make`, `Module Capacity (Wp)`, `Module Quantity`, `Inverter Capacity (kW)`, `Inverter Make`, `Vendor Selection Date`, `Vendor Consent Date`, `Solar Plant Installation Date`, `Inspection Date`, `Subsidy Redeem Date`.
+- **CSV Import / Export:** Client ke is exact 32-column CSV format ko **Import** aur **MIS Export** karne ka option diya ja sakta hai.

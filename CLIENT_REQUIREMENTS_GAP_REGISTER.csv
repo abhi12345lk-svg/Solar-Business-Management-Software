@@ -1,0 +1,21 @@
+Requirement ID,Module,Requirement,Status,Existing Frontend,Existing Backend,Existing Schema,Gap,Proposed Solution,Priority,Dependency,Client Confirmation Required
+REQ-01,CRM,Lead conversion & Direct/Walk-in Customer,ALREADY IMPLEMENTED,LeadsPage.tsx;CustomersPage.tsx,leadService.ts,Lead;Customer,None,Keep existing canonical Customer ID,High,None,No
+REQ-02,Survey,8 logical photo categories + mobile camera capture,ALREADY IMPLEMENTED,SurveysPage.tsx,survey.routes.ts,SiteSurvey,None,Keep existing 8 categories,High,None,No
+REQ-03,Survey,Live GPS coordinates attached to survey photos,MISSING,SurveysPage.tsx,survey.routes.ts,SiteSurvey,No GPS capture on upload,Add navigator.geolocation capture + fallback,High,Browser permission,No
+REQ-04,Survey,Remove temporary demo text (13 feet cover),PARTIALLY IMPLEMENTED,SurveysPage.tsx,None,SiteSurvey,Demo placeholder text remains,Clean up demo text,Low,None,No
+REQ-05,Solar Design,Optional simplified kW capacity sizing,PARTIALLY IMPLEMENTED,Retired route,solarDesign.routes.ts,SolarDesign,Removed from main flow,Add optional kW-to-panel/inverter estimator,Medium,None,Yes
+REQ-06,Quotation,Hide component-wise rates in customer PDF,ALREADY IMPLEMENTED,QuotationsPage.tsx,proposalCompilerService.ts,Quotation,None,Already hidden in customer HTML,High,None,No
+REQ-07,Quotation,Validity options 3/5/10/15/20/30/60 days,ALREADY IMPLEMENTED,QuotationsPage.tsx,quotation.routes.ts,Quotation,None,Already added,Medium,None,Yes
+REQ-08,Quotation,WhatsApp quotation share button,MISSING,QuotationsPage.tsx,None,None,No WhatsApp share action,Add wa.me share button with summary,Medium,None,No
+REQ-09,Deal Accounts,Separate Original Quote vs Final Deal Amount,ALREADY IMPLEMENTED,DealAccountsPage.tsx,quotation.routes.ts,Quotation;SalesOrder,None,Keep existing Deal Accounts,Critical,None,No
+REQ-10,Accounts,HDFC Bank / Indus Bank / Cash options,PARTIALLY IMPLEMENTED,PaymentsPage.tsx,payment.routes.ts,Payment,Generic BANK_TRANSFER enum,Add bank account selector + remarks,High,None,No
+REQ-11,Accounts,2-Tranche Bank Loan tracking (Date/Amount/UTR),MISSING,PaymentsPage.tsx,None,None,No loan tranche model,Add Loan entity/fields linked to Project/Order,High,None,No
+REQ-12,Procurement,PO -> GRN -> Stock ledger + Returns,ALREADY IMPLEMENTED,PurchaseOrdersPage.tsx;InventoryPage.tsx,procurementService.ts;stockService.ts,PurchaseOrder;GoodsReceipt;StockMovement,None,Keep existing ledger,Critical,None,No
+REQ-13,Dispatch,Client 15-20 dispatch items + Driver mobile number,PARTIALLY IMPLEMENTED,ProjectDetailPage.tsx,materialDispatchService.ts,MaterialDispatch,Generic items; no driver phone,Add driverPhone & update item master,High,Client item list,Yes
+REQ-14,Documents,Unified Customer Folder (PAN/Aadhaar/Bill/Photos),PARTIALLY IMPLEMENTED,DocumentsPage.tsx,document.routes.ts,Document,Scattered across tabs,Aggregate by customerId/projectId with RBAC,High,None,No
+REQ-15,Documents,Merged vertical installation photo PDF + serials,MISSING,ProjectDetailPage.tsx,None,None,No PDF photo merger,Generate PDF from installation photos + serials,Medium,None,No
+REQ-16,Documents,Stamp paper image on Agreement & PPA 1st page,MISSING,DocumentsPage.tsx,None,None,No stamp overlay,Add stamp upload & PDF 1st-page embed,Medium,Agreement templates,Yes
+REQ-17,Documents,DCR upload-only PDF,PARTIALLY IMPLEMENTED,DocumentsPage.tsx,document.routes.ts,Document,Needs dedicated DCR slot,Add DCR PDF upload slot (no generation),High,None,No
+REQ-18,PM Surya Ghar,10-step portal tracker + DISCOM fields,MISSING,SubsidiesPage.tsx,subsidy.routes.ts,SubsidyApplication,Missing 10 portal steps & Circle/Division,Add separate 10-step portal tracker,Critical,None,No
+REQ-19,PM Surya Ghar,32-column CSV Import & MIS Export,MISSING,SubsidiesPage.tsx,None,None,No CSV import/export,Build CSV parser (UTR as text) + MIS export,Critical,None,No
+REQ-20,Expenses,Project-wise expenses (Labour/Civil/Commission),ALREADY IMPLEMENTED,ExpensesPage.tsx,expense.routes.ts,Expense,None,Confirm final expense categories,Medium,None,Yes
