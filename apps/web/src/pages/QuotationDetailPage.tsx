@@ -896,18 +896,29 @@ export const QuotationDetailPage: React.FC = () => {
               Payment Milestones & Terms
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {(quotation.paymentMilestones || []).map((m: any, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {[
+                {
+                  name: 'Advance Payment',
+                  percentage: 70,
+                  description: 'Required before Stage 2 — Material Dispatch'
+                },
+                {
+                  name: 'Final Handover Payment',
+                  percentage: 30,
+                  description: 'Required before Stage 5 — Handover & COD'
+                }
+              ].map((m, idx) => (
                 <div
                   key={idx}
                   className="p-2.5 bg-secondary/30 rounded-lg border border-border text-xs"
                 >
                   <div className="font-semibold text-foreground flex items-center justify-between">
-                    <span>{m.name || m.milestoneName || `Milestone ${idx + 1}`}</span>
+                    <span>{m.name}</span>
                     <span className="text-solar-600 dark:text-solar-400 font-bold">{m.percentage}%</span>
                   </div>
                   <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2">
-                    {m.description || m.dueTrigger || '—'}
+                    {m.description}
                   </p>
                 </div>
               ))}
@@ -917,7 +928,11 @@ export const QuotationDetailPage: React.FC = () => {
               <div className="pt-1.5 text-[11px] space-y-1 text-muted-foreground">
                 <span className="font-semibold text-foreground text-xs block">Commercial Terms:</span>
                 {(quotation.termsAndConditions || []).map((term, i) => (
-                  <div key={i}>• {term}</div>
+                  <div key={i}>
+                    • {/20%\s*advance.*70%.*10%/i.test(term)
+                      ? 'Payment terms: 70% advance before material dispatch, 30% final payment before handover & COD.'
+                      : term}
+                  </div>
                 ))}
               </div>
             )}

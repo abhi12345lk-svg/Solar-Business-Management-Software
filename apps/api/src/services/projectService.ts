@@ -24,6 +24,7 @@ import {
   AmcVisitCadence,
   AmcBillingCadence,
   AmcPaymentStatus,
+  PaymentAllocationStatus,
   MaterialDispatchStatus,
   NetMeteringStatus,
   NetMeteringInspectionOutcome,
@@ -40,6 +41,7 @@ import {
 import { Project, IProjectDocument } from '../models/Project.js';
 import { Customer } from '../models/Customer.js';
 import { SalesOrder } from '../models/SalesOrder.js';
+import { PaymentAllocation } from '../models/PaymentAllocation.js';
 import { SiteSurvey } from '../models/SiteSurvey.js';
 import { User } from '../models/User.js';
 import { InstallationModel } from '../models/Installation.js';
@@ -684,6 +686,29 @@ export class ProjectService {
       );
     }
 
+    // Stage 5 Handover & COD Payment Gate: 100% of approved order value must be allocated
+    if (newStatus === ProjectStatus.COMPLETED && project.orderId && mongoose.connection.readyState === 1) {
+      const order = await SalesOrder.findById(project.orderId).lean();
+      if (order && order.netTotalPaise > 0) {
+        const allocAgg = await PaymentAllocation.aggregate([
+          {
+            $match: {
+              salesOrderId: order._id,
+              status: PaymentAllocationStatus.ACTIVE
+            }
+          },
+          { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
+        ]);
+        const allocatedPaise = allocAgg[0]?.total || 0;
+        if (allocatedPaise < order.netTotalPaise) {
+          const outstandingPaise = order.netTotalPaise - allocatedPaise;
+          throw AppError.businessRule(
+            `Cannot complete Handover & COD (Stage 5): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
+          );
+        }
+      }
+    }
+
     // Reason requirement
     if (newStatus === ProjectStatus.ON_HOLD) {
       if (!input.reason || input.reason.trim().length === 0) {
@@ -944,6 +969,25 @@ export class ProjectService {
         if (!order || order.status === 'CANCELLED' || !order.lineItems?.length) {
           throw AppError.businessRule(
             'Cannot advance to Stage 2 (Material Dispatch): Linked Sales Order must be active and contain an approved Bill of Materials.'
+          );
+        }
+
+        // 4b. 70% Advance Payment Gate before Stage 2 (Material Dispatch)
+        const allocAgg = await PaymentAllocation.aggregate([
+          {
+            $match: {
+              salesOrderId: order._id,
+              status: PaymentAllocationStatus.ACTIVE
+            }
+          },
+          { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
+        ]);
+        const allocatedPaise = allocAgg[0]?.total || 0;
+        const requiredAdvancePaise = Math.round(order.netTotalPaise * 0.70);
+        if (allocatedPaise < requiredAdvancePaise) {
+          const remainingAdvancePaise = requiredAdvancePaise - allocatedPaise;
+          throw AppError.businessRule(
+            `Cannot advance to Stage 2 (Material Dispatch): 70% Advance Payment required (₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; remaining advance due: ₹${(remainingAdvancePaise / 100).toLocaleString('en-IN')}.`
           );
         }
 

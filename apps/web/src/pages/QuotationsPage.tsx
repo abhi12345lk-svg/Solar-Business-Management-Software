@@ -358,24 +358,20 @@ export const QuotationsPage: React.FC = () => {
         },
         paymentMilestones: [
           {
-            milestoneName: 'Booking Advance',
-            percentage: 20,
-            dueTrigger: 'Upon confirmation of order'
-          },
-          {
-            milestoneName: 'Pre-Dispatch',
+            milestoneName: 'Advance Payment',
             percentage: 70,
-            dueTrigger: 'Prior to material dispatch from warehouse'
+            dueTrigger: 'Before Stage 2 — Material Dispatch'
           },
           {
-            milestoneName: 'Commissioning',
-            percentage: 10,
-            dueTrigger: 'Post physical installation and net-meter testing'
+            milestoneName: 'Final Handover Payment',
+            percentage: 30,
+            dueTrigger: 'Before Stage 5 — Handover & COD'
           }
         ],
         termsAndConditions: [
           'Prices are valid for 30 days from proposal generation.',
-          'Statutory net metering approvals and CEIG clearance subject to local DISCOM norms.'
+          'Statutory net metering approvals and CEIG clearance subject to local DISCOM norms.',
+          'Payment terms: 70% advance payment before material dispatch, 30% final payment before Handover & COD.'
         ]
       };
 

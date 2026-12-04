@@ -1,0 +1,16 @@
+Panel,Module,Feature,Frontend Present,Backend Present,Database Connected,Permissions,Automated Tests,Live Verified,Status
+Admin/Sales,Leads (/leads),Create/Search/Convert/Delete Guard,Yes,Yes,Yes,lead:read/create/convert,Yes,Yes,IMPLEMENTED
+Admin/Sales,Customers (/customers),Direct/Walk-in/Lead-converted Customer,Yes,Yes,Yes,customer:read/create,Yes,Yes,IMPLEMENTED
+Admin/Sales,Site Surveys (/surveys),8 Photo Categories + Mobile Camera + Live GPS,Yes,Yes,Yes,survey:read/create/update,Yes,Yes,IMPLEMENTED
+Admin/Sales,Quotations (/quotations),Package Price + Hide Item Rates + Validity + WhatsApp,Yes,Yes,Yes,quote:read/create,Yes,Yes,IMPLEMENTED
+Admin/Accounts,Deal Accounts (/deal-accounts),Separate Original Quote vs Final Deal + RBAC Approval,Yes,Yes,Yes,quote:read/approve_discount,Yes,Yes,IMPLEMENTED
+Admin/Sales,Orders (/orders),Order from Accepted Quote + Idempotency,Yes,Yes,Yes,order:read/create,Yes,Yes,IMPLEMENTED
+Admin/Installer,Projects (/projects),5 Stages + 7 Tabs + Duplicate Guard + Costing,Yes,Yes,Yes,project:read/create,Yes,Yes,IMPLEMENTED
+Admin/Procurement,Vendors & PO (/vendors /purchase-orders),Vendor + PO + Anti-Self-Approval,Yes,Yes,Yes,vendor/po permissions,Yes,Yes,IMPLEMENTED
+Admin/Inventory,GRN & Inventory (/goods-receipts /inventory),Partial/Full GRN + Issue + Reusable/Damaged/Scrap Returns,Yes,Yes,Yes,grn/inv permissions,Yes,Yes,IMPLEMENTED
+Admin/Accounts,Invoices & Payments (/customer-invoices /payments),Final Deal Invoice + Verify/Allocate/Reverse Payment,Yes,Yes,Yes,account/payment permissions,Yes,Yes,IMPLEMENTED
+Admin/Accounts,PM Surya Ghar (/subsidies),10-Step Timeline + DISCOM + 2-Tranche Loan + 32-Col CSV,Yes,Yes,Yes,subsidy:read/update,Yes,Yes,IMPLEMENTED
+Admin/Ops,Documents (/documents),Installation Photo Report + Agreement/PPA Stamp Embed,Yes,Yes,Yes,document:read/upload,Yes,Partial,IMPLEMENTED
+Admin/Service,Service/Warranty/AMC (/service),Complaints + Warranty + AMC,Yes,Yes,Yes,service/warranty/amc,Yes,Partial,IMPLEMENTED
+Customer,Customer Portal,Own Projects/Orders/Invoices/Payments/Service,Yes,Yes,Yes,Customer session isolation,Yes,No,NEEDS LIVE VERIFICATION
+Admin/Inventory,Dispatch Product Master,Client's 15-20 Dispatch Items List,Yes,Yes,Yes,inv:read/create,Yes,No,BLOCKED

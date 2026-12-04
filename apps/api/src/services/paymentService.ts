@@ -283,8 +283,33 @@ export class PaymentService {
       }
     }
 
+    if (mongoose.connection.readyState === 1) {
+      const session = await mongoose.startSession();
+      try {
+        return await session.withTransaction(async () =>
+          this.executeAllocatePayment(paymentId, input, actor, session)
+        );
+      } finally {
+        await session.endSession();
+      }
+    }
+
+    return this.executeAllocatePayment(paymentId, input, actor);
+  }
+
+  private static async executeAllocatePayment(
+    paymentId: string,
+    input: AllocatePaymentInput,
+    actor: UserContext,
+    session?: mongoose.ClientSession
+  ): Promise<{
+    allocation: IPaymentAllocationDocument;
+    payment: ICustomerPaymentDocument;
+    remainingOrderCollectiblePaise: number;
+  }> {
     // 2. Fetch payment and validate status
-    const payment = await CustomerPayment.findById(paymentId);
+    const paymentQuery = CustomerPayment.findById(paymentId);
+    const payment = session ? await paymentQuery.session(session) : await paymentQuery;
     if (!payment) {
       throw AppError.notFound(`Customer payment with ID ${paymentId} not found.`);
     }
@@ -299,10 +324,12 @@ export class PaymentService {
     let order: any = null;
     const cleanOrderId = input.salesOrderId.trim();
     if (mongoose.Types.ObjectId.isValid(cleanOrderId)) {
-      order = await SalesOrder.findById(cleanOrderId);
+      const orderQuery = SalesOrder.findById(cleanOrderId);
+      order = session ? await orderQuery.session(session) : await orderQuery;
     }
     if (!order) {
-      order = await SalesOrder.findOne({ orderNumber: cleanOrderId.toUpperCase() });
+      const orderByNumQuery = SalesOrder.findOne({ orderNumber: cleanOrderId.toUpperCase() });
+      order = session ? await orderByNumQuery.session(session) : await orderByNumQuery;
     }
     if (!order) {
       throw AppError.notFound(`Sales Order with ID or Code '${cleanOrderId}' not found.`);
@@ -336,7 +363,7 @@ export class PaymentService {
           unallocatedAmountPaise: -input.allocatedAmountPaise
         }
       },
-      { new: true }
+      session ? { new: true, session } : { new: true }
     );
 
     if (!updatedPayment) {
@@ -345,8 +372,18 @@ export class PaymentService {
       );
     }
 
-    // 6. Check order collectible ceiling
-    const existingAllocations = await PaymentAllocation.aggregate([
+    // 6. Serialize concurrent allocations to the same SalesOrder via a shared document write
+    //    (prevents snapshot-isolation write skew when allocating from different payments)
+    if (session) {
+      await SalesOrder.findOneAndUpdate(
+        { _id: order._id, status: { $ne: 'CANCELLED' } },
+        { $inc: { allocationVersion: 1 } },
+        { session }
+      );
+    }
+
+    // 7. Check order collectible ceiling inside transaction
+    const aggQuery = PaymentAllocation.aggregate([
       {
         $match: {
           salesOrderId: order._id,
@@ -360,18 +397,21 @@ export class PaymentService {
         }
       }
     ]);
+    const existingAllocations = session ? await aggQuery.session(session) : await aggQuery;
 
     const currentOrderAllocated = existingAllocations[0]?.total || 0;
     const remainingCollectible = Math.max(0, order.netTotalPaise - currentOrderAllocated);
 
     if (input.allocatedAmountPaise > remainingCollectible) {
-      // Rollback payment quota deduction
-      await CustomerPayment.findByIdAndUpdate(payment._id, {
-        $inc: {
-          allocatedAmountPaise: -input.allocatedAmountPaise,
-          unallocatedAmountPaise: input.allocatedAmountPaise
-        }
-      });
+      if (!session) {
+        // Rollback payment quota deduction when running without a DB transaction
+        await CustomerPayment.findByIdAndUpdate(payment._id, {
+          $inc: {
+            allocatedAmountPaise: -input.allocatedAmountPaise,
+            unallocatedAmountPaise: input.allocatedAmountPaise
+          }
+        });
+      }
 
       throw AppError.badRequest(
         `Allocation of ₹${input.allocatedAmountPaise / 100} exceeds order collectible balance of ₹${remainingCollectible / 100} on ${order.orderNumber}.`
@@ -399,7 +439,7 @@ export class PaymentService {
       idempotencyKey: input.idempotencyKey?.trim()
     });
 
-    await allocation.save();
+    await allocation.save(session ? { session } : undefined);
 
     await AuditService.recordEvent({
       action: AuditAction.PAYMENT_ALLOCATED,
@@ -633,6 +673,15 @@ export class PaymentService {
     order: any;
     orderTotalPaise: number;
     totalReceivablePaise?: number;
+    advanceReceivedPaise: number;
+    advanceRequiredPaise: number;
+    advancePaidPaise: number;
+    advancePendingPaise: number;
+    advanceCleared: boolean;
+    finalRequiredPaise: number;
+    finalPaidPaise: number;
+    finalPendingPaise: number;
+    finalCleared: boolean;
     allocatedAmountPaise: number;
     totalAllocatedPaise?: number;
     paidAmountPaise?: number;
@@ -674,8 +723,20 @@ export class PaymentService {
       0
     );
 
+    const advanceReceivedPaise = activeAllocations
+      .filter(a => /advance/i.test((a as any).milestoneName || (a as any).notes || ''))
+      .reduce((sum, a) => sum + (a.allocatedAmountPaise || 0), 0);
+
     const orderTotalPaise = order.netTotalPaise || 0;
     const outstandingBalancePaise = Math.max(0, orderTotalPaise - allocatedAmountPaise);
+    const advanceRequiredPaise = Math.round(orderTotalPaise * 0.70);
+    const finalRequiredPaise = orderTotalPaise - advanceRequiredPaise;
+    const advancePaidPaise = Math.min(allocatedAmountPaise, advanceRequiredPaise);
+    const advancePendingPaise = Math.max(0, advanceRequiredPaise - allocatedAmountPaise);
+    const finalPaidPaise = Math.max(0, allocatedAmountPaise - advanceRequiredPaise);
+    const finalPendingPaise = Math.max(0, orderTotalPaise - Math.max(allocatedAmountPaise, advanceRequiredPaise));
+    const advanceCleared = allocatedAmountPaise >= advanceRequiredPaise;
+    const finalCleared = allocatedAmountPaise >= orderTotalPaise && orderTotalPaise > 0;
 
     let paymentStatus: OrderPaymentStatus = OrderPaymentStatus.UNPAID;
     if (allocatedAmountPaise >= orderTotalPaise && orderTotalPaise > 0) {
@@ -688,6 +749,15 @@ export class PaymentService {
       order,
       orderTotalPaise,
       totalReceivablePaise: orderTotalPaise,
+      advanceReceivedPaise,
+      advanceRequiredPaise,
+      advancePaidPaise,
+      advancePendingPaise,
+      advanceCleared,
+      finalRequiredPaise,
+      finalPaidPaise,
+      finalPendingPaise,
+      finalCleared,
       allocatedAmountPaise,
       totalAllocatedPaise: allocatedAmountPaise,
       paidAmountPaise: allocatedAmountPaise,

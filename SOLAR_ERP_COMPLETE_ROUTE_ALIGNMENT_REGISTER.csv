@@ -1,0 +1,33 @@
+Panel,Module,Route,Page,Reviewed,Updated,Visual Verified,Functional Regression
+Admin/Sales,Leads,/leads,LeadsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Sales,Lead Detail,/leads/:id,LeadDetailPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Sales,Customers,/customers,CustomersPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Sales,Follow-ups,/follow-ups,FollowUpsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Sales,Site Surveys,/surveys,SurveysPage.tsx,Yes,Camera/GPS + CSS,BLOCKED,COMPLETED
+Admin/Sales,Quotations,/quotations,QuotationsPage.tsx,Yes,Columns/Actions/WhatsApp,BLOCKED,COMPLETED
+Admin/Sales,Quotation Detail,/quotations/:id,QuotationDetailPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Deal Accounts,/deal-accounts,DealAccountsPage.tsx,Yes,Design System Tokens,BLOCKED,COMPLETED
+Admin/Sales,Orders,/orders,OrdersPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Sales,Order Detail,/orders/:id,OrderDetailPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Projects,/projects,ProjectsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Project Detail,/projects/:id,ProjectDetailPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Net Metering,/net-metering,NetMeteringPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Subsidies,/subsidies,SubsidyPage.tsx,Yes,10-Step + 32-Col CSV,BLOCKED,COMPLETED
+Admin/Inv,Inventory,/inventory,InventoryPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Proc,Vendors,/vendors,VendorsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Proc,Purchase Orders,/purchase-orders,PurchaseOrdersPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Proc,PO Detail,/purchase-orders/:id,PurchaseOrderDetailPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Inv,Goods Receipts,/goods-receipts,GoodsReceiptsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Vendor Bills,/vendor-invoices,VendorInvoicesPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Customer Invoices,/customer-invoices,CustomerInvoicesPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Payments,/payments,PaymentsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Accounts,Expenses,/expenses,ExpensesPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Service,Service & AMC,/service,ServiceHubPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Org,Employees,/employees,EmployeesPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Org,Teams,/teams,TeamsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Org,Tasks,/tasks,TasksPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Documents,/documents,DocumentsPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Site Photos,/site-photos,SitePhotosPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Ops,Barcodes,/equipment-barcodes,EquipmentBarcodesPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Admin/Org,System Health,/health,HealthStatusPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED
+Customer,Customer Portal,/customer-portal,CustomerPortalPage.tsx,Yes,Global CSS,BLOCKED,COMPLETED

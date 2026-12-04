@@ -876,4 +876,331 @@ export class SubsidyService {
       status: application.status
     };
   }
+
+  /**
+   * 12. 32-Column PM Surya Ghar CSV Bulk Import (with dry-run preview & duplicate detection).
+   */
+  public static readonly PM_SURYA_GHAR_CSV_HEADERS = [
+    'Serial Number',
+    'Application Submitted Date',
+    'Current Status of Application',
+    'Consumer Name',
+    'Mobile No. of Consumer',
+    'Email of Consumer',
+    'Consumer Address',
+    'District Name',
+    'State Name',
+    'Consumer Number',
+    'Vendor Selection Date By Consumer',
+    'Vendor Consent Date',
+    'Proposed PV Capacity (kWp)',
+    'Loan Taken (Yes/No)',
+    'Loan Application Date',
+    'Loan Applied at Bank',
+    'Loan Status : Pending/ Sanctioned/Rejected',
+    'Loan Sanctioned date',
+    'Loan Disbursed Date (First Tranche)',
+    'Loan Disbursed Amount (First Tranche)',
+    'Loan First Tranche Disbursal UTR',
+    'Loan Disbursed Date (Second Tranche)',
+    'Loan Disbursed Amount (Second Tranche)',
+    'Loan Second Tranche Disbursal UTR',
+    'Solar Plant Installation Date',
+    'PV Module Make',
+    'Module Capacity (WP)',
+    'Module Quantity',
+    'Inverter Capacity (kW)',
+    'Inverter Make',
+    'Inspection Date',
+    'Subsidy Redeem Date'
+  ] as const;
+
+  private static parseCsvLine(line: string): string[] {
+    const result: string[] = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        result.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  private static parseCsvDate(raw?: string): Date | undefined {
+    if (!raw || !raw.trim()) return undefined;
+    const s = raw.trim();
+    const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(s);
+    if (m && m[1] && m[2] && m[3]) {
+      const months: Record<string, number> = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+      const mon = months[m[2].toLowerCase()];
+      if (mon !== undefined) {
+        const day = parseInt(m[1], 10);
+        let yr = parseInt(m[3], 10);
+        if (yr < 100) yr += 2000;
+        const d = new Date(Date.UTC(yr, mon, day));
+        if (!isNaN(d.getTime())) return d;
+      }
+    }
+    const fallback = new Date(s);
+    return isNaN(fallback.getTime()) ? undefined : fallback;
+  }
+
+  public static async importPmSuryaGharCsv(
+    csvText: string,
+    user: { userId: string },
+    dryRun = false
+  ): Promise<{
+    dryRun: boolean;
+    totalRows: number;
+    validRows: number;
+    duplicateRows: number;
+    invalidRows: number;
+    importedCount: number;
+    errors: Array<{ row: number; consumerNumber?: string; message: string }>;
+    preview: Array<{
+      row: number;
+      consumerNumber: string;
+      consumerName: string;
+      capacityKwp: number;
+      status: string;
+      loanTaken: boolean;
+      firstTrancheRupees: number;
+      secondTrancheRupees: number;
+      linkedCustomerId?: string;
+      linkedProjectId?: string;
+      rowState: 'VALID' | 'DUPLICATE' | 'INVALID';
+    }>;
+  }> {
+    const lines = csvText
+      .replace(/^\uFEFF/, '')
+      .split(/\r?\n/)
+      .filter(l => l.trim().length > 0);
+
+    if (lines.length < 2) {
+      throw AppError.validation('CSV must contain a header row and at least one data row.');
+    }
+
+    const headers = this.parseCsvLine(lines[0] || '');
+    const expected = this.PM_SURYA_GHAR_CSV_HEADERS;
+    if (
+      headers.length !== expected.length ||
+      headers.some((h, idx) => h.trim() !== expected[idx])
+    ) {
+      throw AppError.validation(
+        `Invalid CSV headers. Expected exact 32 PM Surya Ghar columns in order; got ${headers.length} columns.`
+      );
+    }
+
+    const errors: Array<{ row: number; consumerNumber?: string; message: string }> = [];
+    const preview: Array<{
+      row: number;
+      consumerNumber: string;
+      consumerName: string;
+      capacityKwp: number;
+      status: string;
+      loanTaken: boolean;
+      firstTrancheRupees: number;
+      secondTrancheRupees: number;
+      linkedCustomerId?: string;
+      linkedProjectId?: string;
+      rowState: 'VALID' | 'DUPLICATE' | 'INVALID';
+    }> = [];
+
+    let validRows = 0;
+    let duplicateRows = 0;
+    let invalidRows = 0;
+    let importedCount = 0;
+    const seenConsumerNumbers = new Set<string>();
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = this.parseCsvLine(lines[i] || '');
+      const col = (idx: number) => (cols[idx] || '').trim();
+      const rowNum = i + 1;
+      if (cols.length !== expected.length) {
+        invalidRows++;
+        errors.push({ row: rowNum, message: `Expected 32 columns, got ${cols.length}.` });
+        continue;
+      }
+
+      const consumerName = col(3);
+      const mobileNo = col(4);
+      const email = col(5);
+      const address = col(6);
+      const district = col(7);
+      const state = col(8);
+      const consumerNumber = col(9).replace(/^'+/, '');
+      const statusText = col(2);
+      const capacityKwp = parseFloat(col(12));
+
+      if (!consumerNumber || !consumerName || isNaN(capacityKwp) || capacityKwp <= 0) {
+        invalidRows++;
+        errors.push({
+          row: rowNum,
+          consumerNumber: consumerNumber || undefined,
+          message: 'Missing or invalid Consumer Name, Consumer Number, or Proposed PV Capacity (kWp).'
+        });
+        preview.push({
+          row: rowNum,
+          consumerNumber,
+          consumerName,
+          capacityKwp: isNaN(capacityKwp) ? 0 : capacityKwp,
+          status: statusText,
+          loanTaken: /^yes$/i.test(col(13)),
+          firstTrancheRupees: 0,
+          secondTrancheRupees: 0,
+          rowState: 'INVALID'
+        });
+        continue;
+      }
+
+      const existingApp = await SubsidyApplication.findOne({
+        'consumerDetails.consumerNumber': consumerNumber
+      }).lean();
+
+      if (existingApp || seenConsumerNumbers.has(consumerNumber)) {
+        duplicateRows++;
+        errors.push({
+          row: rowNum,
+          consumerNumber,
+          message: `Duplicate consumer number '${consumerNumber}' already exists.`
+        });
+        preview.push({
+          row: rowNum,
+          consumerNumber,
+          consumerName,
+          capacityKwp,
+          status: statusText,
+          loanTaken: /^yes$/i.test(col(13)),
+          firstTrancheRupees: Number(col(19)) || 0,
+          secondTrancheRupees: Number(col(22)) || 0,
+          rowState: 'DUPLICATE'
+        });
+        continue;
+      }
+      seenConsumerNumbers.add(consumerNumber);
+
+      const loanTaken = /^yes$/i.test(col(13));
+      const firstAmt = Number(col(19)) || 0;
+      const secondAmt = Number(col(22)) || 0;
+      const firstTranchePaise = Math.round(firstAmt * 100);
+      const secondTranchePaise = Math.round(secondAmt * 100);
+
+      // Link to existing Customer by consumerNumber or primaryPhone (never by name alone)
+      const customer = await Customer.findOne({
+        $or: [
+          { consumerNumber },
+          ...(mobileNo && !mobileNo.includes('*') ? [{ primaryPhone: mobileNo }] : [])
+        ]
+      }).lean();
+
+      const project = customer
+        ? await Project.findOne({ customerId: customer._id }).lean()
+        : null;
+
+      validRows++;
+      preview.push({
+        row: rowNum,
+        consumerNumber,
+        consumerName,
+        capacityKwp,
+        status: statusText,
+        loanTaken,
+        firstTrancheRupees: firstAmt,
+        secondTrancheRupees: secondAmt,
+        linkedCustomerId: customer?._id?.toString(),
+        linkedProjectId: project?._id?.toString(),
+        rowState: 'VALID'
+      });
+
+      if (!dryRun) {
+        const seq = await SequenceService.generateNumber(SequenceEntityType.SUBSIDY);
+        const mappedStatus = /disburs/i.test(statusText)
+          ? SubsidyStatus.FULLY_DISBURSED
+          : /request|sanction/i.test(statusText)
+            ? SubsidyStatus.SANCTIONED
+            : SubsidyStatus.APPLIED;
+
+        const loanStatusRaw = col(16).toUpperCase();
+        const loanStatus =
+          loanStatusRaw === 'DISBURSED' ||
+          loanStatusRaw === 'SANCTIONED' ||
+          loanStatusRaw === 'REJECTED'
+            ? loanStatusRaw
+            : 'PENDING';
+
+        await SubsidyApplication.create({
+          applicationNumber: seq.formattedNumber,
+          projectId: project?._id || new Types.ObjectId(),
+          customerId: customer?._id || new Types.ObjectId(),
+          schemeName: 'PM Surya Ghar Muft Bijli Yojana',
+          status: mappedStatus,
+          appliedDate: this.parseCsvDate(col(1)),
+          disbursedDate: this.parseCsvDate(col(31)),
+          consumerDetails: {
+            consumerName,
+            mobileNumber: mobileNo,
+            email: email || undefined,
+            address,
+            district,
+            state,
+            consumerNumber
+          },
+          loanDetails: {
+            loanTaken,
+            loanApplicationDate: this.parseCsvDate(col(14)),
+            loanAppliedBank: col(15) || undefined,
+            loanStatus,
+            loanSanctionedDate: this.parseCsvDate(col(17)),
+            firstTrancheDate: this.parseCsvDate(col(18)),
+            firstTrancheAmountPaise: firstTranchePaise,
+            firstTrancheUtr: col(20) || undefined,
+            secondTrancheDate: this.parseCsvDate(col(21)),
+            secondTrancheAmountPaise: secondTranchePaise,
+            secondTrancheUtr: col(23) || undefined
+          },
+          technicalDetails: {
+            proposedCapacityKwp: capacityKwp,
+            vendorSelectionDate: this.parseCsvDate(col(10)),
+            vendorConsentDate: this.parseCsvDate(col(11)),
+            installationDate: this.parseCsvDate(col(24)),
+            pvModuleMake: col(25) || undefined,
+            moduleCapacityWp: Number(col(26)) || undefined,
+            moduleQuantity: Number(col(27)) || undefined,
+            inverterCapacityKw: Number(col(28)) || undefined,
+            inverterMake: col(29) || undefined,
+            inspectionDate: this.parseCsvDate(col(30))
+          },
+          createdBy: new Types.ObjectId(user.userId)
+        });
+        importedCount++;
+      }
+    }
+
+    return {
+      dryRun,
+      totalRows: lines.length - 1,
+      validRows,
+      duplicateRows,
+      invalidRows,
+      importedCount,
+      errors,
+      preview
+    };
+  }
 }

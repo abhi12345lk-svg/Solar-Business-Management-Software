@@ -141,15 +141,14 @@ export const CreateQuotationInputSchema = z.object({
       'Prices are inclusive of standard supply, installation, and commissioning.',
       'Net metering approval timeline depends on DISCOM grid feasibility and inspection.',
       'Quotation valid for 30 calendar days from the date of issuance.',
-      'Payment terms: 20% advance upon confirmation, 70% before dispatch, 10% after commissioning.'
+      'Payment terms: 70% advance before material dispatch, 30% final payment before handover & COD.'
     ]),
   paymentMilestones: z.array(PaymentMilestoneSchema).default([
-    { milestoneName: 'Booking Advance', percentage: 20, dueTrigger: 'Order confirmation' },
-    { milestoneName: 'Material Dispatch', percentage: 70, dueTrigger: 'Before factory dispatch' },
+    { milestoneName: 'Advance Payment', percentage: 70, dueTrigger: 'Before Stage 2 — Material Dispatch' },
     {
-      milestoneName: 'Commissioning & Handover',
-      percentage: 10,
-      dueTrigger: 'DISCOM testing sign-off'
+      milestoneName: 'Final Handover Payment',
+      percentage: 30,
+      dueTrigger: 'Before Stage 5 — Handover & COD'
     }
   ]),
   notes: z.string().trim().max(1000).optional()

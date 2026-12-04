@@ -911,10 +911,13 @@ export const PaymentsPage: React.FC = () => {
               className={ERP_SELECT_CLASS}
             >
               <option value="">All Payment Methods</option>
-              <option value="BANK_TRANSFER">Bank Transfer (NEFT / RTGS)</option>
+              <option value="HDFC_BANK">HDFC Bank</option>
+              <option value="INDUSIND_BANK">IndusInd Bank</option>
+              <option value="CASH">Cash</option>
+              <option value="OTHER">Other</option>
+              <option value="BANK_TRANSFER">Bank Transfer (Legacy)</option>
               <option value="UPI">UPI</option>
               <option value="CHEQUE">Cheque</option>
-              <option value="CASH">Cash</option>
               <option value="PAYMENT_GATEWAY">Online Gateway</option>
             </select>
 

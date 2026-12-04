@@ -148,7 +148,8 @@ describe('Phase 5A Frontend Operational Pages', () => {
       expect(screen.getByText('ORD-2026-00001')).toBeInTheDocument();
       expect(screen.getAllByText('550Wp Mono Perc Solar Module').length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText('20 NOS').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByRole('button', { name: /Reserve Stock/i }).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByRole('link', { name: /View in Accounts/i }).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText('Order Value')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Cancel/i })).toBeInTheDocument();
     });
   });

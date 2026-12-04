@@ -1,0 +1,16 @@
+Module,Test Case,Expected Result,Actual Result,Status,Evidence / Reference,Bug Severity,Recommended Correction
+Authentication,4-Panel Login (Admin/Sales/Accounts/Installer),HTTP 200 & role session,HTTP 200 across all 4 roles,PASS,POST /api/v1/auth/login,None,None
+CRM & Leads,Lead creation & idempotent conversion,201 Lead & single Customer,LEAD-2026-00004 -> 6b110c37afbdae8e225f7c8c; repeat convert 200 isAlreadyConverted:true,PASS,POST /api/v1/leads & /convert,None,None
+Site Surveys,Survey creation & 8 photo categories,Duplicate blocked 409; 8 categories available,SRV-2026-00001 COMPLETED; 409 on duplicate,PASS,GET/POST /api/v1/surveys,None,None
+Quotations,Create without SolarDesign & hide item rates,201 Created; customer HTML hides rates,QT-2026-00002 (17110000 paise); HTML has Included & no Unit Rate,PASS,POST /api/v1/quotations & GET /:id/pdf,None,None
+Deal Accounts,Separate Final Deal & RBAC approval,SUPERADMIN 200; SALES/ACCOUNTS 403,Final Deal 16310000; SALES 403; ACCOUNTS 403,PASS,POST /api/v1/quotations/:id/deal-negotiation,None,None
+Sales Orders,Order from ACCEPTED quote & idempotency,201 Created; netTotalPaise=16310000; no duplicate,ORD-2026-00002 (16310000); repeat returns same ID,PASS,POST /api/v1/orders,None,None
+Projects,Create Project & 5 stages / 7 tabs,201 Created; duplicate blocked 409,PRJ-2026-00002 STAGE_1_DESIGN_APPROVAL; dup 409,PASS,POST /api/v1/projects,None,None
+Procurement & GRN,PO approval & Partial/Full GRN stock,PO approval no stock change; GRN adds stock,PO-2026-00002 (self-approve 403; Accounts 200); GRN +4/+6 -> 1510,PASS,POST /api/v1/purchase-orders & /goods-receipts,None,None
+Inventory,Issue & Reusable/Damaged/Scrap Returns & Neg Stock,Issue -5; Reusable +1; Damaged/Scrap excluded; Neg 400,1510 -> 1505 -> 1506; 999999 rejected 400,PASS,POST /api/v1/inventory/issue & /return,None,None
+PM Surya Ghar,10-step portal sync & 32-col CSV import,200 OK; bad headers 400; Sales 403,6b100a34f519d03d9717f1f7 synced; CSV 400/403/200,PASS,PATCH /subsidies/:id/portal-sync & POST /import-csv,None,None
+Documents,Installation Photo Report & Stamp Embed,200 OK photo report; stamp endpoint compiles,GET /installation-photo-report/6b110ff0c000085d8744f005 -> 200,PASS,GET /documents/installation-photo-report/:projectId,None,None
+Finance & Costing,Invoice matches Final Deal & Reversal excluded,INV=16310000; Reversed excluded; Costing reconciles,INV-2026-00004=16310000; REC-2026-00002=3262000; Outstanding=13048000,PASS,POST /customer-invoices & GET /projects/:id/costing,None,None
+Service,Complaint creation & Warranty/AMC GET,201 Complaint; 200 Warranty/AMC,CMP-2026-00001 created; 200 OK,PASS,POST /complaints & GET /warranties /amc,None,None
+Browser UI,Automated 5-panel Chrome walkthrough,DevTools attached,DevToolsActivePort missing in Chrome profile,BLOCKED,http://localhost:5173/,Low,Manual 5-panel walkthrough
+Dispatch Master,Populate 15-20 client products,Client product list imported,Awaiting client's final 15-20 item list,BLOCKED,CLIENT_CONFIRMATION_CHECKLIST.md,Medium,Import once client shares list

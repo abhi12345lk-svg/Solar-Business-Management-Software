@@ -1,0 +1,7 @@
+Item ID,Category,Workflow / Feature,Status,Reason / Dependency
+BLK-01,Browser UI,Automated 5-Panel Chrome Walkthrough,BLOCKED,DevToolsActivePort missing in running Chrome profile
+BLK-02,Dispatch Master,Populate 15-20 Client Products,BLOCKED,Awaiting client's final 15-20 item list
+NT-01,Project,Live STAGE_1 -> STAGE_5 Handover Progression,NOT TESTED,Covered by @ins-solar/api integration tests; not run live to avoid fake DISCOM/COD evidence
+NT-02,Customer Portal,Standalone Customer Login & Live IDOR,NOT TESTED,Covered by security.test.ts & phase9a.test.ts
+NT-03,Documents,Live POST /documents/:id/stamp Mutation,NOT TESTED,Code & tsc build verified; live mutation not run
+NT-04,Service,Live Warranty Claim & AMC Activation,NOT TESTED,Covered by phase7b.test.ts

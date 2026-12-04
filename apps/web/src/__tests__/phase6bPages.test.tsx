@@ -214,7 +214,7 @@ describe('Phase 6B Frontend: Material Dispatch & Installation Checklist', () => 
   it('renders Material Dispatch tab with BOM summary, dispatch slips, and serialized panel tracking', async () => {
     vi.spyOn(apiModule, 'apiClient').mockImplementation(async (endpoint: string) => {
       if (endpoint === '/projects/proj-123') {
-        return mockProjectDetail;
+        return { ...mockProjectDetail, currentStage: 'STAGE_3_SITE_INSTALLATION' };
       }
       if (endpoint === '/dispatches?projectId=proj-123') {
         return mockDispatches;
@@ -274,7 +274,7 @@ describe('Phase 6B Frontend: Material Dispatch & Installation Checklist', () => 
   it('renders 5-category installation checklist with status badges and commissioning blocker warning', async () => {
     vi.spyOn(apiModule, 'apiClient').mockImplementation(async (endpoint: string) => {
       if (endpoint === '/projects/proj-123') {
-        return mockProjectDetail;
+        return { ...mockProjectDetail, currentStage: 'STAGE_3_SITE_INSTALLATION' };
       }
       if (endpoint === '/projects/proj-123/checklist') {
         return mockChecklist;

@@ -39,7 +39,8 @@ import {
   IndianRupee,
   Camera,
   LifeBuoy,
-  Printer
+  Printer,
+  Lock,
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { MaterialDispatchTab } from '../components/project/MaterialDispatchTab.js';
@@ -188,7 +189,7 @@ export const FIVE_STAGES = [
     key: 'STAGE_5_HANDOVER_COMMISSIONING',
     step: 5,
     label: 'Handover & COD',
-    fullName: 'Stage 5: Commissioning & Handover',
+    fullName: 'Stage 5: Handover & COD',
     targetTab: 'subsidy' as const,
     description: 'Plant energization, Joint Commissioning Report (JCR) sign-off & PM Surya Ghar subsidy claim'
   }
@@ -1181,6 +1182,7 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <Truck className="w-4 h-4" />
           <span>Material Dispatch</span>
+          {(getSimplifiedStageIndex(project.currentStage) + 1) < 2 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1193,6 +1195,7 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <ClipboardCheck className="w-4 h-4" />
           <span>Installation Checklist</span>
+          {(getSimplifiedStageIndex(project.currentStage) + 1) < 3 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1205,6 +1208,7 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <Camera className="w-4 h-4" />
           <span>Site Photos &amp; Barcodes</span>
+          {(getSimplifiedStageIndex(project.currentStage) + 1) < 3 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1217,6 +1221,7 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <Zap className="w-4 h-4" />
           <span>Net-Metering</span>
+          {(getSimplifiedStageIndex(project.currentStage) + 1) < 4 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1229,6 +1234,7 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <Landmark className="w-4 h-4" />
           <span>Subsidy &amp; PM Surya Ghar</span>
+          {(getSimplifiedStageIndex(project.currentStage) + 1) < 4 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1399,6 +1405,68 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Stage 1: Customer KYC & Required Documents */}
+          <div className="bg-card border rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b">
+              <div>
+                <h3 className="text-sm font-bold text-foreground">
+                  Stage 1: Customer KYC, Site Details &amp; Required Documents
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Verify customer identity, consumer number, and mandatory Stage 1 documents before Material Dispatch.
+                </p>
+              </div>
+              <Link
+                to={`/documents?customerId=${(project.customerId as any)?._id || project.customerId || ''}&projectId=${project._id}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-semibold shadow-sm transition-colors"
+              >
+                <span>Upload / Manage Stage 1 Docs →</span>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Customer Name</span>
+                <span className="font-semibold text-foreground truncate block">
+                  {(project.customerId as any)?.name || '—'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Mobile No.</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {(project.customerId as any)?.primaryPhone || '—'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Consumer No.</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {(project.customerId as any)?.consumerNumber || 'Pending in KYC'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">PAN (Masked)</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {(project.customerId as any)?.panNumber
+                    ? `XXXXXX${String((project.customerId as any).panNumber).slice(-4)}`
+                    : 'Not Uploaded'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Aadhaar (Masked)</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {(project.customerId as any)?.aadhaarNumber
+                    ? `XXXX-XXXX-${String((project.customerId as any).aadhaarNumber).slice(-4)}`
+                    : 'Not Uploaded'}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">System &amp; Topology</span>
+                <span className="font-semibold text-foreground">
+                  {project.systemCapacityKwp} kWp · {project.systemTopology?.replace(/_/g, ' ') || 'ON GRID'}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Project Quality Milestones & Action Tasks Side-by-Side */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Milestones Column */}
@@ -1432,7 +1500,18 @@ export const ProjectDetailPage: React.FC = () => {
 
               <div className="divide-y max-h-[500px] overflow-y-auto">
                 {project.milestones && project.milestones.length > 0 ? (
-                  project.milestones.map(m => (
+                  project.milestones
+                    .filter(m => {
+                      const currentStep = getSimplifiedStageIndex(project.currentStage) + 1;
+                      const name = (m.name || '').toLowerCase();
+                      let requiredStep = 1;
+                      if (/procurement|bom|dispatch/.test(name) || m.displayOrder === 4) requiredStep = 2;
+                      else if (/civil|module|inverter|earthing|testing/.test(name) || (m.displayOrder >= 5 && m.displayOrder <= 9)) requiredStep = 3;
+                      else if (/net metering|discom application/.test(name) || m.displayOrder === 3) requiredStep = 4;
+                      else if (/handover|meter install/.test(name) || m.displayOrder >= 10) requiredStep = 5;
+                      return requiredStep <= currentStep;
+                    })
+                    .map(m => (
                     <div key={m._id} className="py-3 first:pt-0 last:pb-0 hover:bg-muted/20 transition-colors">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center space-x-2 min-w-0">
@@ -1674,18 +1753,73 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
       )}
 
+      {/* Stage-Wise Locking Gate for Future Tabs */}
+      {(() => {
+        const step = (getSimplifiedStageIndex(project.currentStage) + 1);
+        const lockInfo: Record<string, { locked: boolean; required: string; reason: string }> = {
+          dispatch: {
+            locked: step < 2,
+            required: 'Stage 1: Design & Approval + 70% Advance Payment',
+            reason: 'Material Dispatch is locked until Stage 1 (Design & Approval) is completed and 70% advance payment is allocated in Accounts.'
+          },
+          checklist: {
+            locked: step < 3,
+            required: 'Stage 2: Material Dispatch',
+            reason: 'Installation Checklist is locked until Stage 2 (Material Dispatch) is completed.'
+          },
+          photos: {
+            locked: step < 3,
+            required: 'Stage 2: Material Dispatch',
+            reason: 'Site Photos & Barcodes are locked until Stage 2 (Material Dispatch) is completed.'
+          },
+          'net-metering': {
+            locked: step < 4,
+            required: 'Stage 3: Site Installation',
+            reason: 'Net-Metering is locked until Stage 3 (Site Installation) is completed.'
+          },
+          subsidy: {
+            locked: step < 4,
+            required: 'Stage 3: Site Installation',
+            reason: 'Subsidy & PM Surya Ghar is locked until Stage 3 (Site Installation) is completed.'
+          }
+        };
+        const currentLock = lockInfo[activeTab];
+        if (!currentLock?.locked) return null;
+        return (
+          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3 shadow-sm my-4">
+            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto">
+              <Lock className="w-6 h-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-base font-bold text-foreground">Stage Locked — Prerequisite Not Met</h3>
+            <p className="text-xs font-semibold text-solar-600 dark:text-solar-400">
+              Required: {currentLock.required}
+            </p>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              {currentLock.reason}
+            </p>
+            <button
+              type="button"
+              onClick={() => handleSelectTab('overview')}
+              className="mt-2 px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Return to Overview &amp; Milestones
+            </button>
+          </div>
+        );
+      })()}
+
       {/* Tab 2: Material Dispatch */}
-      {activeTab === 'dispatch' && (
+      {activeTab === 'dispatch' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 2 && (
         <MaterialDispatchTab projectId={project._id} isTerminal={isTerminal} />
       )}
 
       {/* Tab 3: Site Installation Checklist */}
-      {activeTab === 'checklist' && (
+      {activeTab === 'checklist' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 3 && (
         <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal} />
       )}
 
       {/* Tab 4: Statutory Site Photos & Barcodes */}
-      {activeTab === 'photos' && (
+      {activeTab === 'photos' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 3 && (
         <ProjectSitePhotosTab
           projectId={project._id}
           customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || project.customerId}
@@ -1696,12 +1830,12 @@ export const ProjectDetailPage: React.FC = () => {
       )}
 
       {/* Tab 5: DISCOM Net-Metering */}
-      {activeTab === 'net-metering' && (
+      {activeTab === 'net-metering' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 4 && (
         <NetMeteringTab projectId={project._id} isTerminal={isTerminal} />
       )}
 
       {/* Tab 6: PM Surya Ghar Subsidy Claim */}
-      {activeTab === 'subsidy' && (
+      {activeTab === 'subsidy' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 4 && (
         <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
       )}
 

@@ -136,7 +136,7 @@ const CANONICAL_STAGES = [
   },
   {
     key: 'STAGE_5_HANDOVER_COMMISSIONING',
-    label: 'Stage 5: Commissioning & Handover',
+    label: 'Stage 5: Handover & COD',
     shortLabel: 'Handover & Commissioning',
     desc: 'Pre-commissioning tests, generation verification, JCR sign-off, and warranty handover.'
   }

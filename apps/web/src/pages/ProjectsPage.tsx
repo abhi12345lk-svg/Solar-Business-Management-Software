@@ -109,7 +109,7 @@ export const FIVE_STAGES: SimplifiedStageInfo[] = [
     step: 5,
     key: 'STAGE_5_HANDOVER_COMMISSIONING',
     shortLabel: 'Handover & COD',
-    label: 'Commissioning & Handover',
+    label: 'Handover & COD',
     fullName: 'Stage 5: Plant Commissioning, Customer Handover & Subsidy Claim',
     description: 'Plant energization, customer Joint Commissioning Report (JCR) sign-off & PM Surya Ghar subsidy claim'
   }

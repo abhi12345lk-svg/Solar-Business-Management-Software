@@ -56,6 +56,19 @@ export class NetMeteringService {
       throw AppError.notFound(`Project '${input.projectId}' not found.`);
     }
 
+    const lockedStagesForNetMetering = new Set([
+      'STAGE_1_DESIGN_APPROVAL',
+      'STAGE_1_ENGINEERING_DESIGN',
+      'STAGE_2_MATERIAL_DISPATCH',
+      'STAGE_3_MATERIAL_DISPATCH',
+      'STAGE_3_SITE_INSTALLATION'
+    ]);
+    if (lockedStagesForNetMetering.has(project.currentStage)) {
+      throw AppError.businessRule(
+        `Cannot create Net-Metering application while project is in '${project.currentStage}'. Complete Stage 3 (Site Installation) and advance to Stage 4 (DISCOM Net Meter) first.`
+      );
+    }
+
     // Resolve or validate customer
     let customerId = project.customerId.toString();
     if (input.customerId) {

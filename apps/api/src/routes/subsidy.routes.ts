@@ -46,6 +46,32 @@ subsidyRouter.get(
 );
 
 /**
+ * POST /api/v1/subsidies/import-csv
+ * Bulk import 32-column PM Surya Ghar CSV (supports dryRun preview).
+ */
+subsidyRouter.post(
+  '/import-csv',
+  requirePermission('subsidy:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csvText, dryRun } = req.body || {};
+      if (typeof csvText !== 'string' || !csvText.trim()) {
+        return next(AppError.validation('csvText (non-empty string) is required.'));
+      }
+      const user = req.session.user!;
+      const result = await SubsidyService.importPmSuryaGharCsv(
+        csvText,
+        { userId: user.userId },
+        Boolean(dryRun)
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+/**
  * POST /api/v1/subsidies
  * Create a new government subsidy application with atomic sequence number.
  */
@@ -160,6 +186,32 @@ subsidyRouter.patch(
 );
 
 /**
+ * POST /api/v1/subsidies/import-csv
+ * Bulk import 32-column PM Surya Ghar CSV (supports dryRun preview).
+ */
+subsidyRouter.post(
+  '/import-csv',
+  requirePermission('subsidy:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csvText, dryRun } = req.body || {};
+      if (typeof csvText !== 'string' || !csvText.trim()) {
+        return next(AppError.validation('csvText (non-empty string) is required.'));
+      }
+      const user = req.session.user!;
+      const result = await SubsidyService.importPmSuryaGharCsv(
+        csvText,
+        { userId: user.userId },
+        Boolean(dryRun)
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+/**
  * POST /api/v1/subsidies/:id/sanction
  * Record official sanction with approved amount invariant verification.
  */
@@ -189,6 +241,32 @@ subsidyRouter.post(
       return sendSuccess(req, res, application);
     } catch (err) {
       return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/subsidies/import-csv
+ * Bulk import 32-column PM Surya Ghar CSV (supports dryRun preview).
+ */
+subsidyRouter.post(
+  '/import-csv',
+  requirePermission('subsidy:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csvText, dryRun } = req.body || {};
+      if (typeof csvText !== 'string' || !csvText.trim()) {
+        return next(AppError.validation('csvText (non-empty string) is required.'));
+      }
+      const user = req.session.user!;
+      const result = await SubsidyService.importPmSuryaGharCsv(
+        csvText,
+        { userId: user.userId },
+        Boolean(dryRun)
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
     }
   }
 );
@@ -240,6 +318,32 @@ subsidyRouter.get(
       return sendSuccess(req, res, summary);
     } catch (err) {
       return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/subsidies/import-csv
+ * Bulk import 32-column PM Surya Ghar CSV (supports dryRun preview).
+ */
+subsidyRouter.post(
+  '/import-csv',
+  requirePermission('subsidy:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csvText, dryRun } = req.body || {};
+      if (typeof csvText !== 'string' || !csvText.trim()) {
+        return next(AppError.validation('csvText (non-empty string) is required.'));
+      }
+      const user = req.session.user!;
+      const result = await SubsidyService.importPmSuryaGharCsv(
+        csvText,
+        { userId: user.userId },
+        Boolean(dryRun)
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
     }
   }
 );
@@ -370,6 +474,32 @@ const EXACT_32_CSV_HEADERS = [
   'Solar Plant Installation Date', 'PV Module Make', 'Module Capacity (WP)',
   'Module Quantity', 'Inverter Capacity (kW)', 'Inverter Make', 'Inspection Date', 'Subsidy Redeem Date'
 ];
+
+/**
+ * POST /api/v1/subsidies/import-csv
+ * Bulk import 32-column PM Surya Ghar CSV (supports dryRun preview).
+ */
+subsidyRouter.post(
+  '/import-csv',
+  requirePermission('subsidy:create'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csvText, dryRun } = req.body || {};
+      if (typeof csvText !== 'string' || !csvText.trim()) {
+        return next(AppError.validation('csvText (non-empty string) is required.'));
+      }
+      const user = req.session.user!;
+      const result = await SubsidyService.importPmSuryaGharCsv(
+        csvText,
+        { userId: user.userId },
+        Boolean(dryRun)
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 /**
  * POST /api/v1/subsidies/import-csv

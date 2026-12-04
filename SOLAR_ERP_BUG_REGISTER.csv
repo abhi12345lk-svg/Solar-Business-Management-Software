@@ -1,0 +1,4 @@
+Bug ID,Module,Severity,Summary,Status,Notes
+BUG-001,Customer Invoices,CRITICAL,TAX_INVOICE initially billed Original Quotation instead of approved Final Deal Amount,FIXED & VERIFIED,Fixed in orderService.ts & customerInvoiceService.ts; INV-2026-00004 verified at 16310000 paise
+BUG-002,Deal Accounts RBAC,HIGH,SUPERADMIN was blocked (403) on Deal Accounts approval,FIXED & VERIFIED,Fixed in quotation.routes.ts; SUPERADMIN 200 / SALES 403 / ACCOUNTS 403
+BUG-003,Installation Checklist,HIGH,Mandatory requiresEvidence=true item could pass with empty evidence,FIXED & VERIFIED,Fixed in checklistService.ts; phase6b.test.ts 12/12 PASS

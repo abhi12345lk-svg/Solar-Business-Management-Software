@@ -775,7 +775,10 @@ export enum ServiceVisitStatus {
 }
 
 export enum PaymentMethod {
+  HDFC_BANK = 'HDFC_BANK',
+  INDUSIND_BANK = 'INDUSIND_BANK',
   CASH = 'CASH',
+  OTHER = 'OTHER',
   BANK_TRANSFER = 'BANK_TRANSFER',
   NEFT_RTGS = 'NEFT_RTGS',
   IMPS = 'IMPS',

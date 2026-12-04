@@ -1,4 +1,4 @@
-/**
+﻿/**
  * INS Solar Business Management Software — Sales Order Detail
  *
  * Displays authoritative snapshot of agreed commercial scope, financial totals,
@@ -12,7 +12,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  PackageCheck,
   AlertTriangle,
   Layers,
   Warehouse as WarehouseIcon,
@@ -113,9 +112,18 @@ export const OrderDetailPage: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
-  // Live Receivables & Payment Reconciliation State
+  // Live Receivables & Payment Reconciliation State (Read-Only, Synced from Accounts)
   const [receivables, setReceivables] = useState<{
     orderTotalPaise: number;
+    advanceReceivedPaise?: number;
+    advanceRequiredPaise?: number;
+    advancePaidPaise?: number;
+    advancePendingPaise?: number;
+    advanceCleared?: boolean;
+    finalRequiredPaise?: number;
+    finalPaidPaise?: number;
+    finalPendingPaise?: number;
+    finalCleared?: boolean;
     allocatedAmountPaise: number;
     outstandingBalancePaise: number;
     paymentStatus: string;
@@ -129,117 +137,6 @@ export const OrderDetailPage: React.FC = () => {
       setReceivables(res);
     } catch (err) {
       console.warn('Failed to fetch order receivables:', err);
-    }
-  };
-
-  // Inline Record Payment Modal State
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentSubmitting, setPaymentSubmitting] = useState(false);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
-  const [paymentForm, setPaymentForm] = useState({
-    milestoneName: '',
-    milestoneIndex: 0,
-    amountRupees: '',
-    paymentMethod: 'BANK_TRANSFER',
-    transactionReference: '',
-    paymentDate: new Date().toISOString().split('T')[0],
-    notes: ''
-  });
-
-  const handleOpenRecordMilestonePayment = (idx: number, milestone: any, balanceRupees: number) => {
-    const defaultAmount = balanceRupees > 0
-      ? balanceRupees
-      : Math.round(((order?.netTotalPaise || 0) * (milestone.percentage || 20)) / 100 / 100);
-    const method = idx === 0 ? 'CHEQUE' : idx === 1 ? 'BANK_TRANSFER' : 'CASH';
-    const refPrefix = method === 'CHEQUE' ? 'CHQ-' : method === 'CASH' ? 'CASH-REC-' : 'UTR-';
-
-    setPaymentForm({
-      milestoneName: milestone.name || `Milestone ${idx + 1}`,
-      milestoneIndex: idx,
-      amountRupees: defaultAmount.toString(),
-      paymentMethod: method,
-      transactionReference: `${refPrefix}${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`,
-      paymentDate: new Date().toISOString().split('T')[0],
-      notes: `Milestone ${idx + 1}: ${milestone.name} (${milestone.percentage}%) - Order ${order?.orderNumber}`
-    });
-    setPaymentError(null);
-    setShowPaymentModal(true);
-  };
-
-  const handleRecordOrderPayment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!order) return;
-    try {
-      setPaymentSubmitting(true);
-      setPaymentError(null);
-      const amountPaise = Math.round(parseFloat(paymentForm.amountRupees) * 100);
-      if (isNaN(amountPaise) || amountPaise <= 0) {
-        setPaymentError('Please enter a valid positive payment amount.');
-        return;
-      }
-
-      const custId = (order.customerId as any)?._id || (order.customerId as any)?.id || order.customerId;
-      if (!custId) {
-        setPaymentError('Customer record not linked to this order.');
-        return;
-      }
-
-      const resolvedCustId = typeof custId === 'object' ? String(custId._id || custId.id) : String(custId);
-      const cleanOrderId = String(order._id || (order as any).id);
-
-      // 1. Record Customer Payment in Accounts
-      const pRes: any = await apiClient('/payments', {
-        method: 'POST',
-        body: JSON.stringify({
-          customerId: resolvedCustId,
-          amountPaise,
-          paymentDate: paymentForm.paymentDate ? new Date(paymentForm.paymentDate) : new Date(),
-          paymentMethod: paymentForm.paymentMethod,
-          transactionReference: paymentForm.transactionReference.trim() || undefined,
-          notes: paymentForm.notes.trim() || `Payment for order ${order.orderNumber} (OrderId:${cleanOrderId})`
-        })
-      });
-
-      const paymentData = pRes?.data || pRes;
-      const paymentId = paymentData?._id || paymentData?.id;
-      const receiptNo = paymentData?.receiptNumber || 'Recorded';
-
-      // 2. Auto-verify and allocate payment directly against this order so it reflects immediately
-      if (paymentId) {
-        try {
-          await apiClient(`/payments/${paymentId}/verify`, {
-            method: 'PATCH',
-            body: JSON.stringify({
-              verificationNotes: `Verified on receipt for Order ${order.orderNumber}`
-            })
-          });
-
-          await apiClient(`/payments/${paymentId}/allocate`, {
-            method: 'POST',
-            body: JSON.stringify({
-              salesOrderId: cleanOrderId,
-              allocatedAmountPaise: amountPaise,
-              notes: `Allocated to ${paymentForm.milestoneName || 'Milestone'} for Order ${order.orderNumber}`
-            })
-          });
-        } catch {
-          // If auto-allocation faces permission checks, it will remain as recorded in Accounts
-        }
-      }
-
-      // 3. Immediately refresh order and receivables
-      await fetchReceivables();
-      await fetchOrderDetail();
-      setShowPaymentModal(false);
-      setPaymentSuccess(
-        `Payment ₹${Number(paymentForm.amountRupees).toLocaleString('en-IN')} received (${receiptNo})! Advance credited to Order ${order.orderNumber}.`
-      );
-      setTimeout(() => setPaymentSuccess(null), 8000);
-    } catch (err: any) {
-      setPaymentError(err?.message || 'Failed to record payment receipt.');
-    } finally {
-      setPaymentSubmitting(false);
     }
   };
 
@@ -442,21 +339,7 @@ export const OrderDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto pb-10">
-      {/* Real-time Payment Success Notification */}
-      {paymentSuccess && (
-        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shadow-sm animate-in fade-in">
-          <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="font-semibold">{paymentSuccess}</span>
-          </div>
-          <button
-            onClick={() => setPaymentSuccess(null)}
-            className="text-muted-foreground hover:text-foreground font-bold p-1 cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
-      )}
+
 
       {/* 1. Back button & Top Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-border/60">
@@ -554,37 +437,43 @@ export const OrderDetailPage: React.FC = () => {
       {/* 2. Interactive Smart Action Guide (Easy & Step-by-Step) */}
       {(() => {
         const isAdvancePaid = (receivables?.allocatedAmountPaise || 0) >= Math.round(order.netTotalPaise * 0.2);
-        const isStockAllocated = order.reservationStatus === 'FULLY_RESERVED';
         const isProjectLaunched = !!linkedProject;
         const isCommissioned = order.status === 'COMPLETED';
+        void openReserveModal;
 
         return (
           <div className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
-            {/* Visual Stepper */}
-            <div className="flex items-center justify-between gap-1 text-xs">
+            {/* Visual Stepper (5-Stage EPC Workflow + Payment Gates) */}
+            <div className="flex items-center justify-between gap-1 text-xs overflow-x-auto">
               {[
                 {
                   step: 1,
-                  label: 'Booking Advance (20%)',
-                  done: isAdvancePaid,
-                  active: !isAdvancePaid
+                  label: '1. Design & Approval',
+                  done: isProjectLaunched,
+                  active: !isProjectLaunched
                 },
                 {
                   step: 2,
-                  label: 'Stock Allocation',
-                  done: isStockAllocated,
-                  active: isAdvancePaid && !isStockAllocated
+                  label: '2. Material Dispatch (70% Gate)',
+                  done: Boolean(receivables?.advanceCleared ?? isAdvancePaid),
+                  active: isProjectLaunched && !(receivables?.advanceCleared ?? isAdvancePaid)
                 },
                 {
                   step: 3,
-                  label: 'EPC Execution',
-                  done: isProjectLaunched,
-                  active: isStockAllocated && !isProjectLaunched
+                  label: '3. Site Installation',
+                  done: isCommissioned,
+                  active: false
                 },
                 {
                   step: 4,
-                  label: 'Commissioned',
+                  label: '4. DISCOM Net Meter',
                   done: isCommissioned,
+                  active: false
+                },
+                {
+                  step: 5,
+                  label: '5. Handover & COD (100% Gate)',
+                  done: isCommissioned && Boolean(receivables?.finalCleared),
                   active: isProjectLaunched && !isCommissioned
                 }
               ].map((s, idx, arr) => (
@@ -622,9 +511,8 @@ export const OrderDetailPage: React.FC = () => {
 
             {/* Smart Action Guidance Prompt */}
             {order.status !== 'CANCELLED' && (() => {
-              const firstMilestone = (order.paymentMilestones && order.paymentMilestones[0]) || { name: 'Booking Advance', percentage: 20 };
-              const m1Pct = firstMilestone.percentage || 20;
-              const m1AmountRupees = Math.round((order.netTotalPaise * (m1Pct / 100)) / 100);
+              const advReqPaise = receivables?.advanceRequiredPaise ?? Math.round(order.netTotalPaise * 0.70);
+              const m1AmountRupees = Math.round(advReqPaise / 100);
 
               return (
                 <div className="pt-2 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-secondary/30 -mx-4 -mb-4 sm:-mx-5 sm:-mb-5 p-3 sm:px-5 rounded-b-2xl">
@@ -633,43 +521,20 @@ export const OrderDetailPage: React.FC = () => {
                       <div className="flex items-center gap-2.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-solar-500 animate-pulse shrink-0" />
                         <div className="text-xs">
-                          <span className="font-bold text-foreground block">Next Recommended Step:</span>
+                          <span className="font-bold text-foreground block">Next Recommended Step (Accounts):</span>
                           <span className="text-muted-foreground text-[11px]">
-                            Customer se {firstMilestone.name || 'Advance'} ({m1Pct}%, ₹{m1AmountRupees.toLocaleString('en-IN')}) record karein taaki project formally start ho sake.
+                            Awaiting Advance Payment (70%, ₹{m1AmountRupees.toLocaleString('en-IN')}) in Accounts &amp; Finance before Material Dispatch.
                           </span>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleOpenRecordMilestonePayment(0, firstMilestone, m1AmountRupees);
-                        }}
+                      <Link
+                        to={`/payments?customerId=${order.customerId?._id || ''}&orderId=${order._id}`}
                         className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
-                        <span>Record {firstMilestone.name || 'Booking Advance'} Now</span>
-                      </button>
+                        <span>View in Accounts →</span>
+                      </Link>
                     </>
-                  ) : !isStockAllocated ? (
-                  <>
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse shrink-0" />
-                      <div className="text-xs">
-                        <span className="font-bold text-foreground block">Next Recommended Step:</span>
-                        <span className="text-muted-foreground text-[11px]">
-                          Booking advance aa chuka hai! Central Depot Raipur se solar panels &amp; inverter allocate karein.
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={openReserveModal}
-                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <PackageCheck className="w-3.5 h-3.5" />
-                      <span>Reserve Stock Allocation</span>
-                    </button>
-                  </>
                 ) : !isProjectLaunched ? (
                   <>
                     <div className="flex items-center gap-2.5">
@@ -677,7 +542,7 @@ export const OrderDetailPage: React.FC = () => {
                       <div className="text-xs">
                         <span className="font-bold text-foreground block">Next Recommended Step:</span>
                         <span className="text-muted-foreground text-[11px]">
-                          Stock reserve ho chuka hai! Site survey, engineering aur Net Metering liaison shuru karein.
+                          70% Advance cleared! Site survey, engineering, and EPC project execution can proceed.
                         </span>
                       </div>
                     </div>
@@ -925,59 +790,111 @@ export const OrderDetailPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-border/70 pb-2">
               <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-solar-500" />
-                <span>Customer Payment Stages (3-Step Payout)</span>
+                <span>Customer Payment Plan (2 Payment Milestones)</span>
               </h2>
               <span className="text-[10px] font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded">
-                Standard EPC Milestones
+                70:30 Contractual Milestones
               </span>
             </div>
 
-            {/* Total Payment Collection Progress Bar */}
-            {receivables && (
-              <div className="p-3 bg-muted/40 rounded-lg border border-border/60 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-foreground">Payment Collection Progress:</span>
-                  <span className="font-mono text-emerald-600 font-bold">
-                    ₹{((receivables.allocatedAmountPaise || 0) / 100).toLocaleString('en-IN')} / ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')} (
-                    {order.netTotalPaise > 0 ? Math.round(((receivables.allocatedAmountPaise || 0) / order.netTotalPaise) * 100) : 0}%)
+            {/* Read-Only Financial Summary (Synchronized from Accounts & Finance) */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Accounts &amp; Finance Summary (Read-Only)
+                </span>
+                <Link
+                  to={`/payments?customerId=${order.customerId?._id || ''}&orderId=${order._id}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-solar-600 hover:text-solar-700 hover:underline"
+                >
+                  <span>View in Accounts →</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="p-3 rounded-lg border border-border bg-muted/30">
+                  <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Order Value</span>
+                  <span className="text-sm font-bold font-mono tabular-nums text-foreground">
+                    ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                  <div
-                    className="bg-solar-600 h-2 rounded-full transition-all duration-300"
-                    style={{
-                      width: `${order.netTotalPaise > 0 ? Math.min(100, Math.round(((receivables.allocatedAmountPaise || 0) / order.netTotalPaise) * 100)) : 0}%`
-                    }}
-                  />
+                <div className="p-3 rounded-lg border border-border bg-muted/30">
+                  <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Advance Received</span>
+                  <span className="text-sm font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">
+                    ₹{((receivables?.advancePaidPaise ?? receivables?.allocatedAmountPaise ?? 0) / 100).toLocaleString('en-IN')}
+                  </span>
                 </div>
-                <div className="flex justify-between text-[11px] text-muted-foreground">
-                  <span>Balance Outstanding: <strong className="text-destructive font-mono">₹{((receivables.outstandingBalancePaise || 0) / 100).toLocaleString('en-IN')}</strong></span>
-                  <span>Ledger Status: <strong className="text-foreground">{receivables.paymentStatus.replace(/_/g, ' ')}</strong></span>
+                <div className="p-3 rounded-lg border border-border bg-muted/30">
+                  <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Total Amount Paid</span>
+                  <span className="text-sm font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                    ₹{((receivables?.allocatedAmountPaise || 0) / 100).toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg border border-border bg-muted/30">
+                  <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Total Amount Due</span>
+                  <span className="text-sm font-bold font-mono tabular-nums text-destructive">
+                    ₹{((receivables?.outstandingBalancePaise ?? order.netTotalPaise) / 100).toLocaleString('en-IN')}
+                  </span>
                 </div>
               </div>
-            )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {receivables && (
+                <div className="p-3 bg-muted/40 rounded-lg border border-border/60 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-foreground">Collection Progress:</span>
+                    <span className="font-mono text-emerald-600 font-bold">
+                      ₹{((receivables.allocatedAmountPaise || 0) / 100).toLocaleString('en-IN')} / ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')} (
+                      {order.netTotalPaise > 0 ? Math.round(((receivables.allocatedAmountPaise || 0) / order.netTotalPaise) * 100) : 0}%)
+                    </span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                    <div
+                      className="bg-solar-600 h-2 rounded-full transition-all duration-300"
+                      style={{
+                        width: `${order.netTotalPaise > 0 ? Math.min(100, Math.round(((receivables.allocatedAmountPaise || 0) / order.netTotalPaise) * 100)) : 0}%`
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[11px] text-muted-foreground">
+                    <span>Payment Status: <strong className="text-foreground">{receivables.paymentStatus.replace(/_/g, ' ')}</strong></span>
+                    <span>Managed via Accounts &amp; Finance</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(() => {
-                let accumulatedAllocated = (receivables?.allocatedAmountPaise || 0) / 100;
-                const milestones = order.paymentMilestones && order.paymentMilestones.length > 0
-                  ? order.paymentMilestones
-                  : [
-                      { name: 'Booking Advance', percentage: 20, description: 'Upon confirmation of order' },
-                      { name: 'Pre-Dispatch', percentage: 70, description: 'Prior to material dispatch from warehouse' },
-                      { name: 'Commissioning', percentage: 10, description: 'Post physical installation and net-meter testing' }
-                    ];
+                const orderTotalPaise = order.netTotalPaise || 0;
+                const advReqPaise = receivables?.advanceRequiredPaise ?? Math.round(orderTotalPaise * 0.70);
+                const finReqPaise = receivables?.finalRequiredPaise ?? (orderTotalPaise - advReqPaise);
+                const totalPaidPaise = receivables?.allocatedAmountPaise || 0;
+                const advPaidPaise = receivables?.advancePaidPaise ?? Math.min(totalPaidPaise, advReqPaise);
+                const finPaidPaise = receivables?.finalPaidPaise ?? Math.max(0, totalPaidPaise - advReqPaise);
 
-                return milestones.map((m, idx) => {
-                  const targetRupees =
-                    (m as any).amountPaise && (m as any).amountPaise > 0
-                      ? Math.round((m as any).amountPaise / 100)
-                      : Math.round((order.netTotalPaise * m.percentage) / 100 / 100);
-                  const paidRupees = Math.min(targetRupees, Math.max(0, accumulatedAllocated));
-                  accumulatedAllocated -= paidRupees;
+                const twoMilestones = [
+                  {
+                    name: 'Advance Payment',
+                    percentage: 70,
+                    description: 'Required before Stage 2 — Material Dispatch',
+                    targetPaise: advReqPaise,
+                    paidPaise: advPaidPaise
+                  },
+                  {
+                    name: 'Final Handover Payment',
+                    percentage: 30,
+                    description: 'Required before Stage 5 — Handover & COD',
+                    targetPaise: finReqPaise,
+                    paidPaise: finPaidPaise
+                  }
+                ];
+
+                return twoMilestones.map((m, idx) => {
+                  const targetRupees = Math.round(m.targetPaise / 100);
+                  const paidRupees = Math.round(m.paidPaise / 100);
                   const balanceRupees = Math.max(0, targetRupees - paidRupees);
-                  const isPaid = paidRupees >= targetRupees && targetRupees > 0;
-                  const isPartial = paidRupees > 0 && !isPaid;
+                  const isPaid = m.paidPaise >= m.targetPaise && m.targetPaise > 0;
+                  const isPartial = m.paidPaise > 0 && !isPaid;
 
                   return (
                     <div
@@ -1023,17 +940,6 @@ export const OrderDetailPage: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Action button if pending */}
-                      {!isPaid && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenRecordMilestonePayment(idx, m, balanceRupees)}
-                          className="mt-3 w-full py-1.5 px-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold text-[11px] text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer"
-                        >
-                          <CreditCard className="w-3 h-3" />
-                          <span>Record Receipt</span>
-                        </button>
-                      )}
                     </div>
                   );
                 });
@@ -1179,61 +1085,10 @@ export const OrderDetailPage: React.FC = () => {
           <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2 border-b border-border/70 pb-2.5">
               <FolderKanban className="w-3.5 h-3.5 text-solar-500" />
-              Stock &amp; Installation Status
+              EPC Execution Status
             </h2>
 
-            {/* 1. Stock Allocation Item */}
-            <div className="p-3.5 rounded-lg border border-border bg-secondary/20 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <WarehouseIcon className="w-4 h-4 text-indigo-500" />
-                  <span className="text-xs font-bold text-foreground">Inventory Stock Allocation</span>
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                    order.reservationStatus === 'FULLY_RESERVED'
-                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                      : order.reservationStatus === 'PARTIALLY_RESERVED'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                        : 'bg-muted text-muted-foreground border border-border'
-                  }`}
-                >
-                  {order.reservationStatus === 'FULLY_RESERVED'
-                    ? 'FULLY RESERVED'
-                    : order.reservationStatus === 'PARTIALLY_RESERVED'
-                      ? 'PARTIAL'
-                      : 'NOT RESERVED'}
-                </span>
-              </div>
-
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {order.reservationStatus === 'FULLY_RESERVED'
-                  ? 'All solar modules and inverters are allocated and locked in warehouse inventory.'
-                  : order.reservationStatus === 'PARTIALLY_RESERVED'
-                    ? 'Some physical materials are allocated. Additional hardware reservation required.'
-                    : 'Physical materials are not locked yet. Reserve stock before dispatching hardware.'}
-              </p>
-
-              {order.status !== 'CANCELLED' && (
-                order.reservationStatus === 'FULLY_RESERVED' ? (
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Hardware locked in Depot for this Order</span>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={openReserveModal}
-                    className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <PackageCheck className="w-3.5 h-3.5" />
-                    <span>Reserve Stock Allocation</span>
-                  </button>
-                )
-              )}
-            </div>
-
-            {/* 2. EPC Project Item */}
+            {/* EPC Project Item */}
             <div className="p-3.5 rounded-lg border border-border bg-secondary/20 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -1524,201 +1379,6 @@ export const OrderDetailPage: React.FC = () => {
         </div>
       )}
 
-      {/* 4. Inline Record Payment Receipt Modal */}
-      {showPaymentModal && order && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-border/80 pb-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-solar-500/10 text-solar-600 border border-solar-500/20">
-                  <CreditCard className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">
-                    Record Milestone Receipt
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Intake payment receipt directly against {order.orderNumber}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPaymentModal(false)}
-                className="text-muted-foreground hover:text-foreground text-sm p-1 rounded-md hover:bg-muted"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Error banner */}
-            {paymentError && (
-              <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{paymentError}</span>
-              </div>
-            )}
-
-            {/* Context Card: Beneficiary & Order Snapshot */}
-            <div className="p-3 bg-muted/40 rounded-xl border border-border/60 text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Client / Beneficiary:</span>
-                <span className="font-bold text-foreground">
-                  {(order.customerId as any)?.name || (order.customerId as any)?.companyName || (order.customerId as any)?.legalName || 'Client'}{' '}
-                  {order.customerId?.customerCode ? `(${order.customerId.customerCode})` : ''}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Target Milestone:</span>
-                <span className="font-semibold text-solar-600 dark:text-solar-400">
-                  {paymentForm.milestoneName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Total Contract Value:</span>
-                <span className="font-mono font-bold text-foreground">
-                  ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')}
-                </span>
-              </div>
-              {receivables && (
-                <div className="flex justify-between pt-1 border-t border-border/50">
-                  <span className="text-muted-foreground">Balance Outstanding:</span>
-                  <span className="font-mono font-bold text-destructive">
-                    ₹{((receivables.outstandingBalancePaise || 0) / 100).toLocaleString('en-IN')}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <form onSubmit={handleRecordOrderPayment} className="space-y-3.5 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Amount */}
-                <div>
-                  <label className="block font-bold text-foreground mb-1">
-                    Receipt Amount (₹) *
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-xs font-bold text-muted-foreground">₹</span>
-                    <input
-                      type="number"
-                      step="1"
-                      min="1"
-                      required
-                      value={paymentForm.amountRupees}
-                      onChange={e => setPaymentForm(prev => ({ ...prev, amountRupees: e.target.value }))}
-                      className="w-full pl-7 pr-3 py-2 border rounded-lg bg-background font-mono font-bold text-foreground text-sm focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Payment Date */}
-                <div>
-                  <label className="block font-bold text-foreground mb-1">
-                    Receipt / Payment Date *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={paymentForm.paymentDate}
-                    onChange={e => setPaymentForm(prev => ({ ...prev, paymentDate: e.target.value }))}
-                    className="w-full px-3 py-2 border rounded-lg bg-background text-foreground text-xs font-medium focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Payment Method */}
-                <div>
-                  <label className="block font-bold text-foreground mb-1">
-                    Payment Method *
-                  </label>
-                  <select
-                    value={paymentForm.paymentMethod}
-                    onChange={e => {
-                      const m = e.target.value;
-                      const pfx = m === 'CHEQUE' ? 'CHQ-' : m === 'CASH' ? 'CASH-REC-' : 'UTR-';
-                      setPaymentForm(prev => ({
-                        ...prev,
-                        paymentMethod: m,
-                        transactionReference: `${pfx}${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`
-                      }));
-                    }}
-                    className="w-full px-3 py-2 border rounded-lg bg-background text-foreground text-xs font-semibold focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
-                  >
-                    <option value="BANK_TRANSFER">🏛️ Bank Transfer (NEFT / RTGS / IMPS)</option>
-                    <option value="CHEQUE">🏦 Bank Cheque</option>
-                    <option value="UPI">📱 UPI / QR Transfer</option>
-                    <option value="CASH">💵 Cash Voucher / Counter Receipt</option>
-                    <option value="DEMAND_DRAFT">📄 Demand Draft (DD)</option>
-                  </select>
-                </div>
-
-                {/* Reference Number */}
-                <div>
-                  <label className="block font-bold text-foreground mb-1">
-                    {paymentForm.paymentMethod === 'CHEQUE'
-                      ? 'Cheque No. & Bank Name *'
-                      : paymentForm.paymentMethod === 'CASH'
-                        ? 'Cash Voucher / Receipt Ref *'
-                        : 'Bank UTR / Txn Ref *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={paymentForm.transactionReference}
-                    onChange={e => setPaymentForm(prev => ({ ...prev, transactionReference: e.target.value }))}
-                    placeholder="e.g. UTR-HDFC-9912048 or CHQ-881920"
-                    className="w-full px-3 py-2 border rounded-lg bg-background font-mono text-foreground text-xs focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Notes */}
-              <div>
-                <label className="block font-bold text-foreground mb-1">
-                  Payment Remarks / Ledger Notes
-                </label>
-                <input
-                  type="text"
-                  value={paymentForm.notes}
-                  onChange={e => setPaymentForm(prev => ({ ...prev, notes: e.target.value }))}
-                  placeholder="e.g. Booking Advance 20% received"
-                  className="w-full px-3 py-2 border rounded-lg bg-background text-foreground text-xs focus:ring-2 focus:ring-solar-500/20 focus:outline-none"
-                />
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-3 border-t border-border/80">
-                <Link
-                  to={`/payments?orderId=${order._id}&customerId=${(order.customerId as any)?._id || order.customerId}`}
-                  className="text-xs text-muted-foreground hover:text-solar-600 transition-colors"
-                >
-                  Full Accounts Register ➔
-                </Link>
-
-                <div className="flex items-center space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowPaymentModal(false)}
-                    className="px-3.5 py-2 rounded-lg border text-xs font-semibold hover:bg-muted text-foreground cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={paymentSubmitting}
-                    className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
-                  >
-                    <CreditCard className="w-3.5 h-3.5" />
-                    <span>{paymentSubmitting ? 'Recording & Crediting...' : `Confirm & Record ₹${Number(paymentForm.amountRupees || 0).toLocaleString('en-IN')}`}</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

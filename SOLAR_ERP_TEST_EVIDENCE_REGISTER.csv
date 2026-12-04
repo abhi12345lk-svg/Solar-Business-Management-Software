@@ -1,0 +1,14 @@
+Test ID,Panel,Module,Feature,Expected,Actual,Record ID,Status
+QA-01,All,Health,API & Web Readiness,200 OK & DB connected,200 OK & DB connected,health/ready,PASS
+QA-02,Admin/Sales,CRM,Lead Creation & Idempotent Convert,201 Lead & 1 Customer,201 Lead & 200 isAlreadyConverted:true,LEAD-2026-00004,PASS
+QA-03,Sales,Survey,Survey & 8 Photo Categories + GPS,409 on dup; 8 categories,409 on dup; GPS/camera present,SRV-2026-00001,PASS
+QA-04,Sales,Quotation,No SolarDesign & Hide Item Rates,201 Created & rates hidden,201 Created & Included in PDF,QT-2026-00002,PASS
+QA-05,Admin,Deal Accounts,Final Deal & RBAC,SUPERADMIN 200; Sales/Accounts 403,SUPERADMIN 200; Sales 403; Accounts 403,16310000 paise,PASS
+QA-06,Sales,Orders,Order from Accepted Quote & Idempotency,201 Created & no duplicate,201 Created & repeat returns same ID,ORD-2026-00002,PASS
+QA-07,Admin,Projects,Create Project & Duplicate Guard,201 Created & dup 409,201 Created & dup 409,PRJ-2026-00002,PASS
+QA-08,Procurement,PO & GRN,Anti-Self-Approval & GRN Stock,Self 403; Accounts 200; GRN +10,Self 403; Accounts 200; 1500->1510,PO-2026-00002,PASS
+QA-09,Inventory,Stock,Issue & Returns & Neg Stock,-5; Reusable +1; Neg 400,1510->1505->1506; Neg 400,STK-2026-00003..6,PASS
+QA-10,Accounts,Finance,Invoice & Payment & Reversal,INV=16310000; Reversed excluded,INV=16310000; Outstanding=13048000,INV-2026-00004,PASS
+QA-11,Accounts,PM Surya Ghar,10-Step Sync & 32-Col CSV Import,200 Sync; CSV 400/403/200,200 Sync; CSV 400/403/200,6b100a34f519d03d9717f1f7,PASS
+QA-12,Ops,Documents,Installation Photo Report,200 OK HTML/PDF report,200 OK with PRJ-2026-00002,6b110ff0c000085d8744f005,PASS
+QA-13,Service,Complaints,Create Service Complaint,201 Created,201 Created,CMP-2026-00001,PASS
