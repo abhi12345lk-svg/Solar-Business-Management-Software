@@ -373,7 +373,7 @@ export const EmployeesPage: React.FC = () => {
                         }`}
                       />
                       <span className="text-xs font-medium text-foreground capitalize">
-                        {emp.availability.toLowerCase().replace('_', ' ')}
+                        {(emp.availability || 'unknown').toLowerCase().replace(/_/g, ' ')}
                       </span>
                     </div>
                     {!emp.isActive && (
