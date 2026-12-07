@@ -20,10 +20,8 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  Plus,
   X,
-  RefreshCw,
-  Edit3
+  RefreshCw
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import {
@@ -97,21 +95,6 @@ export const NetMeteringPage: React.FC = () => {
   });
   const [submittingMeter, setSubmittingMeter] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
-
-  const handleOpenMeterModal = (app: NetMeteringRecord) => {
-    setSelectedAppForMeter(app);
-    setMeterForm({
-      meterNumber: app.meterInstallation?.meterNumber || '',
-      installationDate: app.meterInstallation?.installationDate
-        ? new Date(app.meterInstallation.installationDate).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0],
-      initialImportReadingKwh: app.meterInstallation?.initialImportReadingKwh ?? 0,
-      initialExportReadingKwh: app.meterInstallation?.initialExportReadingKwh ?? 0,
-      testedBy: app.meterInstallation?.testedBy || '',
-      notes: app.meterInstallation?.notes || ''
-    });
-    setShowMeterModal(true);
-  };
 
   const handleSaveMeterInstallation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -328,10 +311,8 @@ export const NetMeteringPage: React.FC = () => {
                   <th className="py-3 px-4">Project & Customer</th>
                   <th className="py-3 px-4">DISCOM & Division</th>
                   <th className="py-3 px-4">Consumer / BP #</th>
-                  <th className="py-3 px-4">Capacity</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Inspection</th>
-                  <th className="py-3 px-4">Bi-directional Meter (BM No.)</th>
+                  <th className="py-3 px-4">File Upload</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -358,74 +339,24 @@ export const NetMeteringPage: React.FC = () => {
                     <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
                       {app.consumerNumber}
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap font-mono tabular-nums">
-                      <span className="font-semibold text-foreground">
-                        {app.proposedCapacityKw || 0} kW
-                      </span>
-                      <span className="text-muted-foreground text-[11px] block">
-                        Sanction: {app.sanctionedLoadKw || 0} kW
-                      </span>
-                      {(app.proposedCapacityKw || 0) > (app.sanctionedLoadKw || 0) && (
-                        <span className="text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded font-bold inline-block mt-1 border border-amber-500/20">
-                          ⚠️ Load Enh. Req.
-                        </span>
-                      )}
-                    </td>
                     <td className="py-3 px-4 whitespace-nowrap">{getStatusBadge(app.status)}</td>
-                    <td className="py-3 px-4">
-                      {app.inspectionSchedule?.scheduledDate ? (
-                        <div className="text-[11px]">
-                          <span>
-                            {new Date(app.inspectionSchedule.scheduledDate).toLocaleDateString()}
-                          </span>
-                          <span
-                            className={`block font-semibold ${
-                              app.inspectionSchedule.outcome === 'PASSED'
-                                ? 'text-emerald-600'
-                                : 'text-amber-600'
-                            }`}
-                          >
-                            {app.inspectionSchedule.outcome || 'Pending'}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground text-[11px]">Not scheduled</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      {app.meterInstallation?.meterInstalled ? (
-                        <div className="space-y-0.5">
-                          <div className="flex items-center space-x-1.5">
-                            <span className="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-bold text-[11px] bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 font-mono">
-                              <CheckCircle2 className="w-3 h-3 mr-1 shrink-0 text-emerald-600" />
-                              BM: {app.meterInstallation.meterNumber}
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      {(() => {
+                        const docs = (app as any).documents || [];
+                        const uploaded = docs.filter((d: any) => d.status && d.status !== 'REQUIRED').length;
+                        if (docs.length === 0 || uploaded === 0) {
+                          return (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                              Pending Upload
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenMeterModal(app)}
-                              className="text-muted-foreground hover:text-solar-600 p-0.5 cursor-pointer"
-                              title="Edit BM Details"
-                            >
-                              <Edit3 className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <div className="text-[10px] text-muted-foreground font-mono">
-                            Imp: {app.meterInstallation.initialImportReadingKwh ?? 0} | Exp: {app.meterInstallation.initialExportReadingKwh ?? 0} kWh
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <span className="text-[11px] text-muted-foreground block">Pending Net Meter</span>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenMeterModal(app)}
-                            className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-solar-500/10 hover:bg-solar-500/20 text-solar-700 dark:text-solar-300 border border-solar-500/30 transition cursor-pointer"
-                            title="Record DISCOM Bi-directional Meter (BM Number)"
-                          >
-                            <Plus className="w-3 h-3 mr-1" /> Record BM No.
-                          </button>
-                        </div>
-                      )}
+                          );
+                        }
+                        return (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Uploaded ({uploaded}/{docs.length})
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       {app.projectId?._id && (

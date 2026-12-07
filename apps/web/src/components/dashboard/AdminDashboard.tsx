@@ -233,7 +233,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
         {/* Section 2: Projects (5 Stages) & Liaison */}
         <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
           <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
-            2. Projects (5 Stages), Net Metering &amp; Subsidies
+            2. EPC Execution Flow (Design → Payment → Dispatch → Installation → Docs → Net Meter → DISCOM → Subsidy)
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <Link to="/projects?stage=STAGE_1_DESIGN_APPROVAL" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
@@ -242,47 +242,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">1. Design</div>
             </Link>
+            <Link to="/payments" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {payments.filter(p => p.status === 'VERIFIED').length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">2. First Payment</div>
+            </Link>
             <Link to="/projects?stage=STAGE_2_MATERIAL_DISPATCH" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                 {projects.filter(p => p.currentStage === 'STAGE_2_MATERIAL_DISPATCH' && p.status !== 'CANCELLED').length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">2. Dispatch</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">3. Dispatch</div>
             </Link>
             <Link to="/projects?stage=STAGE_3_SITE_INSTALLATION" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                 {projects.filter(p => p.currentStage === 'STAGE_3_SITE_INSTALLATION' && p.status !== 'CANCELLED').length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">3. Installation</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">4. Installation</div>
+            </Link>
+            <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+                {projects.length}
+              </div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">5. Document Prepare</div>
             </Link>
             <Link to="/projects?stage=STAGE_4_NET_METER_SYNC" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                 {projects.filter(p => p.currentStage === 'STAGE_4_NET_METER_SYNC' && p.status !== 'CANCELLED').length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">4. Net Meter</div>
-            </Link>
-            <Link to="/projects" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.status === 'COMPLETED').length}
-              </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">5. Completed</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">6. Net Metering</div>
             </Link>
             <Link to="/net-metering" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                 {projects.filter(p => p.currentStage === 'STAGE_5_HANDOVER_COMMISSIONING' || p.status === 'COMPLETED').length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">DISCOM Approved</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">7. DISCOM Approved</div>
             </Link>
             <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {subsidies.filter(s => s.status === 'SANCTIONED' || s.status === 'APPROVED').length}
+                {subsidies.length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Sanctioned</div>
-            </Link>
-            <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-              <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {subsidies.filter(s => s.status === 'DISBURSED' || s.status === 'PARTIALLY_DISBURSED').length}
-              </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Disbursed</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">8. Subsidy Status</div>
             </Link>
           </div>
         </div>
