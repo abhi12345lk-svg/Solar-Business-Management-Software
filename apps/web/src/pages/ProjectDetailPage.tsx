@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
 import {
   ArrowLeft,
   FolderKanban,
@@ -680,27 +681,6 @@ export const ProjectDetailPage: React.FC = () => {
     }
   };
 
-  const handleStageClick = (stageKey: string) => {
-    const idx = getSimplifiedStageIndex(stageKey);
-    const target = FIVE_STAGES[idx];
-    if (target) {
-      handleSelectTab(target.targetTab as ProjectDetailTab);
-    }
-  };
-
-  const handleStageNodeClick = (stageKey: string, stageIndex: number) => {
-    handleStageClick(stageKey);
-
-    // If clicking next stage directly while in progress, open advance stage modal
-    if (project?.status === 'IN_PROGRESS' && stageIndex === currentStageIndex + 1) {
-      setTargetStage(stageKey);
-      setStageModalOpen(true);
-    } else if (project?.status === 'PLANNING') {
-      setTargetStatus('IN_PROGRESS');
-      setStatusModalOpen(true);
-    }
-  };
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'PLANNING':
@@ -909,16 +889,18 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 <PauseCircle className="w-3.5 h-3.5" /> Hold
               </button>
-              <button
-                onClick={() => {
-                  setStatusModalError(null);
-                  setTargetStatus('COMPLETED');
-                  setStatusModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition-colors"
-              >
-                <Check className="w-3.5 h-3.5" /> Mark Completed
-              </button>
+              {currentStageIndex >= FIVE_STAGES.length - 1 && (
+                <button
+                  onClick={() => {
+                    setStatusModalError(null);
+                    setTargetStatus('COMPLETED');
+                    setStatusModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition-colors"
+                >
+                  <Check className="w-3.5 h-3.5" /> Mark Completed
+                </button>
+              )}
             </>
           )}
 
@@ -989,68 +971,63 @@ export const ProjectDetailPage: React.FC = () => {
         {/* Stepper bar */}
         <div className="overflow-x-auto py-2">
           <div className="flex items-center min-w-[650px] justify-between">
-            {FIVE_STAGES.map((s, idx) => {
-              const isCompleted = project.status === 'COMPLETED';
-              const isCancelled = project.status === 'CANCELLED';
-              const isPast = isCompleted ? true : idx < currentStageIndex;
-              const isCurrent = isCompleted || isCancelled ? false : idx === currentStageIndex;
-              const isNext = isCompleted || isCancelled ? false : idx === currentStageIndex + 1;
-              return (
-                <div key={s.key} className="flex-1 flex flex-col items-center relative group">
-                  {/* Connecting Line */}
-                  {idx > 0 && (
+            {(() => {
+              const stageToCanonicalStep = [1, 3, 4, 6, 8][currentStageIndex] || 1;
+              const canonicalActiveStep = project.status === 'COMPLETED' ? 8 : stageToCanonicalStep;
+              return CANONICAL_SOLAR_WORKFLOW.map((s, idx) => {
+                const isCompleted = project.status === 'COMPLETED';
+                const isCancelled = project.status === 'CANCELLED';
+                const isPast = isCompleted ? true : s.step < canonicalActiveStep;
+                const isCurrent = isCompleted || isCancelled ? false : s.step === canonicalActiveStep;
+                const isNext = isCompleted || isCancelled ? false : s.step === canonicalActiveStep + 1;
+                return (
+                  <div key={s.key} className="flex-1 flex flex-col items-center relative group">
+                    {idx > 0 && (
+                      <div
+                        className={`absolute top-4 -left-1/2 w-full h-1 -z-0 ${
+                          isCancelled
+                            ? 'bg-muted/80'
+                            : isPast
+                              ? 'bg-solar-600'
+                              : 'bg-muted'
+                        }`}
+                      />
+                    )}
                     <div
-                      className={`absolute top-4 -left-1/2 w-full h-1 -z-0 ${
+                      className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold z-10 transition-all shadow-sm ${
                         isCancelled
-                          ? 'bg-muted/80'
-                          : isPast
-                            ? 'bg-solar-600'
-                            : 'bg-muted'
+                          ? 'bg-muted text-muted-foreground border border-red-300 dark:border-red-900/40'
+                          : isCompleted
+                            ? 'bg-emerald-600 text-white'
+                            : isPast
+                              ? 'bg-solar-600 text-white'
+                              : isCurrent
+                                ? 'bg-solar-500 text-white ring-4 ring-solar-500/20'
+                                : isNext
+                                  ? 'bg-solar-500/20 border-2 border-solar-500 text-solar-700 dark:text-solar-300 ring-2 ring-solar-500/10'
+                                  : 'bg-muted text-muted-foreground'
                       }`}
-                    />
-                  )}
-                  {/* Node Circle */}
-                  <div
-                    onClick={() => handleStageNodeClick(s.key, idx)}
-                    title={
-                      isNext
-                        ? `Next Milestone: Click to Advance to ${s.fullName}`
-                        : `Jump to ${s.fullName} tab`
-                    }
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold z-10 transition-all shadow-sm cursor-pointer hover:scale-105 ${
-                      isCancelled
-                        ? 'bg-muted text-muted-foreground border border-red-300 dark:border-red-900/40'
-                        : isCompleted
-                          ? 'bg-emerald-600 text-white'
-                          : isPast
-                            ? 'bg-solar-600 text-white'
-                            : isCurrent
-                              ? 'bg-solar-500 text-white ring-4 ring-solar-500/20'
-                              : isNext
-                                ? 'bg-solar-500/20 border-2 border-solar-500 text-solar-700 dark:text-solar-300 hover:bg-solar-500 hover:text-white ring-2 ring-solar-500/10 animate-pulse'
-                                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
-                  >
-                    {isCompleted || isPast ? <Check className="w-5 h-5" /> : s.step}
+                    >
+                      {isCompleted || isPast ? <Check className="w-5 h-5" /> : s.step}
+                    </div>
+                    <span
+                      title={s.gate}
+                      className={`mt-2 text-[11px] text-center font-medium leading-tight px-1 ${
+                        isCurrent
+                          ? 'text-solar-600 font-bold'
+                          : isPast || isCompleted
+                            ? 'text-foreground font-semibold'
+                            : isNext
+                              ? 'text-solar-600 dark:text-solar-400 font-semibold'
+                              : 'text-muted-foreground'
+                      }`}
+                    >
+                      {s.label}
+                    </span>
                   </div>
-                  <span
-                    onClick={() => handleStageNodeClick(s.key, idx)}
-                    title={s.fullName}
-                    className={`mt-2 text-xs text-center font-medium line-clamp-1 max-w-[120px] hover:underline cursor-pointer ${
-                      isCurrent
-                        ? 'text-solar-600 font-bold'
-                        : isPast || isCompleted
-                          ? 'text-foreground font-semibold'
-                          : isNext
-                            ? 'text-solar-600 dark:text-solar-400 font-semibold'
-                            : 'text-muted-foreground'
-                    }`}
-                  >
-                    {s.label}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              });
+            })()}
           </div>
         </div>
 
@@ -1133,10 +1110,10 @@ export const ProjectDetailPage: React.FC = () => {
               <Zap className="w-4 h-4 text-solar-600 shrink-0" />
               <div>
                 <span className="font-bold text-solar-900 dark:text-solar-200">
-                  Active Milestone {currentStageIndex + 1}/5: {FIVE_STAGES[currentStageIndex]?.fullName}
+                  Active Stage {[1, 3, 4, 6, 8][currentStageIndex] || 1}/8: {CANONICAL_SOLAR_WORKFLOW[([1, 3, 4, 6, 8][currentStageIndex] || 1) - 1]?.label}
                 </span>
                 <span className="text-muted-foreground ml-2 hidden sm:inline">
-                  &bull; {FIVE_STAGES[currentStageIndex]?.description}
+                  &bull; {CANONICAL_SOLAR_WORKFLOW[([1, 3, 4, 6, 8][currentStageIndex] || 1) - 1]?.gate}
                 </span>
               </div>
             </div>
@@ -1149,7 +1126,11 @@ export const ProjectDetailPage: React.FC = () => {
                   }}
                   className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <span>Advance to Stage {currentStageIndex + 2} ({FIVE_STAGES[currentStageIndex + 1]?.label})</span>
+                  <span>
+                    {currentStageIndex === 0
+                      ? 'Verify 70% Payment & Advance'
+                      : `Advance to ${FIVE_STAGES[currentStageIndex + 1]?.label}`}
+                  </span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -1234,7 +1215,6 @@ export const ProjectDetailPage: React.FC = () => {
         >
           <Landmark className="w-4 h-4" />
           <span>Subsidy &amp; PM Surya Ghar</span>
-          {(getSimplifiedStageIndex(project.currentStage) + 1) < 4 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
         </button>
 
         <button
@@ -1776,11 +1756,6 @@ export const ProjectDetailPage: React.FC = () => {
             locked: step < 4,
             required: 'Stage 3: Site Installation',
             reason: 'Net-Metering is locked until Stage 3 (Site Installation) is completed.'
-          },
-          subsidy: {
-            locked: step < 4,
-            required: 'Stage 3: Site Installation',
-            reason: 'Subsidy & PM Surya Ghar is locked until Stage 3 (Site Installation) is completed.'
           }
         };
         const currentLock = lockInfo[activeTab];
@@ -1835,7 +1810,7 @@ export const ProjectDetailPage: React.FC = () => {
       )}
 
       {/* Tab 6: PM Surya Ghar Subsidy Claim */}
-      {activeTab === 'subsidy' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 4 && (
+      {activeTab === 'subsidy' && (
         <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
       )}
 
