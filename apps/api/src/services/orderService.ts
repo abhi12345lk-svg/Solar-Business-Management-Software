@@ -202,16 +202,11 @@ export class OrderService {
       paymentMilestones: (quotation.paymentMilestones && quotation.paymentMilestones.length > 0
         ? quotation.paymentMilestones
         : [
-            { milestoneName: 'Booking Advance', percentage: 20, dueTrigger: 'Order confirmation' },
+            { milestoneName: 'Advance Payment', percentage: 70, dueTrigger: 'Before Stage 2 — Material Dispatch' },
             {
-              milestoneName: 'Material Dispatch',
-              percentage: 70,
-              dueTrigger: 'Before factory dispatch'
-            },
-            {
-              milestoneName: 'Commissioning & Handover',
-              percentage: 10,
-              dueTrigger: 'DISCOM testing sign-off'
+              milestoneName: 'Final Handover Payment',
+              percentage: 30,
+              dueTrigger: 'Before Stage 5 — Handover & COD'
             }
           ]
       ).map((ms: any) => {

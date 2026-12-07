@@ -167,12 +167,12 @@ export const PaymentsPage: React.FC = () => {
       : 0;
 
   // Dynamic Milestone Targets from Selected Sales Order (falls back to 20/70/10 only when custom target has no order milestones)
-  const m1Pct = activeOrderMilestones[0]?.percentage ?? 20;
-  const m2Pct = activeOrderMilestones[1]?.percentage ?? 70;
-  const m3Pct = activeOrderMilestones[2]?.percentage ?? 10;
-  const m1Name = activeOrderMilestones[0]?.milestoneName || 'Booking Advance';
-  const m2Name = activeOrderMilestones[1]?.milestoneName || 'Pre-Dispatch';
-  const m3Name = activeOrderMilestones[2]?.milestoneName || 'Commissioning';
+  const m1Pct = activeOrderMilestones[0]?.percentage ?? 70;
+  const m2Pct = activeOrderMilestones[1]?.percentage ?? 30;
+  const m3Pct = activeOrderMilestones[2]?.percentage ?? 0;
+  const m1Name = activeOrderMilestones[0]?.milestoneName || 'Advance Payment';
+  const m2Name = activeOrderMilestones[1]?.milestoneName || 'Final Handover Payment';
+  const m3Name = activeOrderMilestones[2]?.milestoneName || 'Handover & COD';
 
   const m1Target =
     activeOrderMilestones[0]?.amountPaise && activeOrderMilestones[0].amountPaise > 0
@@ -579,12 +579,12 @@ export const PaymentsPage: React.FC = () => {
     }
 
     if (selectedMilestoneStage === 'M1' && amountNum > m1Due) {
-      alert(`Stage 1 Booking Advance only requires ${formatINR(m1Due * 100)} to complete. You cannot overpay this stage.`);
+      alert(`Advance Payment (70%) only requires ${formatINR(m1Due * 100)} to complete. You cannot overpay this milestone.`);
       return;
     }
 
     if (selectedMilestoneStage === 'M2' && amountNum > m2Due) {
-      alert(`Stage 2 Pre-Dispatch only requires ${formatINR(m2Due * 100)} to complete. You cannot overpay this stage.`);
+      alert(`Final Handover Payment (30%) only requires ${formatINR(m2Due * 100)} to complete. You cannot overpay this milestone.`);
       return;
     }
 
