@@ -233,7 +233,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
         {/* Section 2: Projects (5 Stages) & Liaison */}
         <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
           <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
-            2. EPC Execution Flow (Design → Payment → Dispatch → Installation → Docs → Net Meter → DISCOM → Subsidy)
+            2. EPC Execution Flow (Design → 1st Payment → Dispatch → Installation → Docs → Net Meter → Final Payment → Handover &amp; Subsidy)
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <Link to="/projects?stage=STAGE_1_DESIGN_APPROVAL" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">

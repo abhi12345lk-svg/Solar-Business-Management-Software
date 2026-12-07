@@ -157,7 +157,7 @@ export const FIVE_STAGES = [
     key: 'STAGE_1_DESIGN_APPROVAL',
     step: 1,
     label: 'Design & Approval',
-    fullName: 'Stage 1: Design & DISCOM Approval',
+    fullName: 'Stage 1: Design & Approval',
     targetTab: 'overview' as const,
     description: 'Engineering design, PV layout, and DISCOM net-metering portal application'
   },
@@ -188,8 +188,8 @@ export const FIVE_STAGES = [
   {
     key: 'STAGE_5_HANDOVER_COMMISSIONING',
     step: 5,
-    label: 'Handover & COD',
-    fullName: 'Stage 5: Handover & COD',
+    label: 'Final Payment & Handover',
+    fullName: 'Stage 5: Final Payment (30%) & Handover & COD',
     targetTab: 'subsidy' as const,
     description: 'Plant energization, Joint Commissioning Report (JCR) sign-off & PM Surya Ghar subsidy claim'
   }
@@ -968,7 +968,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="flex items-center space-x-2">
             <Layers className="w-5 h-5 text-solar-600" />
             <h3 className="text-sm font-semibold text-foreground">
-              Installation Progression Pipeline (5 Master Milestones)
+              Installation Progression Pipeline (8-Stage Solar Workflow)
             </h3>
           </div>
           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${

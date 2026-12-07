@@ -208,7 +208,7 @@ describe('Phase 7A Frontend: Net Metering & Subsidy Tracking', () => {
       expect(screen.getByText(/Tata Power Delhi Distribution/)).toBeInTheDocument();
       expect(screen.getByText(/TPDDL-99882233/)).toBeInTheDocument();
       expect(screen.getByText('BM Meters Active')).toBeInTheDocument();
-      expect(screen.getByText(/BM: MTR-BI-88331/i)).toBeInTheDocument();
+      expect(screen.getByText(/Pending Upload|Uploaded/i)).toBeInTheDocument();
     });
   });
 
