@@ -85,6 +85,7 @@ export const QuotationsPage: React.FC = () => {
   const [inverterQty, setInverterQty] = useState('1');
   const [inverterRateRs, setInverterRateRs] = useState('65000');
   const [additionalDiscountRs, setAdditionalDiscountRs] = useState('0');
+  const [totalProjectCostRs, setTotalProjectCostRs] = useState('');
   const [targetTotalRs, setTargetTotalRs] = useState('');
   const [validDays, setValidDays] = useState('15');
 
@@ -317,26 +318,54 @@ export const QuotationsPage: React.FC = () => {
     setCreateError(null);
 
     try {
-      const lineItems = [
-        {
-          itemType: QuotationItemType.SOLAR_MODULE,
-          description: panelDesc.trim(),
-          quantity: Number(panelQty) || 1,
-          unit: 'Nos',
-          unitRatePaise: Math.round(Number(panelRateRs || 0) * 100),
-          discountPaise: 0,
-          gstRateBasisPoints: 1200 // 12% GST standard on solar hardware
-        },
-        {
-          itemType: QuotationItemType.INVERTER,
-          description: inverterDesc.trim(),
-          quantity: Number(inverterQty) || 1,
-          unit: 'Nos',
-          unitRatePaise: Math.round(Number(inverterRateRs || 0) * 100),
-          discountPaise: 0,
-          gstRateBasisPoints: 1800 // 18% GST standard on inverters
-        }
-      ];
+      const totalCostNum = Number(totalProjectCostRs);
+      const lineItems =
+        totalCostNum > 0
+          ? (() => {
+              const basicRs = Math.round(totalCostNum / 1.089);
+              const materialRs = Math.round(basicRs * 0.70);
+              const installationRs = basicRs - materialRs;
+              return [
+                {
+                  itemType: QuotationItemType.SOLAR_MODULE,
+                  description: `${panelDesc.trim() || 'Solar System Material'} (70% Basic)`,
+                  quantity: 1,
+                  unit: 'LOT',
+                  unitRatePaise: Math.round(materialRs * 100),
+                  discountPaise: 0,
+                  gstRateBasisPoints: 890
+                },
+                {
+                  itemType: QuotationItemType.INVERTER,
+                  description: `Installation & Commissioning (30% Basic)`,
+                  quantity: 1,
+                  unit: 'LOT',
+                  unitRatePaise: Math.round(installationRs * 100),
+                  discountPaise: 0,
+                  gstRateBasisPoints: 890
+                }
+              ];
+            })()
+          : [
+              {
+                itemType: QuotationItemType.SOLAR_MODULE,
+                description: panelDesc.trim(),
+                quantity: Number(panelQty) || 1,
+                unit: 'Nos',
+                unitRatePaise: Math.round(Number(panelRateRs || 0) * 100),
+                discountPaise: 0,
+                gstRateBasisPoints: 1200 // 12% GST standard on solar hardware
+              },
+              {
+                itemType: QuotationItemType.INVERTER,
+                description: inverterDesc.trim(),
+                quantity: Number(inverterQty) || 1,
+                unit: 'Nos',
+                unitRatePaise: Math.round(Number(inverterRateRs || 0) * 100),
+                discountPaise: 0,
+                gstRateBasisPoints: 1800 // 18% GST standard on inverters
+              }
+            ];
 
       const validUntilDate = new Date();
       validUntilDate.setDate(validUntilDate.getDate() + (Number(validDays) || 30));
@@ -1125,6 +1154,50 @@ export const QuotationsPage: React.FC = () => {
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                {/* Auto-Calculator: Total Project Cost -> 70/30 + 8.9% GST */}
+                <div className="p-3 bg-solar-500/5 rounded-xl border border-solar-500/20 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-bold text-foreground">
+                      Auto-Calculate from Total Project Cost (₹, incl. 8.9% GST):
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={totalProjectCostRs}
+                      onChange={e => setTotalProjectCostRs(e.target.value)}
+                      placeholder="e.g. 2500000"
+                      className="w-36 px-2.5 py-1 text-xs bg-background border border-input rounded-md font-bold font-mono"
+                    />
+                  </div>
+                  {Number(totalProjectCostRs) > 0 && (() => {
+                    const tot = Math.round(Number(totalProjectCostRs));
+                    const basic = Math.round(tot / 1.089);
+                    const mat = Math.round(basic * 0.70);
+                    const inst = basic - mat;
+                    const gst = tot - basic;
+                    return (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-mono">
+                        <div className="p-2 rounded bg-background border">
+                          <span className="text-muted-foreground block text-[10px]">Basic Amount</span>
+                          <strong>₹{basic.toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div className="p-2 rounded bg-background border">
+                          <span className="text-muted-foreground block text-[10px]">Material Cost (70%)</span>
+                          <strong>₹{mat.toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div className="p-2 rounded bg-background border">
+                          <span className="text-muted-foreground block text-[10px]">Installation (30%)</span>
+                          <strong>₹{inst.toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div className="p-2 rounded bg-background border">
+                          <span className="text-muted-foreground block text-[10px]">GST (8.9%)</span>
+                          <strong>₹{gst.toLocaleString('en-IN')}</strong>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* 4. Single-Row Financial Summary */}
