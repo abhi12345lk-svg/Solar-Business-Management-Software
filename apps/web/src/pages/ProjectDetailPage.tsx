@@ -1397,7 +1397,7 @@ export const ProjectDetailPage: React.FC = () => {
                 </p>
               </div>
               <Link
-                to={`/documents?customerId=${(project.customerId as any)?._id || project.customerId || ''}&projectId=${project._id}`}
+                to={`/documents?customerId=${(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : '')}&projectId=${project._id}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-semibold shadow-sm transition-colors"
               >
                 <span>Upload / Manage Stage 1 Docs →</span>
