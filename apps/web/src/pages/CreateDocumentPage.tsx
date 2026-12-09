@@ -235,7 +235,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
 
   // Customer & Site Information (Pre-filled with authentic default reference values matching official templates)
   const [tplConsumerName, setTplConsumerName] = useState('SHRI GYAN CHAND JAISWAL');
-  const [tplParentage, setTplParentage] = useState('S/O LATE HARIKISHAN JAISWAL');
+  const [tplParentage, setTplParentage] = useState('');
   const [tplApplicationNo, setTplApplicationNo] = useState('NP-CGSPD26-11760274 / 06-05-2026');
   const [tplConsumerNumber, setTplConsumerNumber] = useState('1001750390');
   const [tplMobile, setTplMobile] = useState('9826178156');
@@ -397,6 +397,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       setTplMobile(selectedCustomer.primaryPhone);
       setTplLoanMobile(selectedCustomer.primaryPhone);
     }
+    setTplParentage((selectedCustomer as any).fatherName || '');
     if (selectedCustomer.installationAddress) {
       const addr = selectedCustomer.installationAddress;
       if (addr.addressLine1) {
@@ -418,7 +419,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   const handleResetDefaults = () => {
     setSelectedCustomer(null);
     setTplConsumerName('SHRI GYAN CHAND JAISWAL');
-    setTplParentage('S/O LATE HARIKISHAN JAISWAL');
+    setTplParentage('');
     setTplApplicationNo('NP-CGSPD26-11760274 / 06-05-2026');
     setTplConsumerNumber('1001750390');
     setTplMobile('9826178156');
@@ -874,7 +875,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   <div className="pt-3 border-t border-border space-y-3">
                     <div className="flex items-center space-x-1.5 text-xs font-bold text-solar-600 uppercase tracking-wider">
                       <Zap className="w-3.5 h-3.5" />
-                      <span>Payment Milestone Terms (3-Stage)</span>
+                      <span>Payment Milestone Terms (70:30)</span>
                     </div>
 
                     <div className="space-y-2">

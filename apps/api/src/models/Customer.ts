@@ -31,6 +31,7 @@ export interface ICustomerDocument extends Document {
   name: string;
   companyName?: string;
   primaryPhone: string;
+  fatherName?: string;
   email?: string;
   type: CustomerType | 'INDIVIDUAL' | 'COMMERCIAL' | 'INDUSTRIAL' | 'INSTITUTIONAL';
   status: CustomerStatus | string;
