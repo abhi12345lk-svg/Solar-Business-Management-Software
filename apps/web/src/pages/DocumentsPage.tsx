@@ -140,6 +140,7 @@ export const DocumentsPage: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const customerIdParam = searchParams.get('customerId') || '';
+  const projectIdParam = searchParams.get('projectId') || '';
 
   // Filters
   const [search, setSearch] = useState('');
@@ -760,6 +761,101 @@ export const DocumentsPage: React.FC = () => {
           </div>
         }
       />
+
+      {/* Project Stage 1 Required Documents Checklist (when navigated from a Project) */}
+      {projectIdParam && (
+        <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-4 space-y-3 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-amber-950 dark:text-amber-100 flex items-center gap-2">
+                <FileCheck2 className="w-4 h-4 text-amber-600" />
+                <span>Stage 1: Design &amp; Approval — Required Documents Checklist</span>
+              </h3>
+              <p className="text-xs text-amber-800/80 dark:text-amber-200/80 mt-0.5">
+                Stage 1 complete karne aur Material Dispatch unlock karne ke liye niche diye gaye documents upload karein:
+              </p>
+            </div>
+            <Link
+              to={`/projects/${projectIdParam}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-card border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 hover:bg-amber-100/60 text-xs font-semibold shadow-sm transition-colors"
+            >
+              <span>← Back to Project</span>
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {[
+              { category: 'ELECTRICITY_BILL', label: '1. Electricity Bill' },
+              { category: 'AADHAAR_CARD', label: '2. Aadhaar Card (KYC)' },
+              { category: 'PAN_CARD', label: '3. PAN Card' },
+              { category: 'SITE_PHOTOS', label: '4. Site & Roof Photos' },
+              { category: 'ENGINEERING_DRAWING', label: '5. SLD / Design Drawing' }
+            ].map((req) => {
+              const matchingDocs = documents.filter(
+                (d) =>
+                  d.category === req.category &&
+                  !d.isArchived &&
+                  d.reviewStatus !== 'REJECTED' &&
+                  d.reviewStatus !== 'RESUBMISSION_REQUIRED'
+              );
+              const isAccepted = matchingDocs.some((d) => d.reviewStatus === 'ACCEPTED');
+              const isPending = !isAccepted && matchingDocs.length > 0;
+              return (
+                <div
+                  key={req.category}
+                  className={`p-2.5 rounded-lg border flex flex-col justify-between gap-2 ${
+                    isAccepted
+                      ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
+                      : isPending
+                      ? 'bg-sky-50/80 border-sky-200 dark:bg-sky-950/30 dark:border-sky-800'
+                      : 'bg-white dark:bg-card border-amber-200/80 dark:border-amber-800/40'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span className="text-xs font-semibold text-foreground leading-tight">{req.label}</span>
+                    {isAccepted ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : isPending ? (
+                      <Clock className="w-4 h-4 text-sky-600 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wide ${
+                        isAccepted
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : isPending
+                          ? 'text-sky-700 dark:text-sky-300'
+                          : 'text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {isAccepted ? 'Verified' : isPending ? 'Pending Review' : 'Missing'}
+                    </span>
+                    {!isAccepted && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormError(null);
+                          setSelectedFile(null);
+                          setUploadFilename('');
+                          setUploadDisplayName(req.label.replace(/^\d+\.\s*/, ''));
+                          setUploadCustomerId(customerFilter || customerIdParam || '');
+                          setUploadCategory(req.category);
+                          setUploadModalOpen(true);
+                        }}
+                        className="px-2 py-0.5 rounded bg-solar-600 hover:bg-solar-700 text-white text-[10px] font-semibold transition cursor-pointer"
+                      >
+                        Upload
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Admin Department Lens Switcher */}
       {isAdmin && (
