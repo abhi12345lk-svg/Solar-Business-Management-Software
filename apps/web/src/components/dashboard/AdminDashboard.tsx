@@ -124,6 +124,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     }
   });
 
+  // 11. Fetch Documents Total Count
+  const { data: documentsTotal = 0 } = useQuery<number>({
+    queryKey: ['adminDocumentsCount'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/documents?limit=1');
+        return res?.pagination?.total ?? res?.total ?? (Array.isArray(res?.items) ? res.items.length : 0);
+      } catch {
+        return 0;
+      }
+    }
+  });
+
   // Filter items by selected date range
   const filteredLeads = useMemo(
     () => leads.filter(l => isWithinDateRange(l.createdAt, dateRange)),
@@ -262,7 +275,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </Link>
             <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.length}
+                {documentsTotal}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">5. Document Prepare</div>
             </Link>

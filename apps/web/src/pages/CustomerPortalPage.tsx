@@ -15,6 +15,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
 import { useSearchParams } from 'react-router-dom';
 import {
   Sun,
@@ -109,38 +110,12 @@ interface NotificationPreferences {
   };
 }
 
-const CANONICAL_STAGES = [
-  {
-    key: 'STAGE_1_DESIGN_APPROVAL',
-    label: 'Stage 1: Survey, Design & Approvals',
-    shortLabel: 'Design & Approvals',
-    desc: 'Site survey, engineering SLD/BOM, and structural/utility approvals.'
-  },
-  {
-    key: 'STAGE_2_MATERIAL_DISPATCH',
-    label: 'Stage 2: Material Dispatch & Logistics',
-    shortLabel: 'Material Dispatch',
-    desc: 'Modules, inverter, structure, and BOS reserved, dispatched, and delivered to site.'
-  },
-  {
-    key: 'STAGE_3_SITE_INSTALLATION',
-    label: 'Stage 3: Physical Site Installation',
-    shortLabel: 'Site Installation',
-    desc: 'Mechanical structure mounting, cabling, inverter integration, and QA checklist sign-off.'
-  },
-  {
-    key: 'STAGE_4_NET_METER_SYNC',
-    label: 'Stage 4: Net Metering & Grid Sync',
-    shortLabel: 'Net Metering Sync',
-    desc: 'DISCOM inspection, bi-directional meter installation, and grid synchronization.'
-  },
-  {
-    key: 'STAGE_5_HANDOVER_COMMISSIONING',
-    label: 'Stage 5: Handover & COD',
-    shortLabel: 'Handover & Commissioning',
-    desc: 'Pre-commissioning tests, generation verification, JCR sign-off, and warranty handover.'
-  }
-] as const;
+const CANONICAL_STAGES = CANONICAL_SOLAR_WORKFLOW.map(s => ({
+  key: s.key,
+  label: `Stage ${s.step}: ${s.label}`,
+  shortLabel: s.label,
+  desc: s.gate
+}));
 
 function getCanonicalStageIndex(stageKey: string): number {
   switch (stageKey) {
@@ -1088,10 +1063,10 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
                 <Zap className="w-4 h-4 text-solar-500 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-semibold text-foreground">
-                    {getStageDisplay(projects[0]!.currentStage).label}
+                    {getStageDisplay(projects[0]!.currentStage)?.label}
                   </div>
                   <div className="text-muted-foreground mt-0.5">
-                    {getStageDisplay(projects[0]!.currentStage).desc}
+                    {getStageDisplay(projects[0]!.currentStage)?.desc}
                   </div>
                 </div>
               </div>
