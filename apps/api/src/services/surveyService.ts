@@ -122,21 +122,25 @@ export class SurveyService {
       throw AppError.permissionDenied('Customer portal users cannot create internal site surveys.');
     }
 
-    const cleanLeadId = input.leadId.trim();
+    const cleanLeadId = input.leadId ? input.leadId.trim() : '';
     let lead: any = null;
 
-    if (Types.ObjectId.isValid(cleanLeadId)) {
-      lead = await Lead.findById(cleanLeadId);
-    }
-    if (!lead) {
-      lead = await Lead.findOne({
-        $or: [{ leadCode: cleanLeadId.toUpperCase() }, { prospectPhone: cleanLeadId }]
-      });
-    }
-    if (!lead) {
-      throw AppError.notFound(
-        `Lead not found for '${cleanLeadId}'. Please select an existing valid lead.`
-      );
+    if (cleanLeadId) {
+      if (Types.ObjectId.isValid(cleanLeadId)) {
+        lead = await Lead.findById(cleanLeadId);
+      }
+      if (!lead) {
+        lead = await Lead.findOne({
+          $or: [{ leadCode: cleanLeadId.toUpperCase() }, { prospectPhone: cleanLeadId }]
+        });
+      }
+      if (!lead) {
+        throw AppError.notFound(
+          `Lead not found for '${cleanLeadId}'. Please select an existing valid lead.`
+        );
+      }
+    } else if (!input.customerId) {
+      throw AppError.badRequest('Either a Customer or a Lead must be selected to create a Site Survey.');
     }
 
     let customerId: Types.ObjectId | undefined;
@@ -177,7 +181,7 @@ export class SurveyService {
 
     const surveyDoc = await SiteSurvey.create({
       surveyNumber,
-      leadId: lead._id,
+      leadId: lead?._id,
       customerId,
       siteAddress: input.siteAddress,
       roofType: input.roofType,
@@ -201,12 +205,12 @@ export class SurveyService {
     });
 
     // Automatically transition lead to SURVEY_SCHEDULED if open
-    if (lead.status === LeadStatus.NEW || lead.status === LeadStatus.CONTACTED) {
+    if (lead && (lead.status === LeadStatus.NEW || lead.status === LeadStatus.CONTACTED)) {
       lead.status = LeadStatus.SURVEY_SCHEDULED;
       await lead.save();
 
       await LeadActivity.create({
-        leadId: lead._id,
+        leadId: lead?._id,
         activityType: ActivityType.SITE_VISIT,
         summary: `Site Survey ${surveyNumber} created and scheduled`,
         remarks: input.observations || `Scheduled on: ${input.scheduledDate || 'TBD'}`,
@@ -229,7 +233,7 @@ export class SurveyService {
       targetId: surveyDoc._id.toString(),
       details: {
         surveyNumber,
-        leadId: lead._id.toString(),
+        leadId: lead?._id.toString(),
         usableRoofAreaSqFt: input.usableRoofAreaSqFt,
         sanctionedLoadKw: input.sanctionedLoadKw
       }

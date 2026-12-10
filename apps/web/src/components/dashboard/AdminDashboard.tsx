@@ -368,18 +368,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </div>
           </div>
 
-          {/* Service & Organization */}
+          {/* Documents & Organization */}
           <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
             <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
-              5. Service &amp; Organization
+              5. Documents &amp; Organization
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Link to="/service" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  0
-                </div>
-                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Service &amp; AMC</div>
-              </Link>
               <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                   {documentsTotal}
@@ -390,13 +384,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
                   4
                 </div>
-                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees &amp; Teams</div>
-              </Link>
-              <Link to="/health" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
-                <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-emerald-600">
-                  100%
-                </div>
-                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">System Health</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees</div>
               </Link>
             </div>
           </div>

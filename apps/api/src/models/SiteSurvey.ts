@@ -121,7 +121,7 @@ const SiteSurveySchema = new Schema<ISiteSurveyDocument>(
     leadId: {
       type: Schema.Types.ObjectId,
       ref: 'Lead',
-      required: true,
+      required: false,
       index: true
     },
     customerId: {

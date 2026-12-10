@@ -38,6 +38,12 @@ import { ServiceVisit } from '../models/ServiceVisit.js';
 import { NotificationCenterService } from '../services/notificationCenterService.js';
 import { QuotationService } from '../services/quotationService.js';
 import { NotificationReminderService } from '../services/notificationReminderService.js';
+
+vi.mock('../services/jobQueueService.js', () => ({
+  JobQueueService: {
+    enqueueJob: vi.fn().mockResolvedValue({ _id: 'mock-job-id' })
+  }
+}));
 import { PaymentService } from '../services/paymentService.js';
 import { SequenceService } from '../services/sequenceService.js';
 import { hashToken } from '../utils/crypto.js';

@@ -212,6 +212,28 @@ surveyRouter.get(
 );
 
 surveyRouter.delete(
+  '/:id/photos/:photoIndex',
+  requireAuth,
+  requireEmployee,
+  requirePermission('survey:upload_photos'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const survey = await SiteSurvey.findById(req.params.id);
+      if (!survey) throw AppError.notFound('Site survey not found.');
+      const index = parseInt(String(req.params.photoIndex), 10);
+      if (isNaN(index) || index < 0 || index >= survey.photos.length) {
+        throw AppError.notFound('Survey photo not found.');
+      }
+      survey.photos.splice(index, 1);
+      await survey.save();
+      sendSuccess(req, res, { photos: survey.photos });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+surveyRouter.delete(
   '/:id',
   requireAuth,
   requireEmployee,

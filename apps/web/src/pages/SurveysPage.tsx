@@ -10,6 +10,7 @@ import {
   Eye,
   Check,
   FileText,
+  Trash2,
   Download,
   Sun
 } from 'lucide-react';
@@ -108,11 +109,13 @@ export const SurveysPage: React.FC = () => {
 
   // CRM Leads State for Survey Creation
   const [availableLeads, setAvailableLeads] = useState<LeadDto[]>([]);
+  const [availableCustomers, setAvailableCustomers] = useState<any[]>([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
   const [manualLeadEntry, setManualLeadEntry] = useState(false);
 
   // Form Fields
   const [leadId, setLeadId] = useState('');
+  const [customerId, setCustomerId] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('Chhattisgarh');
@@ -181,9 +184,14 @@ export const SurveysPage: React.FC = () => {
   const fetchAvailableLeads = async () => {
     setLoadingLeads(true);
     try {
-      const data = await apiClient<any>('/leads?limit=100');
-      const list = Array.isArray(data) ? data : data?.items || data?.leads || [];
-      setAvailableLeads(list);
+      const [leadsRes, custsRes] = await Promise.all([
+        apiClient<any>('/leads?limit=100').catch(() => null),
+        apiClient<any>('/customers?limit=100').catch(() => null)
+      ]);
+      const leadList = Array.isArray(leadsRes) ? leadsRes : leadsRes?.items || leadsRes?.leads || [];
+      const custList = Array.isArray(custsRes) ? custsRes : custsRes?.items || custsRes?.customers || [];
+      setAvailableLeads(leadList);
+      setAvailableCustomers(custList);
     } catch {
       // Non-blocking
     } finally {
@@ -246,8 +254,8 @@ export const SurveysPage: React.FC = () => {
     setCreateError(null);
 
     try {
-      const payload = {
-        leadId: leadId.trim(),
+      const payload: any = {
+        ...(customerId ? { customerId } : { leadId: leadId.trim() }),
         siteAddress: {
           type: 'SITE_INSTALLATION' as any,
           addressLine1: addressLine1.trim(),
@@ -573,7 +581,7 @@ export const SurveysPage: React.FC = () => {
                 <thead className="bg-secondary/40 border-b text-muted-foreground font-semibold">
                   <tr>
                     <th className="py-3 px-4">Survey ID</th>
-                    <th className="py-3 px-4">Originating Lead</th>
+                    <th className="py-3 px-4">Customer / Lead</th>
                     <th className="py-3 px-4">Site Location</th>
                     <th className="py-3 px-4">Roof Type</th>
                     <th className="py-3 px-4 text-right whitespace-nowrap">Usable Area</th>
@@ -606,10 +614,10 @@ export const SurveysPage: React.FC = () => {
                               to={`/leads/${leadIdStr}`}
                               className="text-foreground hover:text-solar-600 hover:underline font-semibold"
                             >
-                              {srv.leadCode || 'Lead Record'}
+                              {(srv as any).customerCode || srv.leadCode || 'Customer / Lead'}
                             </Link>
                           ) : (
-                            srv.leadCode || '—'
+                            (srv as any).customerCode || srv.leadCode || '—'
                           )}
                           {srv.prospectName && (
                             <span className="block text-xs text-muted-foreground">
@@ -670,6 +678,22 @@ export const SurveysPage: React.FC = () => {
                               <FileText className="w-3.5 h-3.5 mr-1" />
                               <span>Quotation →</span>
                             </Link>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!window.confirm(`Delete Site Survey ${srv.surveyNumber}?`)) return;
+                                try {
+                                  await apiClient(`/surveys/${srv.id}`, { method: 'DELETE' });
+                                  fetchSurveys();
+                                } catch (err: any) {
+                                  alert(err?.message || 'Failed to delete site survey');
+                                }
+                              }}
+                              className="inline-flex items-center text-xs font-semibold text-destructive bg-destructive/10 hover:bg-destructive/20 px-2 py-1.5 rounded-md border border-destructive/30 transition cursor-pointer"
+                              title="Delete Site Survey"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -710,7 +734,7 @@ export const SurveysPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-foreground">
-                      Originating Solar Lead <span className="text-destructive">*</span>
+                      Customer / Solar Lead <span className="text-destructive">*</span>
                     </label>
                     <button
                       type="button"
@@ -728,26 +752,61 @@ export const SurveysPage: React.FC = () => {
                     <div className="space-y-2">
                       <select
                         required
-                        value={leadId}
-                        onChange={e => handleSelectLead(e.target.value)}
+                        value={customerId ? `CUSTOMER:${customerId}` : leadId ? `LEAD:${leadId}` : ''}
+                        onChange={e => {
+                          const val = e.target.value;
+                          if (val.startsWith('CUSTOMER:')) {
+                            const cid = val.replace('CUSTOMER:', '');
+                            setCustomerId(cid);
+                            setLeadId('');
+                            const cust = availableCustomers.find(c => (c._id || c.id) === cid);
+                            if (cust?.siteAddress || cust?.address) {
+                              const addr = cust.siteAddress || cust.address;
+                              if (addr.addressLine1) setAddressLine1(addr.addressLine1);
+                              if (addr.city) setCity(addr.city);
+                              if (addr.state) setState(addr.state);
+                              if (addr.postalCode) setPostalCode(addr.postalCode);
+                            }
+                          } else if (val.startsWith('LEAD:')) {
+                            setCustomerId('');
+                            handleSelectLead(val.replace('LEAD:', ''));
+                          } else {
+                            setCustomerId('');
+                            setLeadId('');
+                          }
+                        }}
                         className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
                       >
                         <option value="">
                           {loadingLeads
-                            ? 'Loading CRM leads...'
-                            : '-- Select Active Lead from CRM --'}
+                            ? 'Loading customers & leads...'
+                            : '-- Select Customer or Active Lead --'}
                         </option>
-                        {availableLeads.map(lead => (
-                          <option key={lead.id} value={lead.id}>
-                            {lead.leadCode} — {lead.prospectName} ({lead.prospectPhone})
-                            {lead.location?.city ? ` • ${lead.location.city}` : ''}
-                          </option>
-                        ))}
+                        {availableCustomers.length > 0 && (
+                          <optgroup label="Registered Customers">
+                            {availableCustomers.map(c => (
+                              <option key={c._id || c.id} value={`CUSTOMER:${c._id || c.id}`}>
+                                {c.customerCode} — {c.name} ({c.primaryPhone || 'No phone'})
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                        {availableLeads.filter(lead => lead.status !== 'CONVERTED' && !(lead as any).convertedCustomerId).length > 0 && (
+                          <optgroup label="Active CRM Leads">
+                            {availableLeads
+                              .filter(lead => lead.status !== 'CONVERTED' && !(lead as any).convertedCustomerId)
+                              .map(lead => (
+                              <option key={lead.id} value={`LEAD:${lead.id}`}>
+                                {lead.leadCode} — {lead.prospectName} ({lead.prospectPhone})
+                                {lead.location?.city ? ` • ${lead.location.city}` : ''}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
                       </select>
-                      {availableLeads.length === 0 && !loadingLeads && (
+                      {availableLeads.length === 0 && availableCustomers.length === 0 && !loadingLeads && (
                         <p className="text-xs text-amber-600 dark:text-amber-400">
-                          No active leads found. Switch to custom entry or create a Lead in CRM
-                          first.
+                          No customers or active leads found. Create a Customer or Lead first.
                         </p>
                       )}
                     </div>
@@ -1171,6 +1230,60 @@ export const SurveysPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* 8-Photo Checklist */}
+              <div className="p-3.5 rounded-xl border bg-muted/20 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground">
+                    Required Survey Photos Checklist
+                  </span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {
+                      [
+                        'ROOFTOP_STRUCTURE',
+                        'SHADOW_OBSTRUCTION',
+                        'INVERTER_WALL',
+                        'CABLE_ROUTING',
+                        'ELECTRICAL_PANEL',
+                        'METER_POINT',
+                        'EARTHING_POINT',
+                        'DOCUMENT_EVIDENCE'
+                      ].filter(cat => activeSurvey.photos.some((p: any) => p.category === cat)).length
+                    }
+                    /8 Uploaded
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { key: 'ROOFTOP_STRUCTURE', label: 'Rooftop & Structure' },
+                    { key: 'SHADOW_OBSTRUCTION', label: 'Obstacle & Shadow' },
+                    { key: 'INVERTER_WALL', label: 'Inverter & ACDB/DCDB' },
+                    { key: 'CABLE_ROUTING', label: 'Cable Routing' },
+                    { key: 'ELECTRICAL_PANEL', label: 'Distribution Board' },
+                    { key: 'METER_POINT', label: 'Energy Meter' },
+                    { key: 'EARTHING_POINT', label: 'Earthing Pit' },
+                    { key: 'DOCUMENT_EVIDENCE', label: 'Electricity Bill / Doc' }
+                  ].map(item => {
+                    const uploaded = activeSurvey.photos.some((p: any) => p.category === item.key);
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => setPhotoCategory(item.key as any)}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
+                          uploaded
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800'
+                            : 'bg-background text-muted-foreground border-border hover:border-solar-400'
+                        }`}
+                        title={uploaded ? 'Uploaded (click to select category)' : 'Pending (click to select for upload)'}
+                      >
+                        <span>{uploaded ? '✓' : '○'}</span>
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Evidence Photos Subdocuments */}
               <div className="space-y-3">
                 <h3 className="text-sm font-bold text-foreground flex items-center justify-between">
@@ -1201,6 +1314,28 @@ export const SurveysPage: React.FC = () => {
                         key={idx}
                         className="group relative border rounded-xl overflow-hidden bg-card shadow-sm hover:shadow-md transition flex flex-col"
                       >
+                        <button
+                          type="button"
+                          onClick={async e => {
+                            e.stopPropagation();
+                            if (!window.confirm('Remove this photo?')) return;
+                            try {
+                              const res = await apiClient<{ photos: any[] }>(
+                                `/surveys/${activeSurvey.id}/photos/${idx}`,
+                                { method: 'DELETE' }
+                              );
+                              const updatedPhotos = res?.photos || activeSurvey.photos.filter((_, i) => i !== idx);
+                              setActiveSurvey({ ...activeSurvey, photos: updatedPhotos });
+                              fetchSurveys();
+                            } catch (err: any) {
+                              alert(err?.message || 'Failed to remove photo');
+                            }
+                          }}
+                          className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-black/60 hover:bg-destructive text-white opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                          title="Remove photo"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                         <div
                           className="h-36 bg-muted/40 relative overflow-hidden flex items-center justify-center cursor-pointer"
                           onClick={() => setLightboxPhoto(p)}
@@ -1357,28 +1492,23 @@ export const SurveysPage: React.FC = () => {
                       onChange={e => setPhotoCategory(e.target.value as SurveyPhotoCategory)}
                       className="w-full px-3 py-1.5 text-xs bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
                     >
-                      <option value={SurveyPhotoCategory.ROOF}>🏠 Rooftop & Civil Structure</option>
-                      <option value={SurveyPhotoCategory.SHADOW_OBSTRUCTION}>
-                        🌳 Obstacle & Shadow Source (Trees/Chimneys)
-                      </option>
-                      <option value={SurveyPhotoCategory.INVERTER_LOCATION}>
-                        🔌 Inverter & ACDB/DCDB Wall
-                      </option>
-                      <option value={SurveyPhotoCategory.CABLE_ROUTING}>
-                        🧵 Cable Routing & Shaft Path
-                      </option>
-                      <option value={SurveyPhotoCategory.DISTRIBUTION_BOARD}>
-                        ⚡ Electrical Distribution Board
-                      </option>
-                      <option value={SurveyPhotoCategory.METER}>
-                        ⚡ Energy Meter & Service Line
-                      </option>
-                      <option value={SurveyPhotoCategory.EARTHING_PIT}>
-                        ⚡ Earthing Pit & Grounding
-                      </option>
-                      <option value={SurveyPhotoCategory.OTHER}>
-                        📄 Electricity Bill / Document Evidence
-                      </option>
+                      {[
+                        { value: SurveyPhotoCategory.ROOF, label: '🏠 Rooftop & Civil Structure' },
+                        { value: SurveyPhotoCategory.SHADOW_OBSTRUCTION, label: '🌳 Obstacle & Shadow Source (Trees/Chimneys)' },
+                        { value: SurveyPhotoCategory.INVERTER_LOCATION, label: '🔌 Inverter & ACDB/DCDB Wall' },
+                        { value: SurveyPhotoCategory.CABLE_ROUTING, label: '🧵 Cable Routing & Shaft Path' },
+                        { value: SurveyPhotoCategory.DISTRIBUTION_BOARD, label: '⚡ Electrical Distribution Board' },
+                        { value: SurveyPhotoCategory.METER, label: '⚡ Energy Meter & Service Line' },
+                        { value: SurveyPhotoCategory.EARTHING_PIT, label: '⚡ Earthing Pit & Grounding' },
+                        { value: SurveyPhotoCategory.OTHER, label: '📄 Electricity Bill / Document Evidence' }
+                      ].map(opt => {
+                        const isDone = activeSurvey.photos.some((p: any) => p.category === opt.value);
+                        return (
+                          <option key={opt.value} value={opt.value}>
+                            {isDone ? `✓ ${opt.label} (Uploaded)` : opt.label}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
 

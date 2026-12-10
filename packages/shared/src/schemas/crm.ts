@@ -276,7 +276,7 @@ export const SurveyPhotoMetadataSchema = z.object({
 export type SurveyPhotoMetadataDto = z.infer<typeof SurveyPhotoMetadataSchema>;
 
 export const CreateSiteSurveyInputSchema = z.object({
-  leadId: z.string().trim().min(1, 'Lead ID is required.'),
+  leadId: z.string().trim().optional(),
   customerId: z.string().trim().optional(),
   siteAddress: AddressSchema,
   roofType: z.nativeEnum(RoofType),

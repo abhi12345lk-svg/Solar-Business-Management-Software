@@ -247,6 +247,7 @@ export const ProjectDetailPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get('tab') as any;
   const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [stage1Docs, setStage1Docs] = useState<any[]>([]);
   const [tasks, setTasks] = useState<ProjectTaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
@@ -426,6 +427,20 @@ export const ProjectDetailPage: React.FC = () => {
       const res = await apiClient<ProjectDetail>(`/projects/${id}`);
       if (res) {
         setProject(res);
+        const custId =
+          (res.customerId as any)?._id ||
+          (res.customerId as any)?.id ||
+          (typeof res.customerId === 'string' ? res.customerId : '');
+        if (custId) {
+          try {
+            const docsRes = await apiClient<{ items?: any[]; documents?: any[]; data?: any[] }>(
+              `/documents?customerId=${custId}&limit=100`
+            );
+            setStage1Docs(docsRes?.items || docsRes?.documents || docsRes?.data || (Array.isArray(docsRes) ? docsRes : []));
+          } catch {
+            // Non-blocking: keep existing empty list if documents fail to load
+          }
+        }
       }
     } catch (err: any) {
       setError(err?.message || 'Failed to load project details');
@@ -1427,6 +1442,18 @@ export const ProjectDetailPage: React.FC = () => {
                 <span className="font-mono font-semibold text-foreground">
                   {(project.customerId as any)?.panNumber
                     ? `XXXXXX${String((project.customerId as any).panNumber).slice(-4)}`
+                    : stage1Docs.some(
+                        (d) => d.category === 'PAN_CARD' && !d.isArchived && d.reviewStatus === 'ACCEPTED'
+                      )
+                    ? 'Verified (Vault)'
+                    : stage1Docs.some(
+                        (d) =>
+                          d.category === 'PAN_CARD' &&
+                          !d.isArchived &&
+                          d.reviewStatus !== 'REJECTED' &&
+                          d.reviewStatus !== 'RESUBMISSION_REQUIRED'
+                      )
+                    ? 'Uploaded (Pending)'
                     : 'Not Uploaded'}
                 </span>
               </div>
@@ -1435,6 +1462,18 @@ export const ProjectDetailPage: React.FC = () => {
                 <span className="font-mono font-semibold text-foreground">
                   {(project.customerId as any)?.aadhaarNumber
                     ? `XXXX-XXXX-${String((project.customerId as any).aadhaarNumber).slice(-4)}`
+                    : stage1Docs.some(
+                        (d) => d.category === 'AADHAAR_CARD' && !d.isArchived && d.reviewStatus === 'ACCEPTED'
+                      )
+                    ? 'Verified (Vault)'
+                    : stage1Docs.some(
+                        (d) =>
+                          d.category === 'AADHAAR_CARD' &&
+                          !d.isArchived &&
+                          d.reviewStatus !== 'REJECTED' &&
+                          d.reviewStatus !== 'RESUBMISSION_REQUIRED'
+                      )
+                    ? 'Uploaded (Pending)'
                     : 'Not Uploaded'}
                 </span>
               </div>
@@ -1443,6 +1482,45 @@ export const ProjectDetailPage: React.FC = () => {
                 <span className="font-semibold text-foreground">
                   {project.systemCapacityKwp} kWp · {project.systemTopology?.replace(/_/g, ' ') || 'ON GRID'}
                 </span>
+              </div>
+            </div>
+            {/* Live Stage 1 Document Vault Status */}
+            <div className="pt-2 border-t border-border/60">
+              <span className="text-[10px] font-semibold uppercase text-muted-foreground block mb-2">
+                Stage 1 Required Documents Status (from Document Vault)
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { category: 'ELECTRICITY_BILL', label: 'Electricity Bill' },
+                  { category: 'AADHAAR_CARD', label: 'Aadhaar Card' },
+                  { category: 'PAN_CARD', label: 'PAN Card' },
+                  { category: 'SITE_PHOTOS', label: 'Site & Roof Photos' },
+                  { category: 'ENGINEERING_DRAWING', label: 'SLD / Design Drawing' }
+                ].map((req) => {
+                  const matching = stage1Docs.filter(
+                    (d) =>
+                      d.category === req.category &&
+                      !d.isArchived &&
+                      d.reviewStatus !== 'REJECTED' &&
+                      d.reviewStatus !== 'RESUBMISSION_REQUIRED'
+                  );
+                  const isAccepted = matching.some((d) => d.reviewStatus === 'ACCEPTED');
+                  const isPending = !isAccepted && matching.length > 0;
+                  return (
+                    <span
+                      key={req.category}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                        isAccepted
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800'
+                          : isPending
+                          ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/30 dark:text-sky-300 dark:border-sky-800'
+                          : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800'
+                      }`}
+                    >
+                      {req.label}: {isAccepted ? '✓ Verified' : isPending ? '⏳ Pending Review' : 'Missing'}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1929,8 +2007,34 @@ export const ProjectDetailPage: React.FC = () => {
             <h3 className="text-lg font-bold text-foreground">Advance Installation Stage</h3>
             
             {stageModalError && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold">
-                {stageModalError}
+              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold space-y-2">
+                <div>{stageModalError}</div>
+                <div className="flex flex-wrap gap-2">
+                  {stageModalError.toLowerCase().includes('survey') && (
+                    <Link
+                      to="/surveys"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
+                    >
+                      Complete Site Survey →
+                    </Link>
+                  )}
+                  {(stageModalError.toLowerCase().includes('payment') || stageModalError.includes('70%')) && (
+                    <Link
+                      to="/payments"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
+                    >
+                      Record / Verify Payment →
+                    </Link>
+                  )}
+                  {stageModalError.toLowerCase().includes('document') && (
+                    <Link
+                      to={`/documents?customerId=${(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : '')}&projectId=${project._id}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
+                    >
+                      Upload Required Documents →
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
 
@@ -1944,9 +2048,18 @@ export const ProjectDetailPage: React.FC = () => {
                   onChange={e => setTargetStage(e.target.value)}
                   className="w-full text-sm rounded-lg border bg-background px-3 py-2 text-foreground"
                 >
-                  {FIVE_STAGES.map(s => (
-                    <option key={s.key} value={s.key}>
-                      {s.fullName}
+                  {[
+                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '1. Design & Approval' },
+                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment (70%)' },
+                    { key: 'STAGE_2_MATERIAL_DISPATCH', label: '3. Material Dispatch' },
+                    { key: 'STAGE_3_SITE_INSTALLATION', label: '4. Site Installation' },
+                    { key: 'STAGE_3_SITE_INSTALLATION', label: '5. Documents' },
+                    { key: 'STAGE_4_NET_METER_SYNC', label: '6. Net Metering' },
+                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment (30%)' },
+                    { key: 'STAGE_5_HANDOVER_COMMISSIONING', label: '8. Handover & Subsidy' }
+                  ].map((s, idx) => (
+                    <option key={`${s.key}-${idx}`} value={s.key}>
+                      {s.label}
                     </option>
                   ))}
                 </select>

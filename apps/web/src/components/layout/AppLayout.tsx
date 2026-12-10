@@ -25,7 +25,6 @@ import {
   ChevronRight,
   FolderLock,
   Camera,
-  LifeBuoy,
   Wrench,
   PackageCheck,
   Compass
@@ -68,6 +67,7 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     title: 'Projects & Liaison',
     items: [
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project:read' },
+      { to: '/documents', label: 'Documents', icon: FolderLock, permission: 'document:read' },
       { to: '/net-metering', label: 'Net Metering', icon: Zap, permission: 'net_metering:read' },
       { to: '/subsidies', label: 'Subsidies', icon: Landmark, permission: 'subsidy:read' }
     ]
@@ -92,18 +92,9 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     ]
   },
   {
-    title: 'Service & Maintenance',
-    items: [
-      { to: '/service', label: 'Service & AMC', icon: LifeBuoy, permission: 'service:ticket_read' }
-    ]
-  },
-  {
     title: 'Organization',
     items: [
-      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:read' },
-      { to: '/teams', label: 'Teams', icon: Users, permission: 'team:read' },
-      { to: '/documents', label: 'Documents', icon: FolderLock, permission: 'document:read' },
-      { to: '/health', label: 'System Health', icon: Wrench }
+      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:read' }
     ]
   }
 ];
@@ -396,12 +387,12 @@ export const AppLayout: React.FC = () => {
 
       {/* Navigation Sections */}
       <nav
-        className={`flex-1 overflow-y-auto ${isCollapsed ? 'px-2' : 'px-3'} py-1 space-y-4 scrollbar-thin scrollbar-thumb-muted-foreground/20`}
+        className={`flex-1 overflow-y-auto ${isCollapsed ? 'px-2' : 'px-3'} py-1 space-y-2.5 scrollbar-thin scrollbar-thumb-muted-foreground/20`}
       >
         {currentSections.map((section, idx) => (
           <div key={idx} className="space-y-0.5">
             {!isCollapsed && (
-              <div className="px-2.5 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-[0.08em] pb-1 pt-1">
+              <div className="px-2.5 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-[0.08em] pb-0.5 pt-0.5">
                 {section.title}
               </div>
             )}
@@ -437,7 +428,7 @@ export const AppLayout: React.FC = () => {
                     to={item.to}
                     title={isCollapsed ? item.label : undefined}
                     className={`flex items-center ${
-                      isCollapsed ? 'justify-center p-2 min-h-[38px]' : 'justify-between px-2.5 py-1.5 min-h-[36px]'
+                      isCollapsed ? 'justify-center p-1.5 min-h-[32px]' : 'justify-between px-2.5 py-1 min-h-[30px]'
                     } rounded-lg text-[13px] transition-colors group ${
                       isActive
                         ? 'bg-secondary text-foreground font-semibold shadow-sm'

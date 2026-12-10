@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   FileText,
+  Trash2,
   Plus,
   FileSpreadsheet,
   ArrowRight,
@@ -729,7 +730,7 @@ export const QuotationsPage: React.FC = () => {
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 text-right font-mono font-bold text-foreground text-xs">
+                        <td className="py-3.5 px-4 text-right font-mono font-bold text-foreground text-xs whitespace-nowrap">
                           ₹{netRs}
                         </td>
 
@@ -773,20 +774,32 @@ export const QuotationsPage: React.FC = () => {
                               <ArrowRight className="w-3.5 h-3.5 ml-1" />
                             </Link>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const totalInr = Math.round((q.netTotalPaise || 0) / 100).toLocaleString('en-IN');
-                              const msg = encodeURIComponent(
-                                `Hello,\n\nHere is your Solar Quotation *${q.fullQuotationCode || q.quotationNumber}* for *${q.systemCapacityKwp} kWp* (${q.systemTopology}).\nTotal Package Amount (incl. GST): *₹${totalInr}*\n\nPlease let us know if you have any questions.`
-                              );
-                              window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer');
-                            }}
-                            className="inline-flex items-center text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-700 border border-green-500/30 transition-all whitespace-nowrap"
-                            title="Share customer-facing quotation summary via WhatsApp"
+                          <Link
+                            to={`/quotations/${qId}`}
+                            className="inline-flex items-center text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground border border-border/80 transition-all whitespace-nowrap"
+                            title="Open quotation to download or print PDF document"
                           >
-                            WhatsApp
-                          </button>
+                            <FileText className="w-3.5 h-3.5 mr-1" />
+                            <span>Download Doc</span>
+                          </Link>
+                          {q.status === QuotationStatus.DRAFT && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!window.confirm(`Delete draft quotation ${q.fullQuotationCode || q.quotationNumber}?`)) return;
+                                try {
+                                  await apiClient(`/quotations/${qId}`, { method: 'DELETE' });
+                                  fetchQuotations();
+                                } catch (err: any) {
+                                  alert(err?.message || 'Failed to delete draft quotation');
+                                }
+                              }}
+                              className="inline-flex items-center text-xs font-semibold px-2 py-1.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive border border-destructive/30 transition-all cursor-pointer"
+                              title="Delete Draft Quotation"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           </div>
                         </td>
                       </tr>

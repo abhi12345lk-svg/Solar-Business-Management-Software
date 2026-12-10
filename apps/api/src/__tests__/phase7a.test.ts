@@ -39,6 +39,12 @@ import { NetMeteringService } from '../services/netMeteringService.js';
 import { SubsidyService } from '../services/subsidyService.js';
 import { NotificationReminderService } from '../services/notificationReminderService.js';
 
+vi.mock('../services/jobQueueService.js', () => ({
+  JobQueueService: {
+    enqueueJob: vi.fn().mockResolvedValue({ _id: 'mock-job-id' })
+  }
+}));
+
 describe('Phase 7A Integration: Net Metering & Subsidy Tracking', () => {
   let app: any;
   const adminUser = { userId: new Types.ObjectId().toString(), role: UserRole.ADMIN };

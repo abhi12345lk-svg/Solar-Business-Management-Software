@@ -42,6 +42,12 @@ import {
   ProjectPriority
 } from '@ins-solar/shared';
 import { createApp } from '../app.js';
+
+vi.mock('../services/jobQueueService.js', () => ({
+  JobQueueService: {
+    enqueueJob: vi.fn().mockResolvedValue({ _id: 'mock-job-id' })
+  }
+}));
 import { Project } from '../models/Project.js';
 import { Customer } from '../models/Customer.js';
 import { User } from '../models/User.js';

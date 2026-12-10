@@ -255,12 +255,10 @@ export const EmployeesPage: React.FC = () => {
               className={ERP_SELECT_CLASS}
             >
               <option value="">All Departments</option>
-              <option value="OPERATIONS">Operations & Projects</option>
-              <option value="SALES">Sales & Marketing</option>
-              <option value="ENGINEERING">Design & Engineering</option>
-              <option value="SERVICES">Field Service & AMC</option>
-              <option value="FINANCE">Finance & Accounts</option>
-              <option value="MANAGEMENT">Management</option>
+              <option value="ADMIN">Management (Admin)</option>
+              <option value="SALES">Sales &amp; Marketing</option>
+              <option value="ACCOUNTS">Finance &amp; Accounts</option>
+              <option value="OPERATIONS">Field Operations &amp; Installation</option>
             </select>
 
             <select
@@ -470,10 +468,10 @@ export const EmployeesPage: React.FC = () => {
         )}
 
         <form onSubmit={handleCreateProfile} className="space-y-3.5">
-          <FormField label="User ID (Hex Object ID)" required>
+          <FormField label="User ID" required>
             <input
               type="text"
-              placeholder="e.g. 64b8f... (from Users system)"
+              placeholder="Enter User ID"
               value={userIdInput}
               onChange={e => setUserIdInput(e.target.value)}
               className={ERP_INPUT_CLASS}
@@ -481,10 +479,10 @@ export const EmployeesPage: React.FC = () => {
             />
           </FormField>
 
-          <FormField label="Operational Designation" required>
+          <FormField label="Designation / Role" required>
             <input
               type="text"
-              placeholder="e.g. Senior Solar Engineer"
+              placeholder="e.g. Solar Installer, Sales Executive"
               value={designationInput}
               onChange={e => setDesignationInput(e.target.value)}
               className={ERP_INPUT_CLASS}
@@ -492,35 +490,33 @@ export const EmployeesPage: React.FC = () => {
             />
           </FormField>
 
-          <FormField label="Operational Department">
+          <FormField label="Department / Panel">
             <select
               value={departmentInput}
               onChange={e => setDepartmentInput(e.target.value)}
               className={`w-full ${ERP_SELECT_CLASS}`}
             >
-              <option value="OPERATIONS">Operations & Projects</option>
-              <option value="SALES">Sales & Marketing</option>
-              <option value="ENGINEERING">Design & Engineering</option>
-              <option value="SERVICES">Field Service & AMC</option>
-              <option value="FINANCE">Finance & Accounts</option>
-              <option value="MANAGEMENT">Management</option>
+              <option value="ADMIN">Management (Admin)</option>
+              <option value="SALES">Sales &amp; Marketing</option>
+              <option value="ACCOUNTS">Finance &amp; Accounts</option>
+              <option value="OPERATIONS">Field Operations &amp; Installation</option>
             </select>
           </FormField>
 
-          <FormField label="Skills (comma-separated)">
+          <FormField label="Skills (Optional)">
             <input
               type="text"
-              placeholder="e.g. HT-Metering, Inverter-Repairs, Rooftop-Civil"
+              placeholder="e.g. Panel Fitting, Wiring, Inverter Setup"
               value={skillsInput}
               onChange={e => setSkillsInput(e.target.value)}
               className={ERP_INPUT_CLASS}
             />
           </FormField>
 
-          <FormField label="Notes">
+          <FormField label="Notes (Optional)">
             <textarea
               rows={2}
-              placeholder="Operational or certification notes..."
+              placeholder="Any additional notes..."
               value={notesInput}
               onChange={e => setNotesInput(e.target.value)}
               className={ERP_TEXTAREA_CLASS}
