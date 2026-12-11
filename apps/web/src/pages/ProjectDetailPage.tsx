@@ -14,6 +14,7 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
 import {
   ArrowLeft,
+  ArrowRight,
   FolderKanban,
   Calendar,
   Clock,
@@ -234,13 +235,53 @@ export function getStageDisplayInfo(stageKey: string) {
 }
 
 export type ProjectDetailTab =
-  | 'overview'
-  | 'dispatch'
-  | 'checklist'
-  | 'photos'
+  | 'design-approval'
+  | 'first-payment'
+  | 'material-dispatch'
+  | 'site-installation'
+  | 'documents'
   | 'net-metering'
-  | 'subsidy'
-  | 'costing';
+  | 'final-payment'
+  | 'handover-subsidy';
+
+const resolveProjectTab = (tabParam: string | null): ProjectDetailTab => {
+  switch (tabParam) {
+    case 'first-payment':
+    case 'costing':
+      return 'first-payment';
+    case 'material-dispatch':
+    case 'dispatch':
+      return 'material-dispatch';
+    case 'site-installation':
+    case 'checklist':
+    case 'photos':
+      return 'site-installation';
+    case 'documents':
+      return 'documents';
+    case 'net-metering':
+      return 'net-metering';
+    case 'final-payment':
+      return 'final-payment';
+    case 'handover-subsidy':
+    case 'subsidy':
+      return 'handover-subsidy';
+    case 'design-approval':
+    case 'overview':
+    default:
+      return 'design-approval';
+  }
+};
+
+const STAGE_STEP_TO_TAB: Record<number, ProjectDetailTab> = {
+  1: 'design-approval',
+  2: 'first-payment',
+  3: 'material-dispatch',
+  4: 'site-installation',
+  5: 'documents',
+  6: 'net-metering',
+  7: 'final-payment',
+  8: 'handover-subsidy',
+};
 
 export const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -254,15 +295,7 @@ export const ProjectDetailPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<ProjectDetailTab>(() => {
-    if (urlTab === 'dispatch') return 'dispatch';
-    if (urlTab === 'checklist') return 'checklist';
-    if (urlTab === 'photos') return 'photos';
-    if (urlTab === 'net-metering') return 'net-metering';
-    if (urlTab === 'subsidy') return 'subsidy';
-    if (urlTab === 'costing') return 'costing';
-    return 'overview';
-  });
+  const [activeTab, setActiveTab] = useState<ProjectDetailTab>(() => resolveProjectTab(urlTab));
 
   // Status transition modal
   const [statusModalOpen, setStatusModalOpen] = useState(false);
@@ -480,31 +513,13 @@ export const ProjectDetailPage: React.FC = () => {
   }, [id]);
 
   useEffect(() => {
-    if (!urlTab) {
-      setActiveTab('overview');
-      return;
-    }
-    if (urlTab === 'dispatch') {
-      setActiveTab('dispatch');
-    } else if (urlTab === 'checklist') {
-      setActiveTab('checklist');
-    } else if (urlTab === 'photos') {
-      setActiveTab('photos');
-    } else if (urlTab === 'net-metering') {
-      setActiveTab('net-metering');
-    } else if (urlTab === 'subsidy') {
-      setActiveTab('subsidy');
-    } else if (urlTab === 'costing') {
-      setActiveTab('costing');
-    } else {
-      setActiveTab('overview');
-    }
+    setActiveTab(resolveProjectTab(urlTab));
   }, [urlTab]);
 
   const handleSelectTab = (tab: ProjectDetailTab) => {
     setActiveTab(tab);
     const newParams = new URLSearchParams(searchParams);
-    if (tab === 'overview') {
+    if (tab === 'design-approval') {
       newParams.delete('tab');
     } else {
       newParams.set('tab', tab);
@@ -833,6 +848,47 @@ export const ProjectDetailPage: React.FC = () => {
   const currentStageIndex = getSimplifiedStageIndex(project.currentStage);
   const isTerminal = ['COMPLETED', 'CANCELLED'].includes(project.status);
 
+  const backendCanonicalStep =
+    project.status === 'COMPLETED' ? 8 : ([1, 3, 4, 6, 8][currentStageIndex] || 1);
+  const storageKey = `solar_workflow_step_${project._id}`;
+  const storedStepRaw = typeof window !== 'undefined' ? window.localStorage.getItem(storageKey) : null;
+  const storedStep = storedStepRaw ? Math.min(Math.max(parseInt(storedStepRaw, 10) || 1, 1), 8) : 1;
+  const activeWorkflowStep = project.status === 'COMPLETED' ? 8 : Math.max(backendCanonicalStep, storedStep);
+
+  const handleApproveAndAdvanceStep = async (stepNumber: number) => {
+    if (isTerminal || stepNumber !== activeWorkflowStep) return;
+    const nextStep = Math.min(stepNumber + 1, 8);
+    const backendStageByNextStep: Record<number, string | undefined> = {
+      3: FIVE_STAGES[1]?.key,
+      4: FIVE_STAGES[2]?.key,
+      6: FIVE_STAGES[3]?.key,
+      8: FIVE_STAGES[4]?.key,
+    };
+    const targetBackendStage = backendStageByNextStep[nextStep];
+    if (targetBackendStage && currentStageIndex < FIVE_STAGES.findIndex(s => s.key === targetBackendStage)) {
+      try {
+        await apiClient(`/projects/${project._id}/stage`, {
+          method: 'POST',
+          body: JSON.stringify({
+            stage: targetBackendStage,
+            notes: `Completed Step ${stepNumber} and advanced to Step ${nextStep}`,
+          }),
+        });
+        await fetchProject();
+      } catch (err: any) {
+        setStageModalError(err?.message || `Failed to advance to Step ${nextStep}`);
+        setTargetStage(targetBackendStage);
+        setStageModalOpen(true);
+        return;
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(storageKey, String(nextStep));
+    }
+    setActionSuccess(`Step ${stepNumber} approved & locked. Moved to Step ${nextStep}.`);
+    handleSelectTab(STAGE_STEP_TO_TAB[nextStep] || 'design-approval');
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Top Breadcrumb & Actions Bar */}
@@ -987,16 +1043,23 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="overflow-x-auto py-2">
           <div className="flex items-center min-w-[650px] justify-between">
             {(() => {
-              const stageToCanonicalStep = [1, 3, 4, 6, 8][currentStageIndex] || 1;
-              const canonicalActiveStep = project.status === 'COMPLETED' ? 8 : stageToCanonicalStep;
+              const canonicalActiveStep = activeWorkflowStep;
               return CANONICAL_SOLAR_WORKFLOW.map((s, idx) => {
                 const isCompleted = project.status === 'COMPLETED';
                 const isCancelled = project.status === 'CANCELLED';
                 const isPast = isCompleted ? true : s.step < canonicalActiveStep;
                 const isCurrent = isCompleted || isCancelled ? false : s.step === canonicalActiveStep;
                 const isNext = isCompleted || isCancelled ? false : s.step === canonicalActiveStep + 1;
+                const targetTab = STAGE_STEP_TO_TAB[s.step] || 'design-approval';
+                const isSelectedTab = activeTab === targetTab;
                 return (
-                  <div key={s.key} className="flex-1 flex flex-col items-center relative group">
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => handleSelectTab(targetTab)}
+                    className="flex-1 flex flex-col items-center relative group cursor-pointer focus:outline-none"
+                    title={`Open ${s.label} details`}
+                  >
                     {idx > 0 && (
                       <div
                         className={`absolute top-4 -left-1/2 w-full h-1 -z-0 ${
@@ -1028,18 +1091,20 @@ export const ProjectDetailPage: React.FC = () => {
                     <span
                       title={s.gate}
                       className={`mt-2 text-[11px] text-center font-medium leading-tight px-1 ${
-                        isCurrent
-                          ? 'text-solar-600 font-bold'
-                          : isPast || isCompleted
-                            ? 'text-foreground font-semibold'
-                            : isNext
-                              ? 'text-solar-600 dark:text-solar-400 font-semibold'
-                              : 'text-muted-foreground'
+                        isSelectedTab
+                          ? 'text-solar-600 font-bold underline underline-offset-4'
+                          : isCurrent
+                            ? 'text-solar-600 font-bold'
+                            : isPast || isCompleted
+                              ? 'text-foreground font-semibold'
+                              : isNext
+                                ? 'text-solar-600 dark:text-solar-400 font-semibold'
+                                : 'text-muted-foreground'
                       }`}
                     >
                       {s.label}
                     </span>
-                  </div>
+                  </button>
                 );
               });
             })()}
@@ -1156,100 +1221,103 @@ export const ProjectDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* 7 First-Class Tabs + History Navigation */}
-      <div className="border-b flex items-center gap-1 sm:gap-4 text-xs sm:text-sm font-medium pb-0.5 overflow-x-auto scrollbar-none">
-        <button
-          onClick={() => handleSelectTab('overview')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'overview'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <FolderKanban className="w-4 h-4" />
-          <span>Overview &amp; Milestones</span>
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('dispatch')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'dispatch'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <Truck className="w-4 h-4" />
-          <span>Material Dispatch</span>
-          {(getSimplifiedStageIndex(project.currentStage) + 1) < 2 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('checklist')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'checklist'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <ClipboardCheck className="w-4 h-4" />
-          <span>Installation Checklist</span>
-          {(getSimplifiedStageIndex(project.currentStage) + 1) < 3 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('photos')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'photos'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <Camera className="w-4 h-4" />
-          <span>Site Photos &amp; Barcodes</span>
-          {(getSimplifiedStageIndex(project.currentStage) + 1) < 3 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('net-metering')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'net-metering'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <Zap className="w-4 h-4" />
-          <span>Net-Metering</span>
-          {(getSimplifiedStageIndex(project.currentStage) + 1) < 4 && <Lock className="w-3 h-3 text-muted-foreground/70" />}
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('subsidy')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'subsidy'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <Landmark className="w-4 h-4" />
-          <span>Subsidy &amp; PM Surya Ghar</span>
-        </button>
-
-        <button
-          onClick={() => handleSelectTab('costing')}
-          className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 border-b-2 flex items-center space-x-1.5 sm:space-x-2 transition-colors cursor-pointer ${
-            activeTab === 'costing'
-              ? 'border-solar-600 text-solar-600 font-bold'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          <IndianRupee className="w-4 h-4" />
-          <span>Project Costing</span>
-        </button>
+      {/* 8-Stage Workflow Tabs */}
+      <div className="border-b flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium pb-0.5">
+        {[
+          { tab: 'design-approval' as ProjectDetailTab, step: 1, label: 'Design & Approval', icon: FolderKanban, minSimplifiedStep: 1 },
+          { tab: 'first-payment' as ProjectDetailTab, step: 2, label: '1st Payment', icon: IndianRupee, minSimplifiedStep: 1 },
+          { tab: 'material-dispatch' as ProjectDetailTab, step: 3, label: 'Material Dispatch', icon: Truck, minSimplifiedStep: 2 },
+          { tab: 'site-installation' as ProjectDetailTab, step: 4, label: 'Site Installation', icon: ClipboardCheck, minSimplifiedStep: 3 },
+          { tab: 'documents' as ProjectDetailTab, step: 5, label: 'Documents', icon: Camera, minSimplifiedStep: 3 },
+          { tab: 'net-metering' as ProjectDetailTab, step: 6, label: 'Net Metering', icon: Zap, minSimplifiedStep: 4 },
+          { tab: 'final-payment' as ProjectDetailTab, step: 7, label: 'Final Payment', icon: IndianRupee, minSimplifiedStep: 4 },
+          { tab: 'handover-subsidy' as ProjectDetailTab, step: 8, label: 'Handover & Subsidy', icon: Landmark, minSimplifiedStep: 1 },
+        ].map(({ tab, step, label, icon: Icon }) => {
+          const isLocked = step > activeWorkflowStep;
+          return (
+            <button
+              key={tab}
+              onClick={() => handleSelectTab(tab)}
+              className={`shrink-0 whitespace-nowrap pb-2.5 sm:pb-3 px-1 border-b-2 flex items-center space-x-1.5 transition-colors cursor-pointer ${
+                activeTab === tab
+                  ? 'border-solar-600 text-solar-600 font-bold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{step}. {label}</span>
+              {isLocked && <Lock className="w-3 h-3 text-muted-foreground/70" />}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tab 1: Overview, Milestones & Tasks */}
-      {activeTab === 'overview' && (
+      {/* Tab 1: Design & Approval (Overview, Milestones & Tasks) */}
+      {activeTab === 'design-approval' && (
         <div className="space-y-6">
+          {/* Step 1: Design & Approval Gate Card */}
+          {(() => {
+            const isStep1Completed = activeWorkflowStep > 1 || project.status === 'COMPLETED';
+            return (
+              <div className={`rounded-xl border p-4 sm:p-5 shadow-sm ${
+                isStep1Completed
+                  ? 'bg-emerald-500/5 border-emerald-500/30'
+                  : 'bg-card border-solar-500/30'
+              }`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                      isStep1Completed
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-solar-600 text-white'
+                    }`}>
+                      {isStep1Completed ? <Check className="w-5 h-5" /> : <span className="text-xs font-bold">1</span>}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm font-bold text-foreground">
+                          Step 1: Design &amp; Approval
+                        </h3>
+                        {isStep1Completed ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                            <Lock className="w-3 h-3" /> Completed &amp; Locked
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-solar-500/15 text-solar-700 dark:text-solar-300 border border-solar-500/30">
+                            Active Step
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {isStep1Completed
+                          ? 'Design, site survey, and technical approvals are completed and locked. No further action is required on this step.'
+                          : 'Complete site survey, engineering design (SLD/layout), and Stage 1 documents, then approve to automatically move to Step 2: 1st Payment.'}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 mt-2.5 text-xs">
+                        <span className="px-2.5 py-1 rounded-md bg-muted/60 text-foreground font-medium">
+                          Stage 1 Docs: <strong>{stage1Docs.length}</strong> uploaded
+                        </span>
+                        <span className="px-2.5 py-1 rounded-md bg-muted/60 text-foreground font-medium">
+                          Project: <strong className="font-mono">{project.projectCode}</strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {!isStep1Completed && project.status !== 'CANCELLED' && (
+                    <button
+                      type="button"
+                      onClick={() => handleApproveAndAdvanceStep(1)}
+                      className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer shrink-0 self-start sm:self-center shadow-sm"
+                    >
+                      <span>Approve Design &amp; Move to 1st Payment</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
           {/* Top 3 Metric / Info Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Customer & Order Information */}
@@ -1810,32 +1878,57 @@ export const ProjectDetailPage: React.FC = () => {
               </p>
             )}
           </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
       {/* Stage-Wise Locking Gate for Future Tabs */}
       {(() => {
-        const step = (getSimplifiedStageIndex(project.currentStage) + 1);
         const lockInfo: Record<string, { locked: boolean; required: string; reason: string }> = {
-          dispatch: {
-            locked: step < 2,
-            required: 'Stage 1: Design & Approval + 70% Advance Payment',
-            reason: 'Material Dispatch is locked until Stage 1 (Design & Approval) is completed and 70% advance payment is allocated in Accounts.'
+          'first-payment': {
+            locked: activeWorkflowStep < 2,
+            required: 'Step 1: Design & Approval',
+            reason: '1st Payment is locked until Step 1 (Design & Approval) is completed and approved.'
           },
-          checklist: {
-            locked: step < 3,
-            required: 'Stage 2: Material Dispatch',
-            reason: 'Installation Checklist is locked until Stage 2 (Material Dispatch) is completed.'
+          'material-dispatch': {
+            locked: activeWorkflowStep < 3,
+            required: 'Step 2: 1st Payment',
+            reason: 'Material Dispatch is locked until Step 2 (1st Payment) is completed and approved.'
           },
-          photos: {
-            locked: step < 3,
-            required: 'Stage 2: Material Dispatch',
-            reason: 'Site Photos & Barcodes are locked until Stage 2 (Material Dispatch) is completed.'
+          'site-installation': {
+            locked: activeWorkflowStep < 4,
+            required: 'Step 3: Material Dispatch',
+            reason: 'Site Installation is locked until Step 3 (Material Dispatch) is completed and approved.'
+          },
+          documents: {
+            locked: activeWorkflowStep < 5,
+            required: 'Step 4: Site Installation',
+            reason: 'Documents is locked until Step 4 (Site Installation) is completed and approved.'
           },
           'net-metering': {
-            locked: step < 4,
-            required: 'Stage 3: Site Installation',
-            reason: 'Net-Metering is locked until Stage 3 (Site Installation) is completed.'
+            locked: activeWorkflowStep < 6,
+            required: 'Step 5: Documents',
+            reason: 'Net Metering is locked until Step 5 (Documents) is completed and approved.'
+          },
+          'final-payment': {
+            locked: activeWorkflowStep < 7,
+            required: 'Step 6: Net Metering',
+            reason: 'Final Payment is locked until Step 6 (Net Metering) is completed and approved.'
+          },
+          'handover-subsidy': {
+            locked: activeWorkflowStep < 8,
+            required: 'Step 7: Final Payment',
+            reason: 'Handover & Subsidy is locked until Step 7 (Final Payment) is completed and approved.'
           }
         };
         const currentLock = lockInfo[activeTab];
@@ -1854,49 +1947,162 @@ export const ProjectDetailPage: React.FC = () => {
             </p>
             <button
               type="button"
-              onClick={() => handleSelectTab('overview')}
+              onClick={() => handleSelectTab('design-approval')}
               className="mt-2 px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-colors cursor-pointer"
             >
-              Return to Overview &amp; Milestones
+              Return to Design &amp; Approval
             </button>
           </div>
         );
       })()}
 
-      {/* Tab 2: Material Dispatch */}
-      {activeTab === 'dispatch' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 2 && (
-        <MaterialDispatchTab projectId={project._id} isTerminal={isTerminal} />
+      {/* Tab 2: 1st Payment */}
+      {activeTab === 'first-payment' && activeWorkflowStep >= 2 && (
+        <div className="space-y-4">
+          <ProjectCostingTab projectId={project._id} />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 2 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 2 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(2)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve 1st Payment &amp; Move to Material Dispatch</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Tab 3: Site Installation Checklist */}
-      {activeTab === 'checklist' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 3 && (
-        <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal} />
+      {/* Tab 3: Material Dispatch */}
+      {activeTab === 'material-dispatch' && activeWorkflowStep >= 3 && (
+        <div className="space-y-4">
+          <MaterialDispatchTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 3} />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 3 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 3 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(3)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve Material Dispatch &amp; Move to Site Installation</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Tab 4: Statutory Site Photos & Barcodes */}
-      {activeTab === 'photos' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 3 && (
-        <ProjectSitePhotosTab
-          projectId={project._id}
-          customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || project.customerId}
-          customerName={(project.customerId as any)?.name || (project.customerId as any)?.legalName}
-          projectCode={project.projectCode}
-          isTerminal={isTerminal}
-        />
+      {/* Tab 4: Site Installation */}
+      {activeTab === 'site-installation' && activeWorkflowStep >= 4 && (
+        <div className="space-y-4">
+          <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 4} />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 4 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 4 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(4)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve Site Installation &amp; Move to Documents</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Tab 5: DISCOM Net-Metering */}
-      {activeTab === 'net-metering' && (getSimplifiedStageIndex(project.currentStage) + 1) >= 4 && (
-        <NetMeteringTab projectId={project._id} isTerminal={isTerminal} />
+      {/* Tab 5: Documents & Site Barcodes */}
+      {activeTab === 'documents' && activeWorkflowStep >= 5 && (
+        <div className="space-y-4">
+          <ProjectSitePhotosTab
+            projectId={project._id}
+            customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || project.customerId}
+            customerName={(project.customerId as any)?.name || (project.customerId as any)?.legalName}
+            projectCode={project.projectCode}
+            isTerminal={isTerminal || activeWorkflowStep > 5}
+          />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 5 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 5 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(5)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve Documents &amp; Move to Net Metering</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Tab 6: PM Surya Ghar Subsidy Claim */}
-      {activeTab === 'subsidy' && (
+      {/* Tab 6: Net Metering */}
+      {activeTab === 'net-metering' && activeWorkflowStep >= 6 && (
+        <div className="space-y-4">
+          <NetMeteringTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 6} />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 6 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 6 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(6)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve Net Metering &amp; Move to Final Payment</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 7: Final Payment */}
+      {activeTab === 'final-payment' && activeWorkflowStep >= 7 && (
+        <div className="space-y-4">
+          <ProjectCostingTab projectId={project._id} />
+          <div className="flex justify-end">
+            {activeWorkflowStep > 7 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <Lock className="w-3.5 h-3.5" /> Step 7 Completed &amp; Locked
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => handleApproveAndAdvanceStep(7)}
+                className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Approve Final Payment &amp; Move to Handover &amp; Subsidy</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 8: Handover & Subsidy */}
+      {activeTab === 'handover-subsidy' && activeWorkflowStep >= 8 && (
         <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
-      )}
-
-      {/* Tab 7: Project Costing & Margin */}
-      {activeTab === 'costing' && (
-        <ProjectCostingTab projectId={project._id} />
       )}
 
       {/* Project Status Modal */}
@@ -1998,6 +2204,17 @@ export const ProjectDetailPage: React.FC = () => {
                 {statusSubmitting ? 'Updating...' : 'Confirm'}
               </button>
             </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
@@ -2118,6 +2335,17 @@ export const ProjectDetailPage: React.FC = () => {
               </button>
             </div>
           </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -2180,6 +2408,17 @@ export const ProjectDetailPage: React.FC = () => {
                 {milestoneSubmitting ? 'Updating...' : 'Confirm'}
               </button>
             </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
@@ -2279,6 +2518,17 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
@@ -2391,6 +2641,17 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
@@ -2574,6 +2835,17 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('first-payment')}
+              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Next Stage: 1st Payment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
