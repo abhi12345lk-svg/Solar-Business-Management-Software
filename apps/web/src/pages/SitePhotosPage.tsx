@@ -2003,22 +2003,22 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                             </h2>
                           </div>
 
-                          {/* 4 Inspection Photos Stacked Vertically (Full-Width, One Big Picture Below Another, Exact Aspect Ratio) */}
-                          <div className="flex flex-col space-y-2.5">
+                          {/* 4 Inspection Photos in 2x2 A4 Grid */}
+                          <div className="grid grid-cols-2 gap-3">
                             {PHOTO_SLOT_CONFIGS.map((cfg, idx) => {
                               const slot = photoSlots[cfg.id];
                               return (
                                 <div
                                   key={cfg.id}
-                                  className="group relative w-full h-[228px] bg-slate-100/70 overflow-hidden border border-slate-300 rounded-xs flex items-center justify-center p-1"
+                                  className="group relative w-full h-[340px] bg-slate-100/70 overflow-hidden border border-slate-300 rounded-xs flex items-center justify-center p-1"
                                 >
                                   {slot.dataUrl ? (
                                     <img
                                       src={slot.dataUrl}
                                       alt={cfg.shortTitle}
-                                      className="max-h-[220px] max-w-full w-auto h-auto object-contain mx-auto block"
+                                      className="max-h-[330px] max-w-full w-auto h-auto object-contain mx-auto block"
                                       style={{
-                                        maxHeight: '220px',
+                                        maxHeight: '330px',
                                         maxWidth: '100%',
                                         width: 'auto',
                                         height: 'auto',

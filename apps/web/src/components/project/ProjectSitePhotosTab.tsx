@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Camera,
+  CheckCircle2,
   MapPin,
   Calendar,
   ExternalLink,
@@ -33,6 +34,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
   projectCode
 }) => {
   const [installation, setInstallation] = useState<any | null>(null);
+  const [vaultPhotos, setVaultPhotos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string; category: string } | null>(null);
@@ -58,6 +60,13 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
           setInstallation(detailRes?.data || detailRes);
         } else {
           setInstallation(null);
+        }
+
+        // Also fetch SITE_PHOTOS from Document Vault so photos uploaded in /site-photos or /documents sync here
+        if (customerId) {
+          const docsRes = await apiClient<any>(`/documents?customerId=${customerId}&limit=50`).catch(() => null);
+          const docList = Array.isArray(docsRes) ? docsRes : docsRes?.items || docsRes?.documents || [];
+          setVaultPhotos(docList.filter((d: any) => d.category === 'SITE_PHOTOS' && !d.isArchived));
         }
       } catch (err: any) {
         console.warn('Failed to load project statutory installation photos:', err);
@@ -123,7 +132,51 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
       )}
 
       {/* No Installation Photos Yet */}
-      {!installation || sitePhotos.length === 0 ? (
+      {(!installation || sitePhotos.length === 0) && vaultPhotos.length > 0 ? (
+        <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-100 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>Site Photos Uploaded in Document Vault ({vaultPhotos.length})</span>
+            </h4>
+            <a
+              href={`/site-photos?projectId=${projectId}&customerId=${customerId}`}
+              className="text-xs font-semibold text-emerald-700 hover:underline"
+            >
+              Open Site Photos Studio →
+            </a>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            {vaultPhotos.map((doc: any) => (
+              <div key={doc._id} className="p-2.5 rounded-lg bg-white dark:bg-card border border-emerald-200/80 text-xs flex items-center justify-between gap-2">
+                <span className="font-semibold text-foreground truncate">{doc.safeDisplayName || doc.originalFilename}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[10px] font-bold uppercase text-emerald-600">✓ Uploaded</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const res = await apiClient<{ downloadUrl: string; viewUrl?: string }>(
+                          `/documents/${doc._id}/access-url`
+                        );
+                        const targetUrl = res?.viewUrl || res?.downloadUrl;
+                        if (targetUrl) {
+                          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                        }
+                      } catch (err: any) {
+                        alert(err?.message || 'Failed to open document');
+                      }
+                    }}
+                    className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition cursor-pointer"
+                  >
+                    View
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : !installation || sitePhotos.length === 0 ? (
         <div className="bg-card border border-border/80 border-dashed rounded-xl p-8 sm:p-12 text-center space-y-4">
           <div className="w-14 h-14 mx-auto rounded-full bg-solar-500/10 text-solar-600 flex items-center justify-center">
             <Camera className="w-7 h-7" />

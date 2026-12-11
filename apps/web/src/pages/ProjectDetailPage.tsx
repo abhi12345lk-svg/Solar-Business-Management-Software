@@ -1144,6 +1144,8 @@ export const ProjectDetailPage: React.FC = () => {
                   <span>
                     {currentStageIndex === 0
                       ? 'Verify 1st Payment & Advance'
+                      : project.currentStage === 'STAGE_3_SITE_INSTALLATION'
+                      ? 'Advance to Documents & Net Metering'
                       : `Advance to ${FIVE_STAGES[currentStageIndex + 1]?.label}`}
                   </span>
                   <ChevronRight className="w-3.5 h-3.5" />

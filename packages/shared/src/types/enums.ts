@@ -776,12 +776,12 @@ export enum ServiceVisitStatus {
 
 export const CANONICAL_SOLAR_WORKFLOW = [
   { step: 1, key: 'DESIGN', label: 'Design & Approval', gate: 'Customer KYC, Site Survey, SLD & BOM' },
-  { step: 2, key: 'FIRST_PAYMENT', label: '1st Payment (70%)', gate: '70% Active Payment Allocation' },
+  { step: 2, key: 'FIRST_PAYMENT', label: '1st Payment', gate: '70% Active Payment Allocation' },
   { step: 3, key: 'DISPATCH', label: 'Material Dispatch', gate: 'BOM Stock & Dispatch Confirmation' },
   { step: 4, key: 'INSTALLATION', label: 'Site Installation', gate: 'Checklist, Photos & Barcodes' },
   { step: 5, key: 'DOCUMENTS', label: 'Documents', gate: 'Mandatory Project & DISCOM Docs Approved' },
   { step: 6, key: 'NET_METERING', label: 'Net Metering', gate: 'DISCOM Application & Meter Sync' },
-  { step: 7, key: 'FINAL_PAYMENT', label: 'Final Payment (30%)', gate: '100% Active Payment Allocation' },
+  { step: 7, key: 'FINAL_PAYMENT', label: 'Final Payment', gate: '100% Active Payment Allocation' },
   { step: 8, key: 'HANDOVER_SUBSIDY', label: 'Handover & Subsidy', gate: 'COD Sign-off & PM Surya Ghar Tracker' }
 ] as const;
 

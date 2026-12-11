@@ -190,7 +190,7 @@ export class ProjectService {
     // 0. Idempotency Check
     if (input.idempotencyKey && input.idempotencyKey.trim()) {
       const existing = await Project.findOne({ idempotencyKey: input.idempotencyKey.trim() })
-        .populate('customerId', 'customerCode name phone email')
+        .populate('customerId', 'customerCode name phone primaryPhone email')
         .populate('orderId', 'orderNumber status netTotalPaise');
       if (existing) {
         // Validate payload compatibility before returning idempotent record
@@ -347,12 +347,12 @@ export class ProjectService {
         let collisionMatch: any = null;
         if (input.idempotencyKey && input.idempotencyKey.trim()) {
           collisionMatch = await Project.findOne({ idempotencyKey: input.idempotencyKey.trim() })
-            .populate('customerId', 'customerCode name phone email')
+            .populate('customerId', 'customerCode name phone primaryPhone email')
             .populate('orderId', 'orderNumber status netTotalPaise');
         }
         if (!collisionMatch && orderId) {
           collisionMatch = await Project.findOne({ orderId })
-            .populate('customerId', 'customerCode name phone email')
+            .populate('customerId', 'customerCode name phone primaryPhone email')
             .populate('orderId', 'orderNumber status netTotalPaise');
         }
         if (collisionMatch) {
@@ -486,7 +486,7 @@ export class ProjectService {
 
     const [projects, total] = await Promise.all([
       Project.find(query)
-        .populate('customerId', 'customerCode name phone email')
+        .populate('customerId', 'customerCode name phone primaryPhone email')
         .populate('orderId', 'orderNumber status netTotalPaise')
         .populate('projectManagerId', 'firstName lastName email employeeCode')
         .populate('teamMemberIds', 'firstName lastName email employeeCode')
@@ -518,7 +518,7 @@ export class ProjectService {
     }
 
     const project = await Project.findById(id)
-      .populate('customerId', 'customerCode name phone email billingAddress gstin')
+      .populate('customerId', 'customerCode name phone primaryPhone email billingAddress gstin')
       .populate('orderId', 'orderNumber status netTotalPaise lineItems paymentMilestones')
       .populate('projectManagerId', 'firstName lastName email phone employeeCode')
       .populate('teamMemberIds', 'firstName lastName email phone employeeCode')

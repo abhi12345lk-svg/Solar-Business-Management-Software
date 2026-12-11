@@ -112,6 +112,7 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
 
   // Cancel Dispatch Modal State
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [inventoryStock, setInventoryStock] = useState<any[]>([]);
   const [dispatchToCancel, setDispatchToCancel] = useState<MaterialDispatchItem | null>(null);
   const [cancellationReason, setCancellationReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
@@ -139,11 +140,14 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
       setLoading(true);
       setError(null);
 
-      const [dispatchesRes, summaryRes, warehousesRes] = await Promise.all([
+      const [dispatchesRes, summaryRes, warehousesRes, invRes] = await Promise.all([
         apiClient<any>(`/dispatches?projectId=${projectId}`).catch(() => []),
         apiClient<any>(`/dispatches/projects/${projectId}/summary`).catch(() => ({ materialSummary: [] })),
-        apiClient<any>('/warehouses').catch(() => [])
+        apiClient<any>('/warehouses').catch(() => []),
+        apiClient<any>('/inventory/balances?limit=100').catch(() => [])
       ]);
+      const invList = Array.isArray(invRes) ? invRes : (invRes as any)?.balances || (invRes as any)?.items || [];
+      setInventoryStock(invList);
 
       const dispatchesList = Array.isArray(dispatchesRes)
         ? dispatchesRes
@@ -757,11 +761,33 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                           className="w-full text-xs rounded border bg-background px-2.5 py-1.5 text-foreground"
                         >
                           <option value="">Select Product...</option>
-                          {summary.map(s => (
-                            <option key={s.productId} value={s.productId}>
-                              {s.name} ({s.sku}) — {s.remainingQuantity} remaining
-                            </option>
-                          ))}
+                          {summary.length > 0 && (
+                            <optgroup label="Project BOM Items">
+                              {summary.map(s => (
+                                <option key={s.productId} value={s.productId}>
+                                  {s.name} ({s.sku}) — {s.remainingQuantity} remaining
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                          {inventoryStock.length > 0 && (
+                            <optgroup label="Warehouse Inventory Stock">
+                              {inventoryStock
+                                .filter((b: any) => {
+                                  const pid = b.productId?._id || b.productId;
+                                  return pid && (b.availableQuantity ?? 0) > 0 && !summary.some(s => s.productId === pid);
+                                })
+                                .map((b: any) => {
+                                  const p = b.productId || {};
+                                  const pid = p._id || b.productId;
+                                  return (
+                                    <option key={pid} value={pid}>
+                                      {p.name || 'Solar Item'} ({p.sku || 'SKU'}) — {b.availableQuantity} in stock
+                                    </option>
+                                  );
+                                })}
+                            </optgroup>
+                          )}
                         </select>
                       </div>
 

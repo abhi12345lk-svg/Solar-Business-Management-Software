@@ -168,8 +168,8 @@ export class InstallationService {
 
     // 1. Synchronize Customer lifecycle status
     try {
-      if (customer.status !== 'Completed / Active') {
-        customer.status = 'Site Work in Progress';
+      if (customer.status !== 'ACTIVE' && customer.status !== 'INACTIVE') {
+        customer.status = 'ACTIVE';
         await customer.save();
       }
     } catch (custErr) {
