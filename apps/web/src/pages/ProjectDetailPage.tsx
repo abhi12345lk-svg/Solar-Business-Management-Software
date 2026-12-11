@@ -2051,17 +2051,21 @@ export const ProjectDetailPage: React.FC = () => {
                   className="w-full text-sm rounded-lg border bg-background px-3 py-2 text-foreground"
                 >
                   {[
-                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '1. Design & Approval' },
-                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment' },
-                    { key: 'STAGE_2_MATERIAL_DISPATCH', label: '3. Material Dispatch' },
-                    { key: 'STAGE_3_SITE_INSTALLATION', label: '4. Site Installation' },
-                    { key: 'STAGE_3_SITE_INSTALLATION', label: '5. Documents' },
-                    { key: 'STAGE_4_NET_METER_SYNC', label: '6. Net Metering' },
-                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment' },
-                    { key: 'STAGE_5_HANDOVER_COMMISSIONING', label: '8. Handover & Subsidy' }
+                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '1. Design & Approval', epcIdx: 0 },
+                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment', epcIdx: 0 },
+                    { key: 'STAGE_2_MATERIAL_DISPATCH', label: '3. Material Dispatch', epcIdx: 1 },
+                    { key: 'STAGE_3_SITE_INSTALLATION', label: '4. Site Installation', epcIdx: 2 },
+                    { key: 'STAGE_3_SITE_INSTALLATION', label: '5. Documents', epcIdx: 2 },
+                    { key: 'STAGE_4_NET_METER_SYNC', label: '6. Net Metering', epcIdx: 3 },
+                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment', epcIdx: 3 },
+                    { key: 'STAGE_5_HANDOVER_COMMISSIONING', label: '8. Handover & Subsidy', epcIdx: 4 }
                   ].map((s, idx) => (
-                    <option key={`${s.key}-${idx}`} value={s.key}>
-                      {s.label}
+                    <option
+                      key={`${s.key}-${idx}`}
+                      value={s.key}
+                      disabled={s.epcIdx > currentStageIndex + 1}
+                    >
+                      {s.epcIdx > currentStageIndex + 1 ? `${s.label} 🔒` : s.label}
                     </option>
                   ))}
                 </select>
