@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Project Detail Page
+ * Rarebox Solar Business Management Software — Project Detail Page
  *
  * Operational management view for solar installation projects:
  * - 10-stage visual progression tracker
@@ -190,7 +190,7 @@ export const FIVE_STAGES = [
     key: 'STAGE_5_HANDOVER_COMMISSIONING',
     step: 5,
     label: 'Final Payment & Handover',
-    fullName: 'Stage 5: Final Payment (30%) & Handover & COD',
+    fullName: 'Stage 5: Final Payment & Handover & COD',
     targetTab: 'subsidy' as const,
     description: 'Plant energization, Joint Commissioning Report (JCR) sign-off & PM Surya Ghar subsidy claim'
   }
@@ -1143,7 +1143,7 @@ export const ProjectDetailPage: React.FC = () => {
                 >
                   <span>
                     {currentStageIndex === 0
-                      ? 'Verify 70% Payment & Advance'
+                      ? 'Verify 1st Payment & Advance'
                       : `Advance to ${FIVE_STAGES[currentStageIndex + 1]?.label}`}
                   </span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -2050,12 +2050,12 @@ export const ProjectDetailPage: React.FC = () => {
                 >
                   {[
                     { key: 'STAGE_1_DESIGN_ENGINEERING', label: '1. Design & Approval' },
-                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment (70%)' },
+                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment' },
                     { key: 'STAGE_2_MATERIAL_DISPATCH', label: '3. Material Dispatch' },
                     { key: 'STAGE_3_SITE_INSTALLATION', label: '4. Site Installation' },
                     { key: 'STAGE_3_SITE_INSTALLATION', label: '5. Documents' },
                     { key: 'STAGE_4_NET_METER_SYNC', label: '6. Net Metering' },
-                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment (30%)' },
+                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment' },
                     { key: 'STAGE_5_HANDOVER_COMMISSIONING', label: '8. Handover & Subsidy' }
                   ].map((s, idx) => (
                     <option key={`${s.key}-${idx}`} value={s.key}>

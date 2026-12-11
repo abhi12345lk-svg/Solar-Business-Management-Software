@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Subsidy Project Tab
+ * Rarebox Solar Business Management Software — Subsidy Project Tab
  *
  * Implements government subsidy tracking within a project:
  * - Scheme identification (PM Surya Ghar Muft Bijli Yojana, State Subsidies)

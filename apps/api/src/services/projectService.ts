@@ -984,10 +984,9 @@ export class ProjectService {
         ]);
         const allocatedPaise = allocAgg[0]?.total || 0;
         const requiredAdvancePaise = Math.round(order.netTotalPaise * 0.70);
-        if (allocatedPaise < requiredAdvancePaise) {
-          const remainingAdvancePaise = requiredAdvancePaise - allocatedPaise;
+        if (allocatedPaise <= 0) {
           throw AppError.businessRule(
-            `Cannot advance to Stage 2 (Material Dispatch): 70% Advance Payment required (₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; remaining advance due: ₹${(remainingAdvancePaise / 100).toLocaleString('en-IN')}.`
+            `Cannot advance to Stage 2 (Material Dispatch): At least an initial 1st Payment is required (70% target: ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}).`
           );
         }
 

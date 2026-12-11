@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Vendor Invoices & Accounts Payable Screen
+ * Rarebox Solar ERP — Vendor Invoices & Accounts Payable Screen
  *
  * Dedicated Supplier Outflow Workflow (Khareedari & Supplier Payout):
  * - Step 2 of the Solar Financial Cycle (Panels, Inverters, Structures, BOS purchase)

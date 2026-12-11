@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Customer Payments & Milestone Collections Ledger
+ * Rarebox Solar ERP — Customer Payments & Milestone Collections Ledger
  *
  * Streamlined Solar EPC accounts workflow:
  * - Clean standard 3-Stage Milestone billing (Booking Advance 20%, Pre-Dispatch 70%, Commissioning 10%)
@@ -1540,15 +1540,33 @@ export const PaymentsPage: React.FC = () => {
                     <div>
                       <label className="block font-semibold mb-1 text-foreground">Payment Mode</label>
                       <select
-                        value={recordForm.paymentMethod}
-                        onChange={e => setRecordForm(prev => ({ ...prev, paymentMethod: e.target.value }))}
+                        value={
+                          recordForm.paymentMethod === 'BANK_TRANSFER' && recordForm.notes?.includes('IndusInd')
+                            ? 'INDUSIND_BANK'
+                            : recordForm.paymentMethod === 'BANK_TRANSFER'
+                            ? 'HDFC_BANK'
+                            : recordForm.paymentMethod === 'CASH'
+                            ? 'CASH'
+                            : 'OTHER'
+                        }
+                        onChange={e => {
+                          const v = e.target.value;
+                          if (v === 'HDFC_BANK') {
+                            setRecordForm(prev => ({ ...prev, paymentMethod: 'BANK_TRANSFER', notes: 'HDFC Bank' }));
+                          } else if (v === 'INDUSIND_BANK') {
+                            setRecordForm(prev => ({ ...prev, paymentMethod: 'BANK_TRANSFER', notes: 'IndusInd Bank' }));
+                          } else if (v === 'CASH') {
+                            setRecordForm(prev => ({ ...prev, paymentMethod: 'CASH', notes: '' }));
+                          } else {
+                            setRecordForm(prev => ({ ...prev, paymentMethod: 'UPI', notes: 'Other' }));
+                          }
+                        }}
                         className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
                       >
-                        <option value="BANK_TRANSFER">Bank Transfer (NEFT / RTGS / IMPS)</option>
-                        <option value="UPI">UPI</option>
-                        <option value="CHEQUE">Cheque</option>
-                        <option value="CASH">Cash Voucher</option>
-                        <option value="PAYMENT_GATEWAY">Online Gateway</option>
+                        <option value="HDFC_BANK">HDFC Bank</option>
+                        <option value="INDUSIND_BANK">IndusInd Bank</option>
+                        <option value="CASH">Cash</option>
+                        <option value="OTHER">Other</option>
                       </select>
                     </div>
 

@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Net Metering Project Tab
+ * Rarebox Solar Business Management Software — Net Metering Project Tab
  *
  * Provides end-to-end utility interconnection tracking within a project:
  * - Application lifecycle statuses (DRAFT -> READY_TO_SUBMIT -> SUBMITTED -> APPROVED)

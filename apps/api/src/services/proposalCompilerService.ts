@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Proposal Compiler Service
+ * Rarebox Solar Business Management Software — Proposal Compiler Service
  *
  * Compiles server-side validated proposal documents from persisted quotation snapshots,
  * embedding company insignia, bill of materials, integer paise tax breakdowns,
@@ -120,7 +120,7 @@ export class ProposalCompilerService {
   <table class="header-table">
     <tr>
       <td style="vertical-align: top;">
-        <h1 style="margin: 0; color: #0f172a; font-size: 24px; font-weight: 800;">INS SOLAR</h1>
+        <h1 style="margin: 0; color: #0f172a; font-size: 24px; font-weight: 800;">RAREBOX SOLAR</h1>
         <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
           ${companyName}<br />
           ${companyAddress}<br />

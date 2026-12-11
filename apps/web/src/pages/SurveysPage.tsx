@@ -555,7 +555,7 @@ export const SurveysPage: React.FC = () => {
                         className="inline-flex items-center font-bold text-xs text-foreground bg-secondary hover:bg-secondary/80 px-3 py-1.5 rounded-md border border-border transition cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 mr-1 text-solar-500" />
-                        <span>Audit Details</span>
+                        <span>Audit</span>
                         {Boolean(srv.photos && srv.photos.length > 0) && (
                           <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-solar-500/15 text-solar-700 dark:text-solar-300 font-bold">
                             {srv.photos.length}
@@ -580,15 +580,15 @@ export const SurveysPage: React.FC = () => {
               <table className="w-full text-left text-sm">
                 <thead className="bg-secondary/40 border-b text-muted-foreground font-semibold">
                   <tr>
-                    <th className="py-3 px-4">Survey ID</th>
-                    <th className="py-3 px-4">Customer / Lead</th>
-                    <th className="py-3 px-4">Site Location</th>
-                    <th className="py-3 px-4">Roof Type</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Usable Area</th>
-                    <th className="py-3 px-4 whitespace-nowrap">Load / Phase</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Proposed</th>
-                    <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3 px-3">Survey ID</th>
+                    <th className="py-3 px-3">Customer / Lead</th>
+                    <th className="py-3 px-3">Site Location</th>
+                    <th className="py-3 px-3">Roof Type</th>
+                    <th className="py-3 px-3 text-right whitespace-nowrap">Usable Area</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Load / Phase</th>
+                    <th className="py-3 px-3 text-right whitespace-nowrap">Proposed</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Status</th>
+                    <th className="py-3 px-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -599,7 +599,7 @@ export const SurveysPage: React.FC = () => {
                         : srv.leadId;
                     return (
                       <tr key={srv.id} className="hover:bg-muted/40 transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold">
+                        <td className="py-3 px-3 font-mono font-bold">
                           <button
                             type="button"
                             onClick={() => setActiveSurvey(srv)}
@@ -608,7 +608,7 @@ export const SurveysPage: React.FC = () => {
                             {srv.surveyNumber}
                           </button>
                         </td>
-                        <td className="py-3 px-4 font-medium text-foreground">
+                        <td className="py-3 px-3 font-medium text-foreground whitespace-nowrap">
                           {leadIdStr ? (
                             <Link
                               to={`/leads/${leadIdStr}`}
@@ -625,17 +625,17 @@ export const SurveysPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-muted-foreground">
+                        <td className="py-3 px-3 text-muted-foreground">
                           {srv.siteAddress.city}, {srv.siteAddress.state}
                         </td>
-                        <td className="py-3 px-4 font-medium text-foreground whitespace-nowrap">{srv.roofType}</td>
-                        <td className="py-3 px-4 font-medium font-mono tabular-nums text-right text-foreground whitespace-nowrap">
+                        <td className="py-3 px-3 font-medium text-foreground whitespace-nowrap">{srv.roofType}</td>
+                        <td className="py-3 px-3 font-medium font-mono tabular-nums text-right text-foreground whitespace-nowrap">
                           {srv.usableRoofAreaSqFt} sq.ft
                         </td>
-                        <td className="py-3 px-4 text-muted-foreground whitespace-nowrap font-mono tabular-nums">
+                        <td className="py-3 px-3 text-muted-foreground whitespace-nowrap font-mono tabular-nums">
                           {srv.sanctionedLoadKw} kW ({srv.connectionPhase})
                         </td>
-                        <td className="py-3 px-4 font-semibold text-right font-mono tabular-nums text-foreground whitespace-nowrap">
+                        <td className="py-3 px-3 font-semibold text-right font-mono tabular-nums text-foreground whitespace-nowrap">
                           {srv.proposedCapacityKw ? `${srv.proposedCapacityKw} kWp` : '5 kWp'}
                           {Boolean(
                             srv.proposedCapacityKw &&
@@ -647,7 +647,7 @@ export const SurveysPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-3">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(
                               srv.status
@@ -656,14 +656,14 @@ export const SurveysPage: React.FC = () => {
                             {srv.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-3 text-right">
                           <div className="inline-flex items-center space-x-1.5">
                             <button
                               onClick={() => setActiveSurvey(srv)}
-                              className="inline-flex items-center text-xs font-semibold text-foreground hover:text-solar-600 bg-secondary hover:bg-secondary/80 px-2.5 py-1.5 rounded-md border border-border transition cursor-pointer"
+                              className="inline-flex items-center text-xs font-semibold text-foreground hover:text-solar-600 bg-secondary hover:bg-secondary/80 px-3 py-1.5 rounded-md border border-border transition cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5 mr-1 text-solar-500" />
-                              <span>Audit Details</span>
+                              <span>Audit</span>
                               {Boolean(srv.photos && srv.photos.length > 0) && (
                                 <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-solar-500/15 text-solar-700 dark:text-solar-300 font-bold">
                                   {srv.photos.length}
@@ -672,7 +672,7 @@ export const SurveysPage: React.FC = () => {
                             </button>
                             <Link
                               to={`/quotations?leadId=${(srv as any).leadId?._id || srv.leadId || ''}&customerId=${(srv as any).customerId?._id || (srv as any).customerId || ''}&capacity=${srv.proposedCapacityKw || 5}&action=new`}
-                              className="inline-flex items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-md border border-emerald-500/30 transition cursor-pointer"
+                              className="inline-flex items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md border border-emerald-500/30 transition cursor-pointer"
                               title="Proceed to Quotation Proposal"
                             >
                               <FileText className="w-3.5 h-3.5 mr-1" />
@@ -1067,7 +1067,7 @@ export const SurveysPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-lg"
+                  className="px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-lg"
                 >
                   Cancel
                 </button>
@@ -1475,7 +1475,7 @@ export const SurveysPage: React.FC = () => {
                         setPhotoPreviewUrl(null);
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
-                      className="px-2.5 py-1 text-xs text-destructive hover:bg-destructive/10 rounded-lg transition font-medium"
+                      className="px-3 py-1 text-xs text-destructive hover:bg-destructive/10 rounded-lg transition font-medium"
                     >
                       Remove
                     </button>
@@ -1549,7 +1549,7 @@ export const SurveysPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={attachingPhoto || !photoPreviewUrl}
-                    className="px-4 py-2 text-xs font-semibold bg-solar-600 text-white rounded-lg hover:bg-solar-700 shadow-sm disabled:opacity-50 flex items-center space-x-1.5"
+                    className="px-3 py-2 text-xs font-semibold bg-solar-600 text-white rounded-lg hover:bg-solar-700 shadow-sm disabled:opacity-50 flex items-center space-x-1.5"
                   >
                     {attachingPhoto ? (
                       <>
@@ -1571,13 +1571,13 @@ export const SurveysPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSurvey(null)}
-                className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary rounded-lg transition cursor-pointer"
+                className="px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary rounded-lg transition cursor-pointer"
               >
                 Close
               </button>
               <Link
                 to={`/quotations?leadId=${(activeSurvey as any).leadId?._id || activeSurvey.leadId || ''}&customerId=${(activeSurvey as any).customerId?._id || (activeSurvey as any).customerId || ''}&capacity=${activeSurvey.proposedCapacityKw || 5}&action=new`}
-                className="px-4 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer"
+                className="px-3 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Create Quotation Proposal →</span>

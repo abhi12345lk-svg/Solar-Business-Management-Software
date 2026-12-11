@@ -147,6 +147,7 @@ const INSTALLER_PANEL_SECTIONS: NavSection[] = [
   {
     title: 'Field Operations',
     items: [
+      { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
       { to: '/projects', label: 'Assigned Projects', icon: FolderKanban, permission: 'project:read' },
       { to: '/site-photos', label: 'Site Photos & Barcodes', icon: Camera, permission: 'installation:read' },
       { to: '/service?tab=visits', label: 'Field Service Visits', icon: Wrench, permission: 'service:ticket_read' }
@@ -387,6 +388,14 @@ export const AppLayout: React.FC = () => {
 
       {/* Navigation Sections */}
       <nav
+        ref={el => {
+          if (el) {
+            const activeEl = el.querySelector('[aria-current="page"]');
+            if (activeEl) {
+              activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          }
+        }}
         className={`flex-1 overflow-y-auto ${isCollapsed ? 'px-2' : 'px-3'} py-1 space-y-2.5 scrollbar-thin scrollbar-thumb-muted-foreground/20`}
       >
         {currentSections.map((section, idx) => (

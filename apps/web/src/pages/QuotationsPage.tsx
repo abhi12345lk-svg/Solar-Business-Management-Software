@@ -79,15 +79,22 @@ export const QuotationsPage: React.FC = () => {
   const [leadId, setLeadId] = useState('');
   const [topology, setTopology] = useState<SolarTopology>(SolarTopology.ON_GRID);
   const [capacityKwp, setCapacityKwp] = useState('10.0');
-  const [panelDesc, setPanelDesc] = useState('550Wp Mono Perc Solar Module');
-  const [panelQty, setPanelQty] = useState('19');
+  const [panelDesc, setPanelDesc] = useState('Waaree 580-590Wp Solar PV Module');
+  const [panelQty, setPanelQty] = useState('17');
   const [panelRateRs, setPanelRateRs] = useState('14500'); // in Rupees
-  const [inverterDesc, setInverterDesc] = useState('8kW On-Grid Solar Inverter');
+  const [inverterDesc, setInverterDesc] = useState('10kW On-Grid Solar Inverter');
   const [inverterQty, setInverterQty] = useState('1');
   const [inverterRateRs, setInverterRateRs] = useState('65000');
+
+  useEffect(() => {
+    const cap = parseFloat(capacityKwp);
+    if (!isNaN(cap) && cap > 0) {
+      setPanelQty(String(Math.max(1, Math.round((cap * 1000) / 585))));
+      setInverterDesc(`${Math.ceil(cap)}kW On-Grid Solar Inverter`);
+    }
+  }, [capacityKwp]);
   const [additionalDiscountRs, setAdditionalDiscountRs] = useState('0');
   const [totalProjectCostRs, setTotalProjectCostRs] = useState('');
-  const [targetTotalRs, setTargetTotalRs] = useState('');
   const [validDays, setValidDays] = useState('15');
 
   const [searchParams] = useSearchParams();
@@ -1030,49 +1037,6 @@ export const QuotationsPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Quick Package Price Auto-Adjust */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-muted/40 border border-border text-xs">
-                  <div>
-                    <span className="font-semibold text-foreground block">
-                      Target Package Price (₹)
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      Auto-adjusts item unit rates to match your final package quote
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="1"
-                      placeholder="e.g. 100000"
-                      value={targetTotalRs}
-                      onChange={e => setTargetTotalRs(e.target.value)}
-                      className="w-36 px-3 py-1.5 text-xs bg-background border border-input rounded-lg font-mono font-bold"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const total = parseFloat(targetTotalRs);
-                        const pQty = Math.max(1, parseInt(panelQty, 10) || 1);
-                        const iQty = Math.max(1, parseInt(inverterQty, 10) || 1);
-                        if (!total || total <= 0) return;
-                        // Back-calculate base rates so Final Total (including 12% & 18% GST) equals target total
-                        const panelGrossTarget = total * 0.7;
-                        const newPanelRate = Math.round((panelGrossTarget / 1.12) / pQty);
-                        const actualPanelGross = newPanelRate * pQty * 1.12;
-                        const remainingGross = Math.max(0, total - actualPanelGross);
-                        const newInvRate = Math.max(0, Math.round((remainingGross / 1.18) / iQty));
-                        setPanelRateRs(String(newPanelRate));
-                        setInverterRateRs(String(newInvRate));
-                        setAdditionalDiscountRs('0');
-                      }}
-                      className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-semibold cursor-pointer shadow-sm"
-                    >
-                      Apply Package Rate
-                    </button>
-                  </div>
-                </div>
-
                 {/* 3. Items Pricing Table */}
                 <div className="border border-border rounded-xl overflow-hidden bg-card">
                   <table className="w-full text-left border-collapse text-xs">
@@ -1235,23 +1199,33 @@ export const QuotationsPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center space-x-3 text-xs font-medium">
-                    <span className="text-muted-foreground">
-                      Subtotal: <strong className="font-mono text-foreground">₹{grossSubtotal.toLocaleString('en-IN')}</strong>
-                    </span>
-                    <span className="text-muted-foreground">
-                      GST: <strong className="font-mono text-foreground">+₹{totalTax.toLocaleString('en-IN')}</strong>
-                    </span>
-                    {discountVal > 0 && (
-                      <span className="text-emerald-600">
-                        Discount: <strong className="font-mono">-₹{discountVal.toLocaleString('en-IN')}</strong>
-                      </span>
-                    )}
-                    <div className="pl-3 border-l border-border flex items-baseline space-x-1">
-                      <span className="text-xs text-muted-foreground">Final Total:</span>
-                      <span className="text-base font-black text-solar-600 font-mono">
-                        ₹{netEstimatedTotal.toLocaleString('en-IN')}
-                      </span>
-                    </div>
+                    {(() => {
+                      const autoTotal = Number(totalProjectCostRs) || 0;
+                      const displaySubtotal = autoTotal > 0 ? Math.round(autoTotal / 1.089) : grossSubtotal;
+                      const displayGst = autoTotal > 0 ? autoTotal - displaySubtotal : totalTax;
+                      const displayFinal = autoTotal > 0 ? Math.max(0, autoTotal - discountVal) : netEstimatedTotal;
+                      return (
+                        <>
+                          <span className="text-muted-foreground">
+                            Subtotal: <strong className="font-mono text-foreground">₹{displaySubtotal.toLocaleString('en-IN')}</strong>
+                          </span>
+                          <span className="text-muted-foreground">
+                            GST: <strong className="font-mono text-foreground">+₹{displayGst.toLocaleString('en-IN')}</strong>
+                          </span>
+                          {discountVal > 0 && (
+                            <span className="text-emerald-600">
+                              Discount: <strong className="font-mono">-₹{discountVal.toLocaleString('en-IN')}</strong>
+                            </span>
+                          )}
+                          <div className="pl-3 border-l border-border flex items-baseline space-x-1">
+                            <span className="text-xs text-muted-foreground">Final Total:</span>
+                            <span className="text-base font-black text-solar-600 font-mono">
+                              ₹{displayFinal.toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
 

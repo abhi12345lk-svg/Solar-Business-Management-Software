@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 5A Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 5A Web Frontend Tests
  *
  * Validates OrdersPage, OrderDetailPage, and InventoryPage rendering,
  * real API integration, reservation badges, and action modal triggers.

@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Accounts Panel Dashboard (Financial & Billing Workspace)
+ * Rarebox Solar ERP — Accounts Panel Dashboard (Financial & Billing Workspace)
  * Strictly mapped to the actual operational modules of the Accounts Panel:
  * 1. Customer Billing & Milestone Inflow (/payments)
  * 2. Govt Subsidy DBT Inflow (/subsidies)

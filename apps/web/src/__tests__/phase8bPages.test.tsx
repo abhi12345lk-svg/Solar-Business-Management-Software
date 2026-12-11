@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 8B Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 8B Web Frontend Tests
  *
  * Tests for Expense Management, Project Costing & Profitability:
  * - Expenses register with KPI metric cards, filters, and atomic EXP numbers

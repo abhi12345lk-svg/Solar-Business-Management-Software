@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Service Complaints Register Page
+ * Rarebox Solar Business Management Software — Service Complaints Register Page
  *
  * Enterprise register for break-fix tickets, customer complaints, and SLA tracking:
  * - Status pipeline: OPEN -> TRIAGED -> ASSIGNED -> VISIT_SCHEDULED -> IN_PROGRESS -> RESOLVED -> CLOSED

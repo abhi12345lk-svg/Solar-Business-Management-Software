@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Customer Service Portal Page
+ * Rarebox Solar Business Management Software — Customer Service Portal Page
  *
  * Self-service portal view for solar plant owners:
  * - Register break-fix complaints and track resolution progress in real time

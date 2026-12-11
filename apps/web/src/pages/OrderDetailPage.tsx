@@ -1,5 +1,5 @@
-﻿/**
- * INS Solar Business Management Software — Sales Order Detail
+/**
+ * Rarebox Solar Business Management Software — Sales Order Detail
  *
  * Displays authoritative snapshot of agreed commercial scope, financial totals,
  * payment milestones, stock reservation management, and coordinated cancellation controls.
@@ -448,33 +448,31 @@ export const OrderDetailPage: React.FC = () => {
               {[
                 {
                   step: 1,
-                  label: '1. Design & Approval',
-                  done: isProjectLaunched,
-                  active: !isProjectLaunched
+                  label: '1. Order Confirmed',
+                  done: true,
+                  active: false
                 },
                 {
                   step: 2,
-                  label: '2. Material Dispatch (70% Gate)',
+                  label: Boolean(receivables?.advanceCleared)
+                    ? '2. 1st Payment (70% ✓)'
+                    : isAdvancePaid
+                    ? `2. 1st Payment (Partial: ₹${Math.round((receivables?.advancePaidPaise ?? receivables?.advanceReceivedPaise ?? 0) / 100).toLocaleString('en-IN')})`
+                    : '2. 1st Payment (70% Pending)',
                   done: Boolean(receivables?.advanceCleared ?? isAdvancePaid),
-                  active: isProjectLaunched && !(receivables?.advanceCleared ?? isAdvancePaid)
+                  active: !(receivables?.advanceCleared ?? isAdvancePaid)
                 },
                 {
                   step: 3,
-                  label: '3. Site Installation',
-                  done: isCommissioned,
-                  active: false
+                  label: '3. EPC Project Launched',
+                  done: isProjectLaunched,
+                  active: Boolean(receivables?.advanceCleared ?? isAdvancePaid) && !isProjectLaunched
                 },
                 {
                   step: 4,
-                  label: '4. DISCOM Net Meter',
-                  done: isCommissioned,
-                  active: false
-                },
-                {
-                  step: 5,
-                  label: '5. Handover & COD (100% Gate)',
+                  label: '4. Final Payment (30%) & Settled',
                   done: isCommissioned && Boolean(receivables?.finalCleared),
-                  active: isProjectLaunched && !isCommissioned
+                  active: isProjectLaunched && !Boolean(receivables?.finalCleared)
                 }
               ].map((s, idx, arr) => (
                 <React.Fragment key={s.step}>
@@ -516,14 +514,16 @@ export const OrderDetailPage: React.FC = () => {
 
               return (
                 <div className="pt-2 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-secondary/30 -mx-4 -mb-4 sm:-mx-5 sm:-mb-5 p-3 sm:px-5 rounded-b-2xl">
-                  {!isAdvancePaid ? (
+                  {!(receivables?.advanceCleared ?? isAdvancePaid) ? (
                     <>
                       <div className="flex items-center gap-2.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-solar-500 animate-pulse shrink-0" />
                         <div className="text-xs">
                           <span className="font-bold text-foreground block">Next Recommended Step (Accounts):</span>
                           <span className="text-muted-foreground text-[11px]">
-                            Awaiting Advance Payment (70%, ₹{m1AmountRupees.toLocaleString('en-IN')}) in Accounts &amp; Finance before Material Dispatch.
+                            {isAdvancePaid
+                              ? `Partial Advance Received: ₹${Math.round((receivables?.advancePaidPaise ?? receivables?.advanceReceivedPaise ?? 0) / 100).toLocaleString('en-IN')} of ₹${m1AmountRupees.toLocaleString('en-IN')} (Remaining ₹${Math.max(0, m1AmountRupees - Math.round((receivables?.advancePaidPaise ?? receivables?.advanceReceivedPaise ?? 0) / 100)).toLocaleString('en-IN')} needed for 70% Dispatch Gate).`
+                              : `Awaiting Advance Payment (70%, ₹${m1AmountRupees.toLocaleString('en-IN')}) in Accounts & Finance before Material Dispatch.`}
                           </span>
                         </div>
                       </div>

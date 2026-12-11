@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Unified Role-Based Dashboard Header
+ * Rarebox Solar ERP — Unified Role-Based Dashboard Header
  * Provides contextual role identity, multi-panel executive view switching (for Admins),
  * and standard date range filtering.
  */

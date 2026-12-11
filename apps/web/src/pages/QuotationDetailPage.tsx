@@ -839,13 +839,13 @@ export const QuotationDetailPage: React.FC = () => {
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground">
-                    <th className="py-2 font-medium">Type</th>
-                    <th className="py-2 font-medium">Description</th>
-                    <th className="py-2 font-medium text-center">Qty</th>
-                    <th className="py-2 font-medium text-right">Unit Rate (₹)</th>
-                    <th className="py-2 font-medium text-right">GST %</th>
-                    <th className="py-2 font-medium text-right">Taxable (₹)</th>
-                    <th className="py-2 font-medium text-right">Total (₹)</th>
+                    <th className="py-2 px-3 font-medium whitespace-nowrap">Type</th>
+                    <th className="py-2 px-3 font-medium">Description</th>
+                    <th className="py-2 px-3 font-medium text-center whitespace-nowrap">Qty</th>
+                    <th className="py-2 px-3 font-medium text-right whitespace-nowrap">Unit Rate (₹)</th>
+                    <th className="py-2 px-3 font-medium text-right whitespace-nowrap">GST %</th>
+                    <th className="py-2 px-3 font-medium text-right whitespace-nowrap">Taxable (₹)</th>
+                    <th className="py-2 px-3 font-medium text-right whitespace-nowrap">Total (₹)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -862,16 +862,16 @@ export const QuotationDetailPage: React.FC = () => {
 
                     return (
                       <tr key={idx} className="hover:bg-muted/30">
-                        <td className="py-2">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span className="px-1.5 py-0.5 rounded text-[10px] bg-secondary text-secondary-foreground font-medium">
                             {item.itemType}
                           </span>
                         </td>
-                        <td className="py-2 font-medium text-foreground">{item.description}</td>
-                        <td className="py-2 text-center text-muted-foreground">
+                        <td className="py-2.5 px-3 font-medium text-foreground">{item.description}</td>
+                        <td className="py-2.5 px-3 text-center text-muted-foreground whitespace-nowrap">
                           {item.quantity} {item.unit}
                         </td>
-                        <td className="py-2 text-right font-mono text-muted-foreground">
+                        <td className="py-2.5 px-3 text-right font-mono text-muted-foreground whitespace-nowrap">
                           ₹{rate}
                         </td>
                         <td className="py-2 text-right text-muted-foreground">{gstPercent}%</td>

@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Annual Maintenance Contracts (AMC) Page
+ * Rarebox Solar Business Management Software — Annual Maintenance Contracts (AMC) Page
  *
  * Enterprise register for operations & maintenance agreements:
  * - Contract lifecycle: DRAFT -> PENDING_APPROVAL -> ACTIVE -> EXPIRED / RENEWED / CANCELLED

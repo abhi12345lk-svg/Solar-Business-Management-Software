@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Project Site Photos Tab
+ * Rarebox Solar Business Management Software — Project Site Photos Tab
  *
  * Displays statutory DISCOM / PM Surya Ghar consumer-verified inspection photos,
  * GPS geotags, equipment barcodes, and technical manuals directly within the Project detail view.

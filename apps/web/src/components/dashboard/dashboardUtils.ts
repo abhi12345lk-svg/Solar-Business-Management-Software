@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Role-Based Dashboard Utility Helpers
+ * Rarebox Solar ERP — Role-Based Dashboard Utility Helpers
  * High-precision financial formatters, date boundary filters, and statistical aggregators.
  */
 

@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Unified Role-Based Dashboard Page
+ * Rarebox Solar ERP — Unified Role-Based Dashboard Page
  * Automatically detects user role & departmental responsibility:
  * - Admin Panel (SUPERADMIN / ADMIN) -> Central Management Control Room
  * - Sales Panel (SALES_EXECUTIVE / SURVEYOR) -> CRM & Commercial Workspace

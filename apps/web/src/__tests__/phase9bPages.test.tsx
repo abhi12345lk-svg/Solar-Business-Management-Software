@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 9B Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 9B Frontend Tests
  *
  * Tests for Employee/Team, Unified Tasks & Document Management interfaces:
  * - Employee Directory & Workload dashboard with department filters

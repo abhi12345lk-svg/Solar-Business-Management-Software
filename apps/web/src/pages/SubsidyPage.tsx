@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Subsidy Registry Page
+ * Rarebox Solar Business Management Software — Subsidy Registry Page
  *
  * Accounts & Financial ledger for Government Solar Subsidies (PM Surya Ghar Muft Bijli Yojana & State Subsidies):
  * - Clean financial summary in INR (Total Claims, In-Process, Sanctioned, DBT Credited)

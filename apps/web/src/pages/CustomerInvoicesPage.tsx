@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Customer GST Tax Invoices Screen
+ * Rarebox Solar Business Management Software — Customer GST Tax Invoices Screen
  *
  * Implements Indian GST statutory compliance:
  * - Sequential numbering (INV-YYYY-NNNNN)
@@ -1012,7 +1012,7 @@ export function CustomerInvoicesPage() {
                       Bank Details for Direct RTGS / NEFT:
                     </span>
                     <p><span className="text-slate-600">Bank Name:</span> <span className="font-bold">HDFC Bank Limited</span></p>
-                    <p><span className="text-slate-600">Account Name:</span> <span className="font-bold">INS Solar Private Limited</span></p>
+                    <p><span className="text-slate-600">Account Name:</span> <span className="font-bold">Rarebox Solar Private Limited</span></p>
                     <p><span className="text-slate-600">Account Number:</span> <span className="font-mono font-bold">50200088991122</span></p>
                     <p><span className="text-slate-600">IFSC Code:</span> <span className="font-mono font-bold">HDFC0001234</span></p>
                   </div>

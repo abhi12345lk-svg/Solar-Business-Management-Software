@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Loader2,
   CheckCircle2,
-  ChevronDown,
   ShoppingCart,
   FolderLock,
   Upload,
@@ -1116,7 +1115,7 @@ export const CustomersPage: React.FC = () => {
                   ) : (
                     <>
                       <th className="py-3 px-4 text-center">Document Vault</th>
-                      <th className="py-3 px-4 text-center">Status / Client Stage</th>
+                      <th className="py-3 px-4 text-center">Status</th>
                     </>
                   )}
                 </tr>
@@ -1144,7 +1143,6 @@ export const CustomersPage: React.FC = () => {
                       <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => setSelectedCustomer(customer)}
                           className="hover:underline text-solar-600 text-left font-mono font-bold cursor-pointer"
                         >
                           {customer.customerCode}
@@ -1163,8 +1161,7 @@ export const CustomersPage: React.FC = () => {
                           <div>
                             <button
                               type="button"
-                              onClick={() => setSelectedCustomer(customer)}
-                              className="font-bold text-foreground hover:text-solar-600 text-left flex items-center space-x-1.5 transition cursor-pointer"
+                                  className="font-bold text-foreground hover:text-solar-600 text-left flex items-center space-x-1.5 transition cursor-pointer"
                             >
                               <span>{customer.name}</span>
                               {isCommercial && (
@@ -1294,29 +1291,55 @@ export const CustomersPage: React.FC = () => {
                             </button>
                           </td>
 
-                          {/* Status / Client Stage with Interactive Dropdown */}
+                          {/* Clean Single Status Toggle Switch */}
                           <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <div className="relative inline-block text-left">
-                              <select
-                                value={customer.status || CustomerStatus.ACTIVE}
-                                disabled={updatingId === customer.id}
-                                onChange={e => handleStatusChange(customer.id, e.target.value)}
-                                className={`appearance-none cursor-pointer pl-3 pr-7 py-1 rounded-full text-xs font-semibold border transition shadow-sm focus:outline-none focus:ring-2 focus:ring-solar-500 disabled:opacity-50 ${getStatusBadgeConfig(customer.status).className}`}
+                            <button
+                              type="button"
+                              disabled={updatingId === customer.id}
+                              onClick={() =>
+                                handleStatusChange(
+                                  customer.id,
+                                  customer.status === CustomerStatus.INACTIVE
+                                    ? CustomerStatus.ACTIVE
+                                    : CustomerStatus.INACTIVE
+                                )
+                              }
+                              className="inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 group"
+                              title={
+                                customer.status === CustomerStatus.INACTIVE
+                                  ? 'Click to Activate Customer'
+                                  : 'Click to Deactivate Customer'
+                              }
+                            >
+                              <span
+                                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                  customer.status === CustomerStatus.INACTIVE
+                                    ? 'bg-slate-300 dark:bg-slate-700'
+                                    : 'bg-emerald-500'
+                                }`}
                               >
-                                <option value={CustomerStatus.QUOTATION_SHARED}>Quotation Shared (Ask to Client)</option>
-                                <option value={CustomerStatus.ORDER_CONFIRMED}>Order Confirmed</option>
-                                <option value={CustomerStatus.SITE_WORK_IN_PROGRESS}>Site Work in Progress</option>
-                                <option value={CustomerStatus.ACTIVE}>Completed / Active</option>
-                                <option value={CustomerStatus.INACTIVE}>Inactive</option>
-                              </select>
-                              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                                {updatingId === customer.id ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />
-                                ) : (
-                                  <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                                )}
-                              </div>
-                            </div>
+                                <span
+                                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                    customer.status === CustomerStatus.INACTIVE
+                                      ? 'translate-x-1'
+                                      : 'translate-x-4.5'
+                                  }`}
+                                />
+                              </span>
+                              <span
+                                className={`text-xs font-semibold ${
+                                  customer.status === CustomerStatus.INACTIVE
+                                    ? 'text-muted-foreground'
+                                    : 'text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                {updatingId === customer.id
+                                  ? 'Saving...'
+                                  : customer.status === CustomerStatus.INACTIVE
+                                  ? 'Inactive'
+                                  : 'Active'}
+                              </span>
+                            </button>
                           </td>
                         </>
                       )}

@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Expense Register & Management Page
+ * Rarebox Solar Business Management Software — Expense Register & Management Page
  *
  * Operational expense ledger:
  * - Expense intake with atomic EXP sequence numbers and integer-paise financial precision

@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 8A Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 8A Web Frontend Tests
  *
  * Tests for Customer Payments, Allocations & Receivables:
  * - Customer Payments register with KPI metric cards, filters, and receipt numbers
@@ -76,8 +76,8 @@ describe('Phase 8A Frontend: Customer Payments, Allocations & Receivables', () =
     unallocatedAmountPaise: 5000000,
     status: 'VERIFIED',
     company: {
-      companyName: 'INS Solar Solutions Pvt Ltd',
-      legalEntityName: 'INS Solar Private Limited',
+      companyName: 'Rarebox Solar Solutions Pvt Ltd',
+      legalEntityName: 'Rarebox Solar Private Limited',
       gstin: '07AAACI1234F1Z5',
       pan: 'AAACI1234F',
       contactPhone: '+91 80 1234 5678',

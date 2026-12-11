@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Admin Panel Dashboard (Executive Operations Control Room)
+ * Rarebox Solar ERP — Admin Panel Dashboard (Executive Operations Control Room)
  * Provides centralized executive visibility across Sales, 10-Stage Project Delivery,
  * Multi-Location Inventory, Procurement, and Financial Health.
  */

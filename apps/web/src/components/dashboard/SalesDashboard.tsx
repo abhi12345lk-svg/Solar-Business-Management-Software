@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Sales Panel Dashboard (Commercial & CRM Workspace)
+ * Rarebox Solar ERP — Sales Panel Dashboard (Commercial & CRM Workspace)
  * Strictly mapped to the actual operational modules of the Sales Panel:
  * 1. Lead Management (/leads)
  * 2. Customer Directory (/customers)

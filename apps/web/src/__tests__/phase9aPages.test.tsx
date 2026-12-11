@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 9A Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 9A Frontend Tests
  *
  * Tests for Customer Portal & Notification Center:
  * - Customer Portal Hub header with client identity and live alerts badge

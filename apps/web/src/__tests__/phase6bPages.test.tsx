@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 6B Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 6B Web Frontend Tests
  *
  * Tests for Material Dispatch and 5-Category Installation Checklist:
  * - Material dispatch ledger, summary cards, and serialized tracking

@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Customer Portal Payments Page
+ * Rarebox Solar Business Management Software — Customer Portal Payments Page
  *
  * Self-service portal view for solar customer payments and receipts:
  * - Payment realizations and verified status

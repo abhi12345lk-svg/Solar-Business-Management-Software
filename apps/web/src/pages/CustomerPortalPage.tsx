@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Comprehensive Customer Portal Hub
+ * Rarebox Solar Business Management Software — Comprehensive Customer Portal Hub
  *
  * Provides a secure, responsive, unified self-service portal for solar plant owners:
  * - Real-time Project Execution & 10-Stage Milestone Tracker

@@ -1,5 +1,5 @@
 /**
- * INS Solar ERP — Field Installer Workstation & Dashboard
+ * Rarebox Solar ERP — Field Installer Workstation & Dashboard
  * Dedicated operational dashboard for field installers and technical crews.
  * 100% aligned with actual software modules: Customer Directory, Barcode Register, Site Photos, Handover Docs, and Vault.
  */

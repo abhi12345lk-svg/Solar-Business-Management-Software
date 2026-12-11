@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Project Costing & Profitability Tab
+ * Rarebox Solar Business Management Software — Project Costing & Profitability Tab
  *
  * Operational costing & margin analytics:
  * - Authoritative cost ledger (materials consumed + direct project expenses)

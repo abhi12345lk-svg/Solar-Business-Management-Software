@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Solar Equipment & Barcode Register
+ * Rarebox Solar Business Management Software — Solar Equipment & Barcode Register
  *
  * Dedicated workstation for registering Inverter serial numbers and scanning/verifying
  * Solar PV Module barcodes for PM Surya Ghar ALMM/DCR subsidy compliance and DISCOM net metering.

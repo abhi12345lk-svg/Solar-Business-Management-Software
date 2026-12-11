@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Material Dispatch Component
+ * Rarebox Solar Business Management Software — Material Dispatch Component
  *
  * Operational material dispatch and stock issue tracker between warehouse and site:
  * - Material summary (contracted vs issued vs remaining)

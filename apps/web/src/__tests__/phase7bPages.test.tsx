@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 7B Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 7B Web Frontend Tests
  *
  * Tests for Service, Warranty, AMC & Service Visits:
  * - Service Complaints register, metrics, category & priority badges

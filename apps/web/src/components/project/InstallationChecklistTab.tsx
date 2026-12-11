@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Installation Checklist Component
+ * Rarebox Solar Business Management Software — Installation Checklist Component
  *
  * Operational 5-category quality and safety checklist inspection:
  * - 1. Site readiness and safety

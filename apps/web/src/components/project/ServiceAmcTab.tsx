@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Project Service & AMC Tab
+ * Rarebox Solar Business Management Software — Project Service & AMC Tab
  *
  * Integrated project view for post-installation service, warranty, and AMC operations:
  * - Active AMC contract summary with included-visit quota meter

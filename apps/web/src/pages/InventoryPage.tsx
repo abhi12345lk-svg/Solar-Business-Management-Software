@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Inventory & Material Ledger Screen
+ * Rarebox Solar Business Management Software — Inventory & Material Ledger Screen
  *
  * Location-scoped stock balances (on-hand, reserved, available), append-oriented movement ledger,
  * product serial tracking, and authorized material movement primitives (receipt, issue, transfer, return).

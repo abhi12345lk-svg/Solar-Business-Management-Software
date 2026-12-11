@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 7A Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 7A Web Frontend Tests
  *
  * Tests for Net Metering and Government Subsidy Tracking:
  * - Net Metering register metrics, table rows, and status badges

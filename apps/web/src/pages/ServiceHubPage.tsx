@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — After-Sales & Asset Care Hub
+ * Rarebox Solar Business Management Software — After-Sales & Asset Care Hub
  *
  * Consolidated post-commissioning lifecycle workstation:
  * - Tab 1: Service Complaints & Break-Fix Tickets (/service?tab=tickets)

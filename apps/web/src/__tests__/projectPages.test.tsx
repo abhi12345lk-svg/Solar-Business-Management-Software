@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Phase 6A Web Frontend Tests
+ * Rarebox Solar Business Management Software — Phase 6A Web Frontend Tests
  *
  * Tests for ProjectsPage and ProjectDetailPage:
  * - Rendering project directory, filters, and metric cards

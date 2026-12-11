@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Service Visits & Technician Field Execution
+ * Rarebox Solar Business Management Software — Service Visits & Technician Field Execution
  *
  * Enterprise register for technician dispatch, on-site execution, and visit completion:
  * - Schedule field visits against complaints or active AMC agreements

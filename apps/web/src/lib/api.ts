@@ -1,5 +1,5 @@
 /**
- * INS Solar API Client
+ * Rarebox Solar API Client
  * Automatically handles HttpOnly cookie credentials, CSRF token attachment,
  * and standardized JSON envelope parsing.
  */

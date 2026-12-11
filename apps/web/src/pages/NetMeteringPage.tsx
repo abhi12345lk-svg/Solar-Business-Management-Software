@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Net Metering Register Page
+ * Rarebox Solar Business Management Software — Net Metering Register Page
  *
  * Enterprise register for utility interconnection and net-metering applications:
  * - DISCOM breakdown and consumer connection directory

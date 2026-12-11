@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Warranties & Hardware Claims Page
+ * Rarebox Solar Business Management Software — Warranties & Hardware Claims Page
  *
  * Enterprise register for serialized hardware asset warranties, RMA claims, and expiry tracking:
  * - Dynamic warranty expiry countdowns (ACTIVE / EXPIRED / CLAIM_PENDING)

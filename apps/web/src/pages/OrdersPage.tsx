@@ -1,5 +1,5 @@
 /**
- * INS Solar Business Management Software — Sales Orders Directory
+ * Rarebox Solar Business Management Software — Sales Orders Directory
  *
  * Provides responsive order management, filtering by status and stock reservation,
  * quick order creation from accepted quotation revisions, and financial metric overviews.
