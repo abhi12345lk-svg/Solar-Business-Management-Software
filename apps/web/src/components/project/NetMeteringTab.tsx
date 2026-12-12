@@ -538,20 +538,28 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
                   </p>
                 </div>
                 <div className="p-3 bg-muted/40 rounded-lg space-y-1">
-                  <span className="text-muted-foreground">Net Meter Status</span>
+                  <span className="text-muted-foreground">File Upload Status</span>
                   <p className="font-bold text-foreground text-sm">
-                    {selectedApp.meterInstallation?.meterInstalled ? (
-                      <span className="text-emerald-600 flex items-center font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                        BM: {selectedApp.meterInstallation.meterNumber}
-                      </span>
-                    ) : (
-                      <span className="text-amber-600">Pending Installation</span>
-                    )}
+                    {(() => {
+                      const docs = selectedApp.documents || [];
+                      const uploaded = docs.filter(d => d.status && d.status !== 'REQUIRED').length;
+                      if (docs.length === 0 || uploaded === 0) {
+                        return <span className="text-amber-600">Pending Upload</span>;
+                      }
+                      return (
+                        <span className="text-emerald-600 flex items-center font-semibold">
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                          Uploaded ({uploaded}/{docs.length})
+                        </span>
+                      );
+                    })()}
                   </p>
                 </div>
               </div>
 
+              {/* Bi-directional Net Meter & Inspection Schedule hidden for streamlined File Upload flow */}
+              {Boolean(0) && (
+              <>
               {/* Dedicated Bi-directional Net Meter (BM) Card */}
               {selectedApp.meterInstallation?.meterInstalled && (
                 <div className="p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
@@ -618,6 +626,8 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
                     )}
                   </div>
                 </div>
+              )}
+              </>
               )}
             </div>
 

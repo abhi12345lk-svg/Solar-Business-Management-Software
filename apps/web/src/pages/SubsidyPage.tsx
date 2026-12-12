@@ -1431,7 +1431,8 @@ export const SubsidyPage: React.FC = () => {
               )}
             </div>
 
-            {/* PM Surya Ghar 10-Step Portal Timeline, DISCOM & 2-Tranche Loan */}
+            {/* PM Surya Ghar 10-Step Portal Timeline removed */}
+            {false && (
             <div className="p-3 rounded-xl border bg-muted/20 space-y-2 text-xs">
               <div className="font-bold text-foreground">PM Surya Ghar 10-Step Portal Timeline</div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
@@ -1477,6 +1478,7 @@ export const SubsidyPage: React.FC = () => {
                 </div>
               )}
             </div>
+            )}
 
             <div className="pt-3 border-t text-right">
               <button

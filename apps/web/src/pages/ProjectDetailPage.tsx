@@ -1595,6 +1595,9 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Quality Milestones, Tasks & Transition History hidden for streamlined Step 1 */}
+          {Boolean(0) && project && project.stageHistory && (
+          <>
           {/* Project Quality Milestones & Action Tasks Side-by-Side */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Milestones Column */}
@@ -1878,6 +1881,8 @@ export const ProjectDetailPage: React.FC = () => {
               </p>
             )}
           </div>
+          </>
+          )}
 
           <div className="flex justify-end pt-2">
             <button

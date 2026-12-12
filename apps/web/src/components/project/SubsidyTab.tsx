@@ -20,8 +20,7 @@ import {
   Upload,
   CheckCircle2,
   IndianRupee,
-  X,
-  CreditCard
+  X
 } from 'lucide-react';
 import { apiClient } from '../../lib/api.js';
 
@@ -395,62 +394,44 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
                     {selectedApp.portalApplicationNumber &&
                       `| Portal Reg: ${selectedApp.portalApplicationNumber}`}
                   </p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Last Updated:{' '}
+                    <span className="font-medium text-foreground">
+                      {new Date((selectedApp as any).updatedAt || selectedApp.createdAt).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </span>
+                  </p>
                 </div>
 
                 {/* Action Buttons for Lifecycle */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {selectedApp.status === 'ELIGIBLE' && (
-                    <button
-                      onClick={() => handleAdvanceStatus('APPLIED')}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors"
-                    >
-                      Submit Subsidy Claim
-                    </button>
-                  )}
-                  {['APPLIED', 'CLAIM_SUBMITTED'].includes(selectedApp.status) && (
-                    <button
-                      onClick={() => {
-                        setSanctionForm({
-                          sanctionReference: '',
-                          sanctionDate: new Date().toISOString().split('T')[0],
-                          approvedAmountRupees: (selectedApp.requestedAmountPaise || 0) / 100,
-                          notes: ''
-                        });
-                        setShowSanctionModal(true);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors flex items-center"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                      Record Sanction
-                    </button>
-                  )}
-                  {['SANCTIONED', 'PARTIALLY_DISBURSED'].includes(selectedApp.status) && (
-                    <button
-                      onClick={() => {
-                        const remainingRupees =
-                          ((selectedApp.approvedAmountPaise || 0) -
-                            (selectedApp.disbursedAmountPaise || 0)) /
-                          100;
-                        setDisburseForm({
-                          disbursementReference: '',
-                          amountRupees: remainingRupees,
-                          disbursedAt: new Date().toISOString().split('T')[0],
-                          paymentMode: 'DIRECT_BENEFIT_TRANSFER',
-                          recipientAccount: '',
-                          idempotencyKey: `DISB-${selectedApp.applicationNumber}-${Date.now()}`,
-                          notes: ''
-                        });
-                        setShowDisburseModal(true);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors flex items-center"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 mr-1" />
-                      Record Disbursement
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleAdvanceStatus('CLAIM_SUBMITTED')}
+                    disabled={selectedApp.status === 'CLAIM_SUBMITTED'}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    Subsidy Submitted
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdvanceStatus('REJECTED')}
+                    disabled={selectedApp.status === 'REJECTED'}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    Subsidy Disputed
+                  </button>
                 </div>
               </div>
 
+              {/* Financial metrics & disbursement ledger hidden for streamlined Submitted/Disputed flow */}
+              {Boolean(0) && (
+              <>
               {/* Financial Amounts Metrics Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                 <div className="p-3 bg-muted/40 rounded-lg space-y-1">
@@ -522,9 +503,12 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
                   </p>
                 </div>
               )}
+              </>
+              )}
             </div>
 
             {/* Disbursement Ledger Table */}
+            {Boolean(0) && (
             <div className="bg-card border rounded-xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
                 <div>
@@ -576,8 +560,10 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
                 </div>
               )}
             </div>
+            )}
 
-            {/* Document Checklist */}
+            {/* Document Checklist removed for streamlined Submitted/Disputed flow */}
+            {selectedApp && false && (
             <div className="bg-card border rounded-xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
                 <div>
@@ -593,7 +579,7 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
               </div>
 
               <div className="divide-y text-xs">
-                {selectedApp.documents.map(doc => (
+                {selectedApp?.documents.map(doc => (
                   <div key={doc.id} className="py-3 flex items-center justify-between">
                     <div className="space-y-0.5">
                       <div className="flex items-center space-x-2">
@@ -652,6 +638,7 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
                 ))}
               </div>
             </div>
+            )}
           </div>
         )
       )}

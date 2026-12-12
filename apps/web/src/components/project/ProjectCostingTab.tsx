@@ -292,8 +292,8 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
         </div>
       )}
 
-      {/* Top Banner: Data Completeness & Disclaimer */}
-      {report && (
+      {/* Top Banner: Data Completeness & Disclaimer hidden for streamlined Payment view */}
+      {Boolean(0) && report && (
         <div className="space-y-3">
           {!report.isDataComplete && (
             <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-800 text-sm flex items-start space-x-3">
@@ -417,6 +417,9 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
         </div>
       )}
 
+      {/* Separated Costing Lifecycle Breakdown, Budget Analysis & Ledger hidden for streamlined Payment view */}
+      {Boolean(0) && (
+      <>
       {/* Separated Costing Lifecycle Breakdown */}
       {report?.costBreakdown && (
         <div className="bg-card border rounded-xl p-4 shadow-sm space-y-3">
@@ -705,6 +708,8 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* MODAL: Version History */}
       {budgetModalOpen && (
