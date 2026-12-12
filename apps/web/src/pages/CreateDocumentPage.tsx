@@ -124,6 +124,18 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
     totalPages: 2
   },
   {
+    id: 'DCR_CERTIFICATE',
+    aliases: ['DCR_Certificate'],
+    name: 'DCR',
+    docTitle: 'DCR',
+    scheme: 'PM Surya Ghar: Muft Bijli Yojana',
+    category: 'SIGNED_CONTRACT',
+    desc: 'DCR (Domestic Content Requirement) Certificate & Solar PV Module Warranty Certificate (5 Pages).',
+    badge: 'DCR CERTIFICATE',
+    pdfFilePrefix: 'DCR_CERTIFICATE',
+    totalPages: 5
+  },
+  {
     id: 'WORK_COMPLETION_REPORT',
     aliases: ['Work_Completion_Report'],
     name: 'Work Completion Report',
@@ -223,6 +235,9 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   // Live Preview Zoom State (Default 80% for ideal side-by-side editing)
   const [previewZoom, setPreviewZoom] = useState<number>(0.8);
 
+  // Optional A4 Vertical Front Page Image (Page 1) for any template
+  const [frontPageImage, setFrontPageImage] = useState<string | null>(null);
+
   useEffect(() => {
     const target = defaultTemplate || searchParams.get('template');
     if (target) {
@@ -238,6 +253,14 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   const [tplParentage, setTplParentage] = useState('');
   const [tplApplicationNo, setTplApplicationNo] = useState('NP-CGSPD26-11760274 / 06-05-2026');
   const [tplConsumerNumber, setTplConsumerNumber] = useState('1001750390');
+  const [tplDcrNumber, setTplDcrNumber] = useState('1246-4583-9759-2564 (B2C) Revision : 01');
+  const [tplDcrIssueDate, setTplDcrIssueDate] = useState('30-Nov-2026');
+  const [tplInvoiceNumber, setTplInvoiceNumber] = useState('RBPMSGY26-27/266');
+  const [tplInvoiceDate, setTplInvoiceDate] = useState('01-Dec-2026');
+  const [tplPrintedBy, setTplPrintedBy] = useState('Sameer Sahu');
+  const [tplPanelSerials, setTplPanelSerials] = useState(
+    'WS09269076859877, WS09269076860138, WS09269076860180, WS09269076860249, WS09269076860306, WS09269076860317'
+  );
   const [tplMobile, setTplMobile] = useState('9826178156');
   const [tplAddress, setTplAddress] = useState('SHANTI VIHAR COLONY, DANGANIA');
   const [tplDistrict, setTplDistrict] = useState('Raipur');
@@ -413,6 +436,15 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
         setTplPinCode(addr.postalCode);
       }
     }
+    const todayStr = new Date()
+      .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      .replace(/ /g, '-');
+    setTplDcrIssueDate(todayStr);
+    setTplInvoiceDate(todayStr);
+    setTplApplicationNo((selectedCustomer as any).bpNumber || selectedCustomer.customerCode || '');
+    setTplDcrNumber(`DCR-${selectedCustomer.customerCode || '2026'}`);
+    setTplInvoiceNumber(`INV-${selectedCustomer.customerCode || '2026'}`);
+    setTplPrintedBy(tplVendorName || 'Authorized Signatory');
   }, [selectedCustomer]);
 
   // Reset details to default clean values
@@ -707,6 +739,38 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                 )}
               </div>
             </div>
+
+            <div className="flex items-center space-x-1.5 shrink-0">
+              <label className="px-2.5 py-1.5 text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded-lg cursor-pointer transition">
+                <span>{frontPageImage ? 'Change Page 1 Pic' : '+ Upload Page 1 Pic (A4)'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setFrontPageImage(reader.result);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {frontPageImage && (
+                <button
+                  type="button"
+                  onClick={() => setFrontPageImage(null)}
+                  className="px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg cursor-pointer transition"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Active Format Badge */}
@@ -742,6 +806,81 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   Live Sync
                 </span>
               </div>
+
+              {/* ----------------------------------------------------- */}
+              {/* 0. DCR CERTIFICATE & WARRANTY FIELDS                  */}
+              {/* ----------------------------------------------------- */}
+              {selectedTemplateId === 'DCR_CERTIFICATE' && (
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-1.5 text-xs font-bold text-solar-600 uppercase tracking-wider">
+                    <User className="w-3.5 h-3.5" />
+                    <span>Customer &amp; DCR Details</span>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">Consumer Full Name</label>
+                      <input type="text" value={tplConsumerName} onChange={e => setTplConsumerName(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground font-semibold" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">Site / Installation Address</label>
+                      <textarea rows={2} value={tplAddress} onChange={e => setTplAddress(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">State</label>
+                        <input type="text" value={tplState} onChange={e => setTplState(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Pin Code</label>
+                        <input type="text" value={tplPinCode} onChange={e => setTplPinCode(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">Application Number</label>
+                      <input type="text" value={tplApplicationNo} onChange={e => setTplApplicationNo(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
+                      <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
+                        <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
+                        <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
+                        <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
+                        <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Module Manufacturer</label>
+                        <input type="text" value={tplDcrModuleMake} onChange={e => setTplDcrModuleMake(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-foreground mb-1">Module Wattage (Wp)</label>
+                        <input type="text" value={tplWcrModuleWattage} onChange={e => setTplWcrModuleWattage(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
+                      <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* ----------------------------------------------------- */}
               {/* 1. SOLAR AGREEMENT FIELDS                             */}
@@ -792,6 +931,38 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                         className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold"
                       />
                     </div>
+                    {(selectedTemplateId as string) === 'DCR_CERTIFICATE' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
+                          <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
+                            <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
+                            <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
+                            <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
+                            <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
+                          <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                        </div>
+                      </>
+                    )}
                     <div>
                       <label className="block text-[11px] font-bold text-foreground mb-1">
                         System Capacity (kWp)
@@ -1016,6 +1187,38 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                         className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold"
                       />
                     </div>
+                    {(selectedTemplateId as string) === 'DCR_CERTIFICATE' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
+                          <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
+                            <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
+                            <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
+                            <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
+                            <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
+                          <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
+                        </div>
+                      </>
+                    )}
                     <div>
                       <label className="block text-[11px] font-bold text-foreground mb-1">
                         Installed Capacity (KW)
@@ -1819,25 +2022,504 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   }}
                   className="flex flex-col items-center space-y-8 py-2 mx-auto origin-top transition-transform duration-150"
                 >
-                  {/* ===================================================== */}
-                  {/* TEMPLATE 1: SOLAR AGREEMENT (2 PAGES)                 */}
-                  {/* ===================================================== */}
-                  {isSolarAgreement && (
+                  {frontPageImage && (
                     <>
-                      {/* PAGE 1 HEADER BADGE */}
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>SOLAR AGREEMENT — Page 1 of 2</span>
+                          <span>{currentTemplate.name} — Page 1 (Uploaded A4 Front Page)</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
                           A4 Sheet 1
                         </span>
                       </div>
+                      <div
+                        data-pdf-page="1"
+                        style={{
+                          width: '794px',
+                          height: '1123px',
+                          boxSizing: 'border-box'
+                        }}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg overflow-hidden shrink-0 mx-auto flex items-center justify-center"
+                      >
+                        <img
+                          src={frontPageImage}
+                          alt="Uploaded A4 Page 1"
+                          style={{
+                            maxWidth: '100%',
+                            maxHeight: '100%',
+                            width: 'auto',
+                            height: 'auto',
+                            display: 'block'
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {/* ===================================================== */}
+                  {/* TEMPLATE: DCR CERTIFICATE & WARRANTY (5 PAGES)        */}
+                  {/* ===================================================== */}
+                  {selectedTemplateId === 'DCR_CERTIFICATE' && (() => {
+                    const serialList = tplPanelSerials
+                      .split(/[\n,]+/)
+                      .map(s => s.trim())
+                      .filter(Boolean);
+                    const totalQty = serialList.length || Number(tplDcrModuleCount) || 6;
+                    const totalKw = ((totalQty * (Number(tplWcrModuleWattage) || 585)) / 1000).toFixed(2);
+                    const pOffset = frontPageImage ? 1 : 0;
+
+                    return (
+                      <>
+                        {/* PAGE 1: DCR CERTIFICATE */}
+                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
+                          <span className="flex items-center gap-1.5">
+                            <FileText className="w-4 h-4 text-solar-600" />
+                            <span>DCR CERTIFICATE — Page 1 of 5</span>
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                            A4 Sheet {1 + pOffset}
+                          </span>
+                        </div>
+                        <div
+                          data-pdf-page={String(1 + pOffset)}
+                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
+                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between border-b-2 border-slate-800 pb-2">
+                              <div>
+                                <div className="font-bold text-sm">NISE • Ministry of New and Renewable Energy (MNRE)</div>
+                                <div className="text-[11px] text-slate-600">Government of India</div>
+                              </div>
+                              <div className="text-right text-[11px]">
+                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
+                                <div><strong>Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
+                              </div>
+                            </div>
+
+                            <div className="text-center border-b border-slate-400 pb-2">
+                              <h2 className="text-base font-bold">DCR (Domestic Content Requirement) Certificate</h2>
+                              <p className="text-xs font-semibold">Subsidy Scheme : PM Surya Ghar: Muft Bijli Yojana</p>
+                            </div>
+
+                            <div className="text-center font-semibold text-xs">To whomsoever it may concern</div>
+
+                            <div className="space-y-0.5 text-[11.5px]">
+                              <div><strong>To</strong></div>
+                              <div className="font-bold">{tplConsumerName},</div>
+                              <div>{tplAddress}</div>
+                              <div><strong>State :</strong> {tplState} &nbsp; <strong>Pin Code :</strong> {tplPinCode}</div>
+                              <div><strong>PAN :</strong> {(selectedCustomer as any)?.pan || '—'}, <strong>GST Number :</strong> {(selectedCustomer as any)?.gstin || '—'}</div>
+                              <div><strong>Application Number #</strong> {tplApplicationNo}</div>
+                            </div>
+
+                            <p className="text-justify">
+                              We, <strong>{tplVendorName}</strong>, Company Registered as Reseller of Solar-Panels having our registered unit at :{' '}
+                              {'Mahadev Ghat Road Ashwani Nagar Raipur (C.G.) State : Chhattisgarh Pin Code : 492001'} hereby certify and declare the following:
+                            </p>
+                            <p className="text-justify">
+                              The Solar Cells / Solar Module supplied against the Purchase Order # <strong>{tplInvoiceNumber}</strong> for Project / Customer: are detailed below.
+                            </p>
+                            <p className="text-justify">
+                              <strong>Solar Cell Manufactured By :</strong> {tplDcrModuleMake || 'Waaree Energies Limited'} — Address : NEW SURVEY NO. 1934, Plot -3, 4 and 6, TA- Chikhli, Dist. Navsari, Gujarat, 396530
+                            </p>
+                            <p className="text-justify">
+                              <strong>Solar Module Manufactured By :</strong> {tplDcrModuleMake || 'Waaree Energies Limited'} — Address : Survey No. 1934, 1939, 1941, 1942, NH-48, Degam, Chikhali, Navasari, Gujarat - 396530, India
+                            </p>
+                            <p className="text-justify">
+                              We hereby certify that the above-mentioned Solar Cells and Solar Modules have been manufactured in <strong>India</strong> and that <strong>no imported semi-finished cells, blue cells, or equivalent imported components</strong> have been used in their manufacturing process.
+                            </p>
+                            <p className="text-justify">
+                              The supplied Solar Cells and Solar Modules fully comply with the <strong>Domestic Content Requirement (DCR)</strong> prescribed by the <strong>Ministry of New and Renewable Energy (MNRE)</strong> and satisfy the applicable requirements under:
+                            </p>
+                            <ul className="list-disc pl-6 space-y-0.5 font-semibold">
+                              <li>CPSU Scheme – Phase II</li>
+                              <li>PM Surya Ghar: Muft Bijli Yojana</li>
+                              <li>PM-KUSUM Scheme</li>
+                              <li>Any other applicable DCR guidelines issued by MNRE and implemented by Solar Energy Corporation of India Limited (SECI).</li>
+                            </ul>
+                            <p className="text-justify">
+                              We undertake to maintain all supporting records, documents, manufacturing declarations, and related evidence substantiating the authenticity of this certificate. Such documents shall be produced before <strong>MNRE, SECI</strong>, or any authorized inspection committee whenever requested.
+                            </p>
+                            <p className="text-justify">
+                              We further undertake that neither we nor the manufacturer shall obstruct or restrict any inspection, verification, audit, or site visit conducted by <strong>MNRE, SECI</strong>, or their duly authorized representatives in connection with the
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1">
+                            <div className="flex justify-between">
+                              <span>Printed on : {tplInvoiceDate}</span>
+                              <span className="font-bold">1/5</span>
+                              <span>Printed By : {tplPrintedBy}</span>
+                            </div>
+                            <div className="text-center text-blue-800 font-semibold">
+                              Please visit us @ https://solardcrportal.nise.res.in/verifydcr and key in the DCR certificate number in the search box to verify the details and content of this DCR transaction
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* PAGE 2: DCR CERTIFICATE (CONTD.) */}
+                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                          <span className="flex items-center gap-1.5">
+                            <FileText className="w-4 h-4 text-solar-600" />
+                            <span>DCR CERTIFICATE — Page 2 of 5</span>
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                            A4 Sheet {2 + pOffset}
+                          </span>
+                        </div>
+                        <div
+                          data-pdf-page={String(2 + pOffset)}
+                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
+                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
+                        >
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between border-b-2 border-slate-800 pb-2 text-[11px]">
+                              <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
+                              <div><strong>Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
+                            </div>
+
+                            <div className="text-center border-b border-slate-400 pb-2">
+                              <h2 className="text-base font-bold">DCR (Domestic Content Requirement) Certificate</h2>
+                              <p className="text-xs font-semibold">Subsidy Scheme : PM Surya Ghar: Muft Bijli Yojana</p>
+                            </div>
+
+                            <p className="text-justify">
+                              manufacturing facilities, installations, or supplies covered under this certificate. We declare that the information furnished in this certificate is true, complete, and correct to the best of our knowledge and belief. We understand that any false declaration or misrepresentation may result in appropriate action under the applicable laws, contractual obligations, and the guidelines issued by MNRE and SECI.
+                            </p>
+
+                            <table className="w-full border-collapse border border-slate-800 text-center text-[11px]">
+                              <thead>
+                                <tr className="bg-slate-100 font-bold">
+                                  <th className="border border-slate-800 px-2 py-1.5">Invoice / E-Way Ref</th>
+                                  <th className="border border-slate-800 px-2 py-1.5">Date</th>
+                                  <th className="border border-slate-800 px-2 py-1.5">KW (Kilowatt)</th>
+                                  <th className="border border-slate-800 px-2 py-1.5">Quantity</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td className="border border-slate-800 px-2 py-1.5">{tplInvoiceNumber}</td>
+                                  <td className="border border-slate-800 px-2 py-1.5">{tplInvoiceDate}</td>
+                                  <td className="border border-slate-800 px-2 py-1.5">{totalKw}</td>
+                                  <td className="border border-slate-800 px-2 py-1.5">{totalQty}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+
+                            <table className="w-full border-collapse border border-slate-800 text-left text-[11px]">
+                              <thead>
+                                <tr className="bg-slate-100 font-bold">
+                                  <th className="border border-slate-800 px-2 py-1.5">Item Description</th>
+                                  <th className="border border-slate-800 px-2 py-1.5 text-center w-20">Quantity</th>
+                                  <th className="border border-slate-800 px-2 py-1.5 text-center w-20">KW</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td className="border border-slate-800 px-2 py-1.5">
+                                    BiN-08-{tplWcrModuleWattage || '585'}(DCR) (Wp : {tplWcrModuleWattage || '585'}, Efficiency : 22.65, Cell Technology : TopCon)<br />
+                                    M10 TOPCon-16BB G-G Module {tplWcrModuleWattage || '585'}Wp DCR
+                                  </td>
+                                  <td className="border border-slate-800 px-2 py-1.5 text-center">{totalQty}</td>
+                                  <td className="border border-slate-800 px-2 py-1.5 text-center">{totalKw}</td>
+                                </tr>
+                                <tr>
+                                  <td colSpan={3} className="border border-slate-800 px-2 py-1.5">
+                                    21-Aug-26 — Wafer to Cell Conversion - {tplDcrModuleMake || 'Waaree Energies Limited'}<br />
+                                    Cell Model : WSC-N-M10R-16BB Mono TOPCon Solar Cell, Cell Technology : TopCon, Wp : 8.37
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td colSpan={3} className="border border-slate-800 px-2 py-1.5">
+                                    07-Sep-26 — Solar Cells to Solar Panels Conversion - {tplDcrModuleMake || 'Waaree Energies Limited'}
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+
+                            <div className="space-y-1.5">
+                              <div className="text-center font-bold text-xs">Panel Sr Numbers</div>
+                              <div className="grid grid-cols-3 border-t border-l border-slate-800 text-center text-[11px]">
+                                {serialList.map((sr, i) => (
+                                  <div key={i} className="border-r border-b border-slate-800 px-2 py-1 font-mono">
+                                    {sr} ({tplWcrModuleWattage || '585'} Wp)
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1">
+                            <div className="flex justify-between">
+                              <span>Printed on : {tplInvoiceDate}</span>
+                              <span className="font-bold">2/5</span>
+                              <span>Printed By : {tplPrintedBy}</span>
+                            </div>
+                            <div className="text-center text-blue-800 font-semibold">
+                              Please visit us @ https://solardcrportal.nise.res.in/verifydcr and key in the DCR certificate number in the search box to verify the details and content of this DCR transaction
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* PAGE 3: WARRANTY CERTIFICATE (SEC A & B) */}
+                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                          <span className="flex items-center gap-1.5">
+                            <FileText className="w-4 h-4 text-solar-600" />
+                            <span>WARRANTY CERTIFICATE — Page 3 of 5</span>
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                            A4 Sheet {3 + pOffset}
+                          </span>
+                        </div>
+                        <div
+                          data-pdf-page={String(3 + pOffset)}
+                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
+                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px]"
+                        >
+                          <div className="space-y-4">
+                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
+                            <div className="flex justify-between items-start border-b border-slate-400 pb-2 text-[11.5px]">
+                              <div className="space-y-0.5">
+                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
+                                <div><strong>Issue Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
+                                <div><strong>Applicable Scheme:</strong> <span className="text-red-700 font-bold">PM Surya Ghar: Muft Bijli Yojana</span></div>
+                              </div>
+                              <div className="text-right font-bold text-green-700 text-lg">{tplDcrModuleMake || 'WAAREE'}</div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section A - Manufacturer Details</div>
+                              <table className="w-full border-collapse border border-slate-800 text-[11px]">
+                                <tbody>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold w-48">Manufacturer Name</td><td className="border border-slate-800 px-2 py-1">{tplDcrModuleMake || 'Waaree Energies Limited'}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Address</td><td className="border border-slate-800 px-2 py-1">Survey No. 1934, 1939, 1941, 1942, NH-48, Degam, Chikhali, Navasari, Gujarat - 396530, India</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">BIS Ref</td><td className="border border-slate-800 px-2 py-1">R-72005533</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">GST Number</td><td className="border border-slate-800 px-2 py-1">24AAACA4043J2Z1</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Care Number</td><td className="border border-slate-800 px-2 py-1">18002121321</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Care E-mail</td><td className="border border-slate-800 px-2 py-1">cs@waaree.com</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Warranty Online Portal URL</td><td className="border border-slate-800 px-2 py-1">https://customerservice.waaree.online/solar/home.php</td></tr>
+                                </tbody>
+                              </table>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section B - Customer &amp; Installation Details (As Per DCR Portal)</div>
+                              <table className="w-full border-collapse border border-slate-800 text-[11px]">
+                                <tbody>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold w-48">Customer Name</td><td className="border border-slate-800 px-2 py-1">{tplConsumerName}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Mobile</td><td className="border border-slate-800 px-2 py-1">{selectedCustomer?.primaryPhone || '8462900220'}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Installation / Project Site Address</td><td className="border border-slate-800 px-2 py-1">{tplAddress}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Application Number</td><td className="border border-slate-800 px-2 py-1">{tplApplicationNo}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Name</td><td className="border border-slate-800 px-2 py-1">{tplVendorName}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Mobile</td><td className="border border-slate-800 px-2 py-1">{tplVendorPhone}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Address</td><td className="border border-slate-800 px-2 py-1">{'Mahadev Ghat Road Ashwani Nagar Raipur (C.G.) State : Chhattisgarh Pin Code : 492001'}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Invoice Number</td><td className="border border-slate-800 px-2 py-1">{tplInvoiceNumber}</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Invoice Date</td><td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td></tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
+                            <div className="flex justify-between">
+                              <span></span>
+                              <span className="font-bold">3/5</span>
+                              <span>Printed By : {tplPrintedBy}</span>
+                            </div>
+                            <div className="font-bold">Validity of Digital Certificate</div>
+                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
+                          </div>
+                        </div>
+
+                        {/* PAGE 4: WARRANTY CERTIFICATE (SEC C, D, E) */}
+                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                          <span className="flex items-center gap-1.5">
+                            <FileText className="w-4 h-4 text-solar-600" />
+                            <span>WARRANTY CERTIFICATE — Page 4 of 5</span>
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                            A4 Sheet {4 + pOffset}
+                          </span>
+                        </div>
+                        <div
+                          data-pdf-page={String(4 + pOffset)}
+                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
+                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11px]"
+                        >
+                          <div className="space-y-3">
+                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
+
+                            <div className="space-y-1">
+                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section C - Module Details (Individual Serial No. Level)</div>
+                              <table className="w-full border-collapse border border-slate-800 text-center">
+                                <thead>
+                                  <tr className="bg-slate-100 font-bold">
+                                    <th className="border border-slate-800 px-2 py-1">Module Serial Number</th>
+                                    <th className="border border-slate-800 px-2 py-1">Model / Type</th>
+                                    <th className="border border-slate-800 px-2 py-1">Nameplate Wattage (Wp)</th>
+                                    <th className="border border-slate-800 px-2 py-1">Technology</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {serialList.map((sr, i) => (
+                                    <tr key={i}>
+                                      <td className="border border-slate-800 px-2 py-1 font-mono">{sr}</td>
+                                      <td className="border border-slate-800 px-2 py-1">BiN-08-{tplWcrModuleWattage || '585'}(DCR)</td>
+                                      <td className="border border-slate-800 px-2 py-1">{tplWcrModuleWattage || '585'}</td>
+                                      <td className="border border-slate-800 px-2 py-1">TopCon</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section D - Warranty Terms</div>
+                              <table className="w-full border-collapse border border-slate-800 text-center">
+                                <thead>
+                                  <tr className="bg-slate-100 font-bold">
+                                    <th className="border border-slate-800 px-2 py-1">Warranty Type</th>
+                                    <th className="border border-slate-800 px-2 py-1">Manufacturer Offered Period</th>
+                                    <th className="border border-slate-800 px-2 py-1">Commencement Date</th>
+                                    <th className="border border-slate-800 px-2 py-1">Expiry Date</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr>
+                                    <td className="border border-slate-800 px-2 py-1 font-bold text-left">Product / Workmanship Warranty</td>
+                                    <td className="border border-slate-800 px-2 py-1">10 years</td>
+                                    <td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td>
+                                    <td className="border border-slate-800 px-2 py-1">01-Dec-2036</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border border-slate-800 px-2 py-1 font-bold text-left">Power Output / Performance Warranty</td>
+                                    <td className="border border-slate-800 px-2 py-1">30 years</td>
+                                    <td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td>
+                                    <td className="border border-slate-800 px-2 py-1">01-Dec-2056</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                              <table className="w-full border-collapse border border-slate-800 text-center mt-1">
+                                <thead>
+                                  <tr className="bg-slate-100 font-bold">
+                                    <th className="border border-slate-800 px-2 py-1">Year-1 Power Output Guarantee (%)</th>
+                                    <th className="border border-slate-800 px-2 py-1">Annual Degradation Limit (% / yr)</th>
+                                    <th className="border border-slate-800 px-2 py-1">End-of-Life (Yr 25) Output Guarantee (%)</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr>
+                                    <td className="border border-slate-800 px-2 py-1">≥ 99% of nameplate</td>
+                                    <td className="border border-slate-800 px-2 py-1">≤ 0.4% /yr</td>
+                                    <td className="border border-slate-800 px-2 py-1">≥ 87.4% of nameplate</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section E - Complaint Handling Timelines (SOP 6)</div>
+                              <table className="w-full border-collapse border border-slate-800">
+                                <thead>
+                                  <tr className="bg-slate-100 font-bold text-center">
+                                    <th className="border border-slate-800 px-2 py-1">Stage</th>
+                                    <th className="border border-slate-800 px-2 py-1">Manufacturer Committed Timeline</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Complaint acknowledgement</td><td className="border border-slate-800 px-2 py-1">Within 48 hours</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Technical inspection / site visit by manufacturer</td><td className="border border-slate-800 px-2 py-1">Within 7 days</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">RCA / Technical assessment completion</td><td className="border border-slate-800 px-2 py-1">Within 10 days</td></tr>
+                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Repair or replacement (standard)</td><td className="border border-slate-800 px-2 py-1">Within 30 days</td></tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
+                            <div className="flex justify-between">
+                              <span></span>
+                              <span className="font-bold">4/5</span>
+                              <span>Printed By : {tplPrintedBy}</span>
+                            </div>
+                            <div className="font-bold">Validity of Digital Certificate</div>
+                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
+                          </div>
+                        </div>
+
+                        {/* PAGE 5: WARRANTY CERTIFICATE (SEC F) */}
+                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                          <span className="flex items-center gap-1.5">
+                            <FileText className="w-4 h-4 text-solar-600" />
+                            <span>WARRANTY CERTIFICATE — Page 5 of 5</span>
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                            A4 Sheet {5 + pOffset}
+                          </span>
+                        </div>
+                        <div
+                          data-pdf-page={String(5 + pOffset)}
+                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
+                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
+                        >
+                          <div className="space-y-4">
+                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
+                            <div className="flex justify-between items-start border-b border-slate-400 pb-2 text-[11.5px]">
+                              <div className="space-y-0.5">
+                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
+                                <div><strong>Issue Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
+                                <div><strong>Applicable Scheme:</strong> <span className="text-red-700 font-bold">PM Surya Ghar: Muft Bijli Yojana</span></div>
+                              </div>
+                              <div className="text-right font-bold text-green-700 text-lg">{tplDcrModuleMake || 'WAAREE'}</div>
+                            </div>
+
+                            <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section F - Declaration</div>
+                            <p className="text-justify">
+                              This LIMITED WARRANTY STATEMENT applies to &ldquo;ELITE&rdquo; series &ldquo;N-type TOPCon&rdquo; Solar Photovoltaic Module(s) supplied by {tplDcrModuleMake || 'Waaree Energies Limited'}. The manufacturer warrants that the Module(s) shall be free from defects in material and workmanship that have an effect on the Module(s) functionality under normal application, installation, use and service.
+                            </p>
+                            <p className="text-justify">
+                              The manufacturer hereby declares that the solar PV modules covered under this certificate conform to applicable standards/guidelines, and that warranty obligations shall be discharged strictly in accordance with the MNRE Standard Operating Procedure for Warranty Management and Claims Settlement of Solar PV Modules under Distributed Renewable Energy Schemes (F. No. 318/84/2024-GCRT Part 3, dated 06.05.2026). Continuity of warranty obligations shall be maintained through any company restructuring, merger, insolvency, or dissolution.
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
+                            <div className="flex justify-between">
+                              <span></span>
+                              <span className="font-bold">5/5</span>
+                              <span>Printed By : {tplPrintedBy}</span>
+                            </div>
+                            <div className="font-bold">Validity of Digital Certificate</div>
+                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+
+                  {/* ===================================================== */}
+                  {/* TEMPLATE 1: SOLAR AGREEMENT (2 PAGES)                 */}
+                  {/* ===================================================== */}
+                  {isSolarAgreement && (
+                    <>
+
+                      {/* PAGE 1 HEADER BADGE */}
+                      <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-solar-600" />
+                          <span>
+                            SOLAR AGREEMENT — Page {frontPageImage ? '2 of 3' : '1 of 2'}
+                          </span>
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                          A4 Sheet {frontPageImage ? '2' : '1'}
+                        </span>
+                      </div>
 
                       {/* PAGE 1 CONTENT SHEET */}
                       <div
-                        data-pdf-page="1"
+                        data-pdf-page={frontPageImage ? '2' : '1'}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
@@ -1927,16 +2609,18 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>SOLAR AGREEMENT — Page 2 of 2 (Next Page)</span>
+                          <span>
+                            SOLAR AGREEMENT — Page {frontPageImage ? '3 of 3' : '2 of 2'} (Next Page)
+                          </span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                          A4 Sheet 2
+                          A4 Sheet {frontPageImage ? '3' : '2'}
                         </span>
                       </div>
 
                       {/* PAGE 2 CONTENT SHEET */}
                       <div
-                        data-pdf-page="2"
+                        data-pdf-page={frontPageImage ? '3' : '2'}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
@@ -2411,6 +3095,35 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   {/* ===================================================== */}
                   {selectedTemplateId === 'CSPDCL_PPA_AGREEMENT' && (
                     <>
+                      {frontPageImage && (
+                        <>
+                          <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
+                            <span className="flex items-center gap-1.5">
+                              <FileText className="w-4 h-4 text-solar-600" />
+                              <span>SOLAR AGREEMENT — Page 1 of 3 (Uploaded A4 Front Page)</span>
+                            </span>
+                            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                              A4 Sheet 1
+                            </span>
+                          </div>
+                          <div
+                            data-pdf-page="1"
+                            style={{
+                              width: '794px',
+                              height: '1123px',
+                              boxSizing: 'border-box'
+                            }}
+                            className="bg-white shadow-2xl border border-slate-300 rounded-lg overflow-hidden shrink-0 mx-auto flex items-center justify-center"
+                          >
+                            <img
+                              src={frontPageImage}
+                              alt="Solar Agreement Page 1"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        </>
+                      )}
+
                       {/* PAGE 1 HEADER BADGE */}
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
@@ -2843,6 +3556,38 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   )}
                 </div>
               </div>
+            </div>
+
+            <div className="flex items-center space-x-1.5 shrink-0">
+              <label className="px-2.5 py-1.5 text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded-lg cursor-pointer transition">
+                <span>{frontPageImage ? 'Change Page 1 Pic' : '+ Upload Page 1 Pic (A4)'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setFrontPageImage(reader.result);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {frontPageImage && (
+                <button
+                  type="button"
+                  onClick={() => setFrontPageImage(null)}
+                  className="px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg cursor-pointer transition"
+                >
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         </div>

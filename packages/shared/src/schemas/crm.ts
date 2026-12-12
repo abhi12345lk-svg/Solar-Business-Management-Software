@@ -84,6 +84,7 @@ export const CreateLeadInputSchema = z.object({
   assignedToEmployeeId: z.string().trim().optional(),
   priority: z.nativeEnum(LeadPriority).default(LeadPriority.MEDIUM),
   reference: z.string().trim().max(120).optional(),
+  bpNumber: z.string().trim().max(50).optional(),
   notes: z.string().trim().max(2000).optional(),
   nextFollowUpDate: z.string().datetime().or(z.date()).optional()
 });
@@ -101,6 +102,7 @@ export const UpdateLeadInputSchema = z.object({
   estimatedCapacityKw: z.number().positive().max(50000).optional().nullable(),
   priority: z.nativeEnum(LeadPriority).optional(),
   reference: z.string().trim().max(120).optional(),
+  bpNumber: z.string().trim().max(50).optional(),
   notes: z.string().trim().max(2000).optional(),
   nextFollowUpDate: z.string().datetime().or(z.date()).optional().nullable(),
   isActive: z.boolean().optional()
@@ -139,6 +141,7 @@ export const ConvertLeadInputSchema = z.object({
   customerType: z.nativeEnum(CustomerType).default(CustomerType.INDIVIDUAL),
   companyName: z.string().trim().max(120).optional(),
   gstin: GstinSchema.optional(),
+  bpNumber: z.string().trim().max(50).optional(),
   pan: PanSchema.optional(),
   notes: z.string().trim().max(1000).optional(),
   existingCustomerId: z.string().trim().optional()
@@ -173,6 +176,7 @@ export interface LeadDto {
   lostReason?: string;
   priority: LeadPriority;
   reference?: string;
+  bpNumber?: string;
   notes?: string;
   nextFollowUpDate?: string;
   isActive: boolean;

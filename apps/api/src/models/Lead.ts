@@ -28,6 +28,7 @@ export interface ILeadDocument extends Document {
   status: LeadStatus;
   lostReason?: string;
   priority: LeadPriority;
+  bpNumber?: string;
   reference?: string;
   notes?: string;
   nextFollowUpDate?: Date;
@@ -123,6 +124,13 @@ const LeadSchema = new Schema<ILeadDocument>(
       type: String,
       enum: Object.values(LeadPriority),
       default: LeadPriority.MEDIUM
+    },
+    bpNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      sparse: true,
+      index: true
     },
     reference: {
       type: String,

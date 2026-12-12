@@ -38,6 +38,7 @@ export interface ICustomerDocument extends Document {
   isActive: boolean;
   gstin?: string;
   pan?: string;
+  bpNumber?: string;
   billingAddress?: IAddressSubdocument;
   installationAddress?: IAddressSubdocument;
   contactPerson?: IContactPersonSubdocument;
@@ -184,6 +185,13 @@ const CustomerSchema = new Schema<ICustomerDocument>(
       index: true
     },
     pan: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      sparse: true,
+      index: true
+    },
+    bpNumber: {
       type: String,
       trim: true,
       uppercase: true,

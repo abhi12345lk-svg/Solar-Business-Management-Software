@@ -46,6 +46,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   try {
+    const { DatabaseManager } = await import('../apps/api/src/db/connection.js');
+    await DatabaseManager.getInstance().connect().catch(() => {});
     const app = await getApp();
     await new Promise<void>((resolve, reject) => {
       res.on('finish', () => resolve());

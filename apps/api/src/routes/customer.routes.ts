@@ -47,7 +47,8 @@ customerRouter.get('/', requirePermission('customer:read'), async (req: Request,
         { legalName: searchRegex },
         { companyName: searchRegex },
         { primaryPhone: searchRegex },
-        { email: searchRegex }
+        { email: searchRegex },
+        { bpNumber: searchRegex }
       ];
     }
 
@@ -131,6 +132,7 @@ customerRouter.post('/', requirePermission('customer:create'), async (req: Reque
       type,
       gstin,
       pan,
+      bpNumber,
       billingAddress,
       installationAddress,
       notes,
@@ -172,6 +174,7 @@ customerRouter.post('/', requirePermission('customer:create'), async (req: Reque
       isActive: true,
       gstin: gstin ? gstin.trim() : undefined,
       pan: pan ? pan.trim() : undefined,
+      bpNumber: bpNumber ? String(bpNumber).trim().toUpperCase() : undefined,
       billingAddress: billingAddress || {
         type: 'BILLING',
         addressLine1: name.trim(),

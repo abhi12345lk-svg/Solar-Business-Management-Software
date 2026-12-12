@@ -55,6 +55,7 @@ export const LeadsPage: React.FC = () => {
   const [street, setStreet] = useState('');
   const [source, setSource] = useState<LeadSource>(LeadSource.WEBSITE);
   const [reference, setReference] = useState('');
+  const [bpNumber, setBpNumber] = useState('');
   const [solarRequirement, setSolarRequirement] = useState<SolarRequirement>(
     SolarRequirement.RESIDENTIAL
   );
@@ -74,6 +75,7 @@ export const LeadsPage: React.FC = () => {
     setStreet(lead.location?.street || '');
     setSource(lead.source || LeadSource.WEBSITE);
     setReference(lead.reference || '');
+    setBpNumber((lead as any).bpNumber || '');
     setSolarRequirement(lead.solarRequirement || SolarRequirement.RESIDENTIAL);
     setEstimatedCapacityKw(lead.estimatedCapacityKw ? String(lead.estimatedCapacityKw) : '5');
     setPriority(lead.priority || LeadPriority.MEDIUM);
@@ -201,6 +203,7 @@ export const LeadsPage: React.FC = () => {
         },
         source,
         reference: reference.trim() || undefined,
+        bpNumber: bpNumber.trim().toUpperCase() || undefined,
         solarRequirement,
         estimatedCapacityKw: estimatedCapacityKw ? parseFloat(estimatedCapacityKw) : undefined,
         priority,
@@ -249,6 +252,7 @@ export const LeadsPage: React.FC = () => {
     setPinCode('');
     setStreet('');
     setReference('');
+    setBpNumber('');
     setNotes('');
     setDupWarning(null);
     setCreateError(null);
@@ -286,9 +290,10 @@ export const LeadsPage: React.FC = () => {
       const phoneMatch = lead.prospectPhone?.includes(q);
       const cityMatch = lead.location?.city?.toLowerCase().includes(q);
       const refMatch = lead.reference?.toLowerCase().includes(q);
+      const bpMatch = (lead as any).bpNumber?.toLowerCase().includes(q);
       const reqMatch = lead.solarRequirement?.toLowerCase().includes(q);
       const codeMatch = (lead as any).leadCode?.toLowerCase().includes(q);
-      if (!nameMatch && !phoneMatch && !cityMatch && !refMatch && !reqMatch && !codeMatch) {
+      if (!nameMatch && !phoneMatch && !cityMatch && !refMatch && !bpMatch && !reqMatch && !codeMatch) {
         return false;
       }
     }
@@ -512,6 +517,11 @@ export const LeadsPage: React.FC = () => {
                       {lead.reference && (
                         <span className="font-medium text-foreground">
                           👤 Ref: {lead.reference}
+                        </span>
+                      )}
+                      {(lead as any).bpNumber && (
+                        <span className="font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                          BP: {(lead as any).bpNumber}
                         </span>
                       )}
                     </div>
@@ -827,6 +837,21 @@ export const LeadsPage: React.FC = () => {
                       onChange={e => setReference(e.target.value)}
                       placeholder="e.g. Channel Partner, Direct Inquiry, Referral..."
                       className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-foreground mb-1">
+                      BP / Bijli Bill Number
+                    </label>
+                    <input
+                      type="text"
+                      value={bpNumber}
+                      onChange={e => setBpNumber(e.target.value)}
+                      placeholder="e.g. 1002345678 (Consumer / BP No.)"
+                      className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500 uppercase"
                     />
                   </div>
                 </div>

@@ -7,6 +7,7 @@ export type DatabaseState = 'connected' | 'disconnected' | 'unconfigured';
 export class DatabaseManager {
   private static instance: DatabaseManager;
   private isExplicitlyConnected = false;
+  private connectPromise: Promise<DatabaseState> | null = null;
 
   private constructor() {}
 
@@ -18,6 +19,20 @@ export class DatabaseManager {
   }
 
   public async connect(): Promise<DatabaseState> {
+    if (mongoose.connection.readyState === 1) {
+      this.isExplicitlyConnected = true;
+      return 'connected';
+    }
+    if (this.connectPromise) {
+      return this.connectPromise;
+    }
+    this.connectPromise = this.doConnect().finally(() => {
+      this.connectPromise = null;
+    });
+    return this.connectPromise;
+  }
+
+  private async doConnect(): Promise<DatabaseState> {
     if (mongoose.connection.readyState === 1) {
       this.isExplicitlyConnected = true;
       return 'connected';
@@ -48,8 +63,13 @@ export class DatabaseManager {
 
     try {
       // Connect to MongoDB without logging connection credentials
+      const isServerless = Boolean(
+        process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+      );
       await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 20000,
+        serverSelectionTimeoutMS: isServerless ? 5000 : 20000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: isServerless ? 10 : 20,
         autoIndex: nodeEnv !== 'production'
       });
 

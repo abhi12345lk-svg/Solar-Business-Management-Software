@@ -205,6 +205,7 @@ export const CustomersPage: React.FC = () => {
   const [street, setStreet] = useState('');
   const [gstin, setGstin] = useState('');
   const [pan, setPan] = useState('');
+  const [bpNumber, setBpNumber] = useState('');
   const [notes, setNotes] = useState('');
 
   const fetchCustomers = async () => {
@@ -830,6 +831,7 @@ export const CustomersPage: React.FC = () => {
         customerType,
         gstin: gstin.trim() || undefined,
         pan: pan.trim() || undefined,
+        bpNumber: bpNumber.trim().toUpperCase() || undefined,
         billingAddress: {
           type: 'BILLING',
           addressLine1: street.trim() || name.trim(),
@@ -865,6 +867,7 @@ export const CustomersPage: React.FC = () => {
       setStreet('');
       setGstin('');
       setPan('');
+      setBpNumber('');
       setNotes('');
       fetchCustomers();
     } catch (err: any) {
@@ -1836,6 +1839,20 @@ export const CustomersPage: React.FC = () => {
                     className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
                   />
                 </div>
+              </div>
+
+              {/* BP / Bijli Bill Number */}
+              <div>
+                <label className="block text-xs font-medium text-foreground mb-1">
+                  BP / Bijli Bill Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 1002345678 (Consumer / BP No.)"
+                  value={bpNumber}
+                  onChange={e => setBpNumber(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500 uppercase"
+                />
               </div>
 
               {/* Notes */}

@@ -84,6 +84,7 @@ export class LeadService {
       status: doc.status,
       lostReason: doc.lostReason,
       priority: doc.priority,
+      bpNumber: doc.bpNumber,
       reference: doc.reference,
       notes: doc.notes,
       nextFollowUpDate: doc.nextFollowUpDate
@@ -186,6 +187,7 @@ export class LeadService {
         estimatedCapacityKw: input.estimatedCapacityKw,
         status: LeadStatus.NEW,
         priority: input.priority || LeadPriority.MEDIUM,
+        bpNumber: input.bpNumber?.trim().toUpperCase() || undefined,
         notes: input.notes,
         isActive: true,
         createdAt: new Date().toISOString(),
@@ -215,6 +217,7 @@ export class LeadService {
           assignedToEmployeeId: assignedId,
           status: LeadStatus.NEW,
           priority: input.priority || LeadPriority.MEDIUM,
+          bpNumber: input.bpNumber?.trim().toUpperCase() || undefined,
           reference: input.reference?.trim() || undefined,
           notes: input.notes,
           nextFollowUpDate: input.nextFollowUpDate ? new Date(input.nextFollowUpDate) : undefined,
@@ -476,6 +479,9 @@ export class LeadService {
         input.estimatedCapacityKw === null ? undefined : input.estimatedCapacityKw;
     }
     if (input.priority !== undefined) lead.priority = input.priority;
+    if (input.bpNumber !== undefined) {
+      lead.bpNumber = input.bpNumber?.trim().toUpperCase() || undefined;
+    }
     if (input.reference !== undefined) lead.reference = input.reference?.trim() || undefined;
     if (input.notes !== undefined) lead.notes = input.notes;
     if (input.nextFollowUpDate !== undefined) {
@@ -845,6 +851,7 @@ export class LeadService {
             isActive: true,
             gstin: input.gstin,
             pan: input.pan,
+            bpNumber: input.bpNumber?.trim().toUpperCase() || lead.bpNumber || undefined,
             billingAddress,
             installationAddress,
             notes: input.notes || `Converted from Lead ${lead.leadCode}`
