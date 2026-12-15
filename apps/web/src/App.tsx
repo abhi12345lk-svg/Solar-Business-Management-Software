@@ -1,41 +1,84 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.js';
 import { AppLayout } from './components/layout/AppLayout.js';
-import { DashboardPage } from './pages/DashboardPage.js';
-import { HealthStatusPage } from './pages/HealthStatusPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
-import { LeadsPage } from './pages/LeadsPage.js';
-import { LeadDetailPage } from './pages/LeadDetailPage.js';
-import { SurveysPage } from './pages/SurveysPage.js';
-import { CustomersPage } from './pages/CustomersPage.js';
-import { QuotationsPage } from './pages/QuotationsPage.js';
-import { QuotationDetailPage } from './pages/QuotationDetailPage.js';
-import { OrdersPage } from './pages/OrdersPage.js';
-import { OrderDetailPage } from './pages/OrderDetailPage.js';
-import { ProjectsPage } from './pages/ProjectsPage.js';
-import { ProjectDetailPage } from './pages/ProjectDetailPage.js';
-import { InventoryPage } from './pages/InventoryPage.js';
-import { VendorsPage } from './pages/VendorsPage.js';
-import { PurchaseOrdersPage } from './pages/PurchaseOrdersPage.js';
-import { PurchaseOrderDetailPage } from './pages/PurchaseOrderDetailPage.js';
-import { GoodsReceiptsPage } from './pages/GoodsReceiptsPage.js';
-import { VendorInvoicesPage } from './pages/VendorInvoicesPage.js';
-import { NetMeteringPage } from './pages/NetMeteringPage.js';
-import { SubsidyPage } from './pages/SubsidyPage.js';
-import { CustomerPortalPage } from './pages/CustomerPortalPage.js';
-import { PaymentsPage } from './pages/PaymentsPage.js';
-import { CustomerInvoicesPage } from './pages/CustomerInvoicesPage.js';
-import { DealAccountsPage } from './pages/DealAccountsPage.js';
-import { ExpensesPage } from './pages/ExpensesPage.js';
-import { DocumentsPage } from './pages/DocumentsPage.js';
-import { CreateDocumentPage } from './pages/CreateDocumentPage.js';
-import { SitePhotosPage } from './pages/SitePhotosPage.js';
-import { EmployeesPage } from './pages/EmployeesPage.js';
-import { TeamsPage } from './pages/TeamsPage.js';
-import { TasksPage } from './pages/TasksPage.js';
 import { ProtectedRoute } from './components/common/ProtectedRoute.js';
+import { LoadingSpinner } from './components/common/LoadingSpinner.js';
+
+const DashboardPage = React.lazy(() => import('./pages/DashboardPage.js').then(m => ({ default: m.DashboardPage })));
+const HealthStatusPage = React.lazy(() => import('./pages/HealthStatusPage.js').then(m => ({ default: m.HealthStatusPage })));
+const LeadsPage = React.lazy(() => import('./pages/LeadsPage.js').then(m => ({ default: m.LeadsPage })));
+const LeadDetailPage = React.lazy(() => import('./pages/LeadDetailPage.js').then(m => ({ default: m.LeadDetailPage })));
+const SurveysPage = React.lazy(() => import('./pages/SurveysPage.js').then(m => ({ default: m.SurveysPage })));
+const CustomersPage = React.lazy(() => import('./pages/CustomersPage.js').then(m => ({ default: m.CustomersPage })));
+const QuotationsPage = React.lazy(() => import('./pages/QuotationsPage.js').then(m => ({ default: m.QuotationsPage })));
+const QuotationDetailPage = React.lazy(() => import('./pages/QuotationDetailPage.js').then(m => ({ default: m.QuotationDetailPage })));
+const OrdersPage = React.lazy(() => import('./pages/OrdersPage.js').then(m => ({ default: m.OrdersPage })));
+const OrderDetailPage = React.lazy(() => import('./pages/OrderDetailPage.js').then(m => ({ default: m.OrderDetailPage })));
+const ProjectsPage = React.lazy(() => import('./pages/ProjectsPage.js').then(m => ({ default: m.ProjectsPage })));
+const ProjectDetailPage = React.lazy(() => import('./pages/ProjectDetailPage.js').then(m => ({ default: m.ProjectDetailPage })));
+const InventoryPage = React.lazy(() => import('./pages/InventoryPage.js').then(m => ({ default: m.InventoryPage })));
+const VendorsPage = React.lazy(() => import('./pages/VendorsPage.js').then(m => ({ default: m.VendorsPage })));
+const PurchaseOrdersPage = React.lazy(() => import('./pages/PurchaseOrdersPage.js').then(m => ({ default: m.PurchaseOrdersPage })));
+const PurchaseOrderDetailPage = React.lazy(() => import('./pages/PurchaseOrderDetailPage.js').then(m => ({ default: m.PurchaseOrderDetailPage })));
+const GoodsReceiptsPage = React.lazy(() => import('./pages/GoodsReceiptsPage.js').then(m => ({ default: m.GoodsReceiptsPage })));
+const VendorInvoicesPage = React.lazy(() => import('./pages/VendorInvoicesPage.js').then(m => ({ default: m.VendorInvoicesPage })));
+const NetMeteringPage = React.lazy(() => import('./pages/NetMeteringPage.js').then(m => ({ default: m.NetMeteringPage })));
+const SubsidyPage = React.lazy(() => import('./pages/SubsidyPage.js').then(m => ({ default: m.SubsidyPage })));
+const CustomerPortalPage = React.lazy(() => import('./pages/CustomerPortalPage.js').then(m => ({ default: m.CustomerPortalPage })));
+const PaymentsPage = React.lazy(() => import('./pages/PaymentsPage.js').then(m => ({ default: m.PaymentsPage })));
+const CustomerInvoicesPage = React.lazy(() => import('./pages/CustomerInvoicesPage.js').then(m => ({ default: m.CustomerInvoicesPage })));
+const DealAccountsPage = React.lazy(() => import('./pages/DealAccountsPage.js').then(m => ({ default: m.DealAccountsPage })));
+const ExpensesPage = React.lazy(() => import('./pages/ExpensesPage.js').then(m => ({ default: m.ExpensesPage })));
+const DocumentsPage = React.lazy(() => import('./pages/DocumentsPage.js').then(m => ({ default: m.DocumentsPage })));
+const CreateDocumentPage = React.lazy(() => import('./pages/CreateDocumentPage.js').then(m => ({ default: m.CreateDocumentPage })));
+const SitePhotosPage = React.lazy(() => import('./pages/SitePhotosPage.js').then(m => ({ default: m.SitePhotosPage })));
+const EmployeesPage = React.lazy(() => import('./pages/EmployeesPage.js').then(m => ({ default: m.EmployeesPage })));
+const TeamsPage = React.lazy(() => import('./pages/TeamsPage.js').then(m => ({ default: m.TeamsPage })));
+const TasksPage = React.lazy(() => import('./pages/TasksPage.js').then(m => ({ default: m.TasksPage })));
+
+const pageLoaders: Array<[string, () => Promise<unknown>]> = [
+  ['/purchase-orders', () => import('./pages/PurchaseOrdersPage.js')],
+  ['/customer-invoices', () => import('./pages/CustomerInvoicesPage.js')],
+  ['/vendor-invoices', () => import('./pages/VendorInvoicesPage.js')],
+  ['/goods-receipts', () => import('./pages/GoodsReceiptsPage.js')],
+  ['/deal-accounts', () => import('./pages/DealAccountsPage.js')],
+  ['/create-document', () => import('./pages/CreateDocumentPage.js')],
+  ['/site-photos', () => import('./pages/SitePhotosPage.js')],
+  ['/net-metering', () => import('./pages/NetMeteringPage.js')],
+  ['/quotations', () => import('./pages/QuotationsPage.js')],
+  ['/documents', () => import('./pages/DocumentsPage.js')],
+  ['/customers', () => import('./pages/CustomersPage.js')],
+  ['/inventory', () => import('./pages/InventoryPage.js')],
+  ['/employees', () => import('./pages/EmployeesPage.js')],
+  ['/subsidies', () => import('./pages/SubsidyPage.js')],
+  ['/payments', () => import('./pages/PaymentsPage.js')],
+  ['/expenses', () => import('./pages/ExpensesPage.js')],
+  ['/projects', () => import('./pages/ProjectsPage.js')],
+  ['/surveys', () => import('./pages/SurveysPage.js')],
+  ['/vendors', () => import('./pages/VendorsPage.js')],
+  ['/orders', () => import('./pages/OrdersPage.js')],
+  ['/leads', () => import('./pages/LeadsPage.js')],
+  ['/teams', () => import('./pages/TeamsPage.js')],
+  ['/tasks', () => import('./pages/TasksPage.js')],
+  ['/health', () => import('./pages/HealthStatusPage.js')],
+  ['/', () => import('./pages/DashboardPage.js')]
+];
+
+function preloadCurrentPage() {
+  if (typeof window === 'undefined') return;
+  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  if (path === '/customer-portal' || path === '/portal' || path.startsWith('/customer-portal/')) {
+    void import('./pages/CustomerPortalPage.js');
+    return;
+  }
+  const match = pageLoaders.find(([prefix]) => (prefix === '/' ? path === '/' : path === prefix || path.startsWith(`${prefix}/`)));
+  if (match) void match[1]();
+}
+
+preloadCurrentPage();
 
 export const App: React.FC = () => {
   React.useEffect(() => {
@@ -72,7 +115,9 @@ export const App: React.FC = () => {
           path="customer-portal"
           element={
             <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 max-w-6xl mx-auto">
-              <CustomerPortalPage />
+              <Suspense fallback={<LoadingSpinner message="Opening page..." className="min-h-[50vh]" />}>
+                <CustomerPortalPage />
+              </Suspense>
             </div>
           }
         />
@@ -80,7 +125,9 @@ export const App: React.FC = () => {
           path="portal"
           element={
             <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 max-w-6xl mx-auto">
-              <CustomerPortalPage />
+              <Suspense fallback={<LoadingSpinner message="Opening page..." className="min-h-[50vh]" />}>
+                <CustomerPortalPage />
+              </Suspense>
             </div>
           }
         />
@@ -89,7 +136,9 @@ export const App: React.FC = () => {
           path="customer-portal/payments"
           element={
             <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 max-w-6xl mx-auto">
-              <CustomerPortalPage defaultTab="PAYMENTS" />
+              <Suspense fallback={<LoadingSpinner message="Opening page..." className="min-h-[50vh]" />}>
+                <CustomerPortalPage defaultTab="PAYMENTS" />
+              </Suspense>
             </div>
           }
         />

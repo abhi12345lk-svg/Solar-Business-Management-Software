@@ -25,22 +25,45 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SESSION_USER_KEY = 'ins_session_user';
+
+function readCachedUser(): AuthUserDto | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_USER_KEY);
+    return raw ? (JSON.parse(raw) as AuthUserDto) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: AuthUserDto | null) {
+  try {
+    if (!user) sessionStorage.removeItem(SESSION_USER_KEY);
+    else sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+  } catch {
+    // ignore
+  }
+}
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
   const [mfaChallenge, setMfaChallenge] = useState<MfaChallengeState | null>(null);
 
-  // Fetch current session status
+  // A cached session lets the shell paint immediately. /auth/me still confirms it.
+  const cachedUser = readCachedUser();
   const { data: user, isLoading } = useQuery<AuthUserDto | null>({
     queryKey: ['authUser'],
     queryFn: async () => {
       try {
-        return await apiClient<AuthUserDto>('/auth/me');
+        const me = await apiClient<AuthUserDto>('/auth/me');
+        writeCachedUser(me);
+        return me;
       } catch (err: any) {
         // If backend server is still spinning up (503), allow React Query to retry
-        if (err?.statusCode === 503) {
+        if (err?.statusCode === 503 || err?.name === 'AbortError') {
           throw err;
         }
+        writeCachedUser(null);
         try {
           localStorage.removeItem('ins_demo_user');
         } catch {
@@ -49,18 +72,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return null;
       }
     },
+    initialData: cachedUser ?? undefined,
+    initialDataUpdatedAt: cachedUser ? 0 : undefined,
     retry: (failureCount, error: any) => {
-      // Retry up to 3 times if server is warming up or during initial connect
       if (
-        failureCount < 3 &&
-        (error?.statusCode === 503 || error?.message?.includes('Failed to fetch'))
+        failureCount < 1 &&
+        (error?.statusCode === 503 || error?.name === 'AbortError' || error?.message?.includes('Failed to fetch'))
       ) {
         return true;
       }
       return false;
     },
-    retryDelay: 1000,
-    staleTime: 5 * 60 * 1000 // 5 minutes
+    retryDelay: 400,
+    staleTime: 60 * 1000
   });
 
   const loginMutation = useMutation({
@@ -80,6 +104,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
       } else {
         setMfaChallenge(null);
+        writeCachedUser(data.user);
         queryClient.setQueryData(['authUser'], data.user);
       }
     }
@@ -108,6 +133,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     },
     onSuccess: data => {
       setMfaChallenge(null);
+      writeCachedUser(data.user);
       queryClient.setQueryData(['authUser'], data.user);
     }
   });
@@ -126,6 +152,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } catch {
         // ignore
       }
+      writeCachedUser(null);
       queryClient.setQueryData(['authUser'], null);
       queryClient.clear();
       setMfaChallenge(null);
@@ -178,6 +205,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch {
       // ignore
     }
+    writeCachedUser(demoUser);
     queryClient.setQueryData(['authUser'], demoUser);
   };
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sun,
@@ -31,6 +31,7 @@ import {
   UsersRound
 } from 'lucide-react';
 import { ErrorBoundary } from '../common/ErrorBoundary.js';
+import { LoadingSpinner } from '../common/LoadingSpinner.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { Department, PanelType, Permission, UserRole, getDefaultPanelForRole } from '@ins-solar/shared';
 
@@ -618,7 +619,9 @@ export const AppLayout: React.FC = () => {
         {/* Page View Body */}
         <main className="flex-1 p-3 sm:p-5 lg:p-6 w-full max-w-7xl mx-auto min-w-0 overflow-x-hidden">
           <ErrorBoundary>
-            <Outlet />
+            <Suspense fallback={<LoadingSpinner message="Opening page..." className="min-h-[40vh]" />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
       </div>

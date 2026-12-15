@@ -10,7 +10,7 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
-      staleTime: 5000
+      staleTime: 30000
     }
   }
 });

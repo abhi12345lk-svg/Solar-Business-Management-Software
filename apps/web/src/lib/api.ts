@@ -58,9 +58,10 @@ export async function apiClient<T = any>(endpoint: string, options: RequestInit 
     }
   }
 
-  // Safe 8-second timeout controller so API calls never hang indefinitely
+  // Vercel cold start plus a Mumbai database round-trip can exceed 8 seconds.
+  // Aborting early made the loading screen retry and sit there even longer.
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
   const signal = options.signal || controller.signal;
 
   try {
