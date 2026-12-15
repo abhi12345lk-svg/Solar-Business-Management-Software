@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import { dbManager } from '../db/connection.js';
+import { assertQaSeedTarget } from '../config/qaDatabase.js';
 import { User } from '../models/User.js';
 import { hashPassword } from '../utils/crypto.js';
 import { Department, UserRole } from '@ins-solar/shared';
@@ -6,6 +8,8 @@ import { logger } from '../utils/logger.js';
 
 export async function seedWorkstationUsers(): Promise<void> {
   await dbManager.connect();
+  assertQaSeedTarget(mongoose.connection.name);
+  logger.info({ database: mongoose.connection.name }, 'Seeding workstation users into the QA database only.');
 
   try {
     // 1. Admin / Superadministrator

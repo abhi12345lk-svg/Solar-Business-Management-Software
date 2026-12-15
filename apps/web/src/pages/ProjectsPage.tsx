@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
-import { UserRole } from '@ins-solar/shared';
+import { UserRole, CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
 import { PageHeader, ERP_BTN_PRIMARY } from '../components/ui/index.js';
 
 interface ProjectListItem {
@@ -47,6 +47,7 @@ interface ProjectListItem {
   systemCapacityKwp?: number;
   systemTopology?: string;
   currentStage: string;
+  workflowStep?: number;
   status: string;
   priority: string;
   plannedStartDate: string;
@@ -145,6 +146,31 @@ export function getSimplifiedStage(stageKey: string): SimplifiedStageInfo {
     default:
       return FIVE_STAGES[0]!;
   }
+}
+
+export function getProjectWorkflowInfo(proj: ProjectListItem): {
+  step: number;
+  total: number;
+  label: string;
+  percent: number;
+} {
+  if (proj.status === 'COMPLETED') {
+    return {
+      step: 8,
+      total: 8,
+      label: CANONICAL_SOLAR_WORKFLOW[7]?.label || 'Handover & Subsidy',
+      percent: 100
+    };
+  }
+  const simplified = getSimplifiedStage(proj.currentStage);
+  const floorStep = [1, 3, 4, 6, 8][simplified.step - 1] || 1;
+  const step = Math.min(8, Math.max(floorStep, proj.workflowStep || 1));
+  return {
+    step,
+    total: 8,
+    label: CANONICAL_SOLAR_WORKFLOW[step - 1]?.label || simplified.shortLabel,
+    percent: Math.round((step / 8) * 100)
+  };
 }
 
 export function ProjectsPage() {
@@ -415,12 +441,10 @@ export function ProjectsPage() {
     const activeProjects = allProjects.filter(p => p.status !== 'CANCELLED' && p.status !== 'COMPLETED');
     const inExecution = allProjects.filter(p => p.status === 'IN_PROGRESS');
     const pendingDispatch = activeProjects.filter(p => {
-      const stage = getSimplifiedStage(p.currentStage);
-      return stage.step <= 2;
+      return getProjectWorkflowInfo(p).step <= 3;
     });
     const commissioned = allProjects.filter(p => {
-      const stage = getSimplifiedStage(p.currentStage);
-      return p.status === 'COMPLETED' || stage.step === 5;
+      return p.status === 'COMPLETED';
     });
     const totalCapacityKwp = activeProjects.reduce((sum, p) => sum + (p.systemCapacityKwp || 0), 0);
 
@@ -443,10 +467,15 @@ export function ProjectsPage() {
         return false;
       }
 
-      // Stage Filter
+      // Stage Filter (supports canonical STEP_1..STEP_8 or legacy stage keys)
       if (stageFilter !== 'ALL') {
-        const stageInfo = getSimplifiedStage(p.currentStage);
-        if (stageInfo.key !== stageFilter && p.currentStage !== stageFilter) return false;
+        if (stageFilter.startsWith('STEP_')) {
+          const targetNum = parseInt(stageFilter.replace('STEP_', ''), 10);
+          if (getProjectWorkflowInfo(p).step !== targetNum) return false;
+        } else {
+          const stageInfo = getSimplifiedStage(p.currentStage);
+          if (stageInfo.key !== stageFilter && p.currentStage !== stageFilter) return false;
+        }
       }
 
       // Priority Filter
@@ -742,12 +771,12 @@ export function ProjectsPage() {
               onChange={e => handleStageFilterChange(e.target.value)}
               className="w-full px-2 py-1.5 rounded-lg border border-border/80 bg-background text-xs font-medium focus:outline-none"
             >
-              <option value="ALL">All 5 Stages</option>
-              <option value="STAGE_1_DESIGN_APPROVAL">Stage 1: Design &amp; Approval</option>
-              <option value="STAGE_2_MATERIAL_DISPATCH">Stage 2: Material Dispatch</option>
-              <option value="STAGE_3_SITE_INSTALLATION">Stage 3: Site Installation &amp; Wiring</option>
-              <option value="STAGE_4_NET_METER_SYNC">Stage 4: DISCOM Net Meter Sync</option>
-              <option value="STAGE_5_HANDOVER_COMMISSIONING">Stage 5: Commissioning &amp; Handover</option>
+              <option value="ALL">All 8 Stages</option>
+              {CANONICAL_SOLAR_WORKFLOW.map(s => (
+                <option key={s.step} value={`STEP_${s.step}`}>
+                  Stage {s.step}: {s.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -965,8 +994,8 @@ export function ProjectsPage() {
               </thead>
               <tbody className="divide-y divide-border text-sm">
                 {paginatedProjects.map(proj => {
-                  const stageInfo = getSimplifiedStage(proj.currentStage);
-                  const percent = Math.round((stageInfo.step / 5) * 100);
+                  const workflowInfo = getProjectWorkflowInfo(proj);
+                  const percent = workflowInfo.percent;
                   const isOverdue =
                     proj.status !== 'COMPLETED' &&
                     proj.status !== 'CANCELLED' &&
@@ -1024,10 +1053,10 @@ export function ProjectsPage() {
                       <td className="py-3.5 px-4 min-w-[180px]">
                         <div className="flex items-center justify-between text-[11px] mb-1">
                           <span className="font-semibold text-foreground truncate max-w-[130px]">
-                            {stageInfo.shortLabel}
+                            {workflowInfo.label}
                           </span>
                           <span className="text-muted-foreground font-mono font-bold">
-                            {stageInfo.step}/5
+                            {workflowInfo.step}/8
                           </span>
                         </div>
                         <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
@@ -1081,7 +1110,7 @@ export function ProjectsPage() {
                           <Link
                             to={`/projects/${proj._id}`}
                             className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 rounded-lg transition-colors border border-amber-500/30"
-                            title="Open project and start execution to advance through 5 stages"
+                            title="Open project and start execution to advance through 8 stages"
                           >
                             <span>Start Project</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -1090,7 +1119,7 @@ export function ProjectsPage() {
                           <Link
                             to={`/projects/${proj._id}`}
                             className="inline-flex items-center gap-1 text-xs font-bold text-solar-700 dark:text-solar-300 bg-solar-500/15 hover:bg-solar-500/25 px-2.5 py-1 rounded-lg transition-colors border border-solar-500/30"
-                            title={`Currently at Stage ${stageInfo.step}/5. Click to advance or inspect checklists`}
+                            title={`Currently at Stage ${workflowInfo.step}/8. Click to advance or inspect checklists`}
                           >
                             <span>Advance Stage</span>
                             <ArrowRight className="w-3.5 h-3.5" />

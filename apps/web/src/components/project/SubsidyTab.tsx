@@ -27,6 +27,7 @@ import { apiClient } from '../../lib/api.js';
 interface SubsidyTabProps {
   projectId: string;
   isTerminal?: boolean;
+  defaultCapacityKwp?: number;
 }
 
 interface ApplicationDoc {
@@ -72,7 +73,11 @@ interface SubsidyApp {
   createdAt: string;
 }
 
-export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = false }) => {
+export const SubsidyTab: React.FC<SubsidyTabProps> = ({
+  projectId,
+  isTerminal = false,
+  defaultCapacityKwp
+}) => {
   const [applications, setApplications] = useState<SubsidyApp[]>([]);
   const [selectedApp, setSelectedApp] = useState<SubsidyApp | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,11 +96,17 @@ export const SubsidyTab: React.FC<SubsidyTabProps> = ({ projectId, isTerminal = 
     schemeName: 'PM_SURYA_GHAR_MUFT_BIJLI_YOJANA',
     schemeVersion: 'v2024.1',
     portalApplicationNumber: '',
-    systemCapacityKw: 3.0,
+    systemCapacityKw: defaultCapacityKwp || 3.0,
     estimatedAmountRupees: 78000,
     requestedAmountRupees: 78000,
     notes: ''
   });
+
+  useEffect(() => {
+    if (defaultCapacityKwp && defaultCapacityKwp > 0) {
+      setCreateForm(prev => ({ ...prev, systemCapacityKw: defaultCapacityKwp }));
+    }
+  }, [defaultCapacityKwp]);
 
   const [sanctionForm, setSanctionForm] = useState({
     sanctionReference: '',

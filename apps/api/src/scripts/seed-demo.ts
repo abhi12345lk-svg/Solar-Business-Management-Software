@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import { dbManager } from '../db/connection.js';
+import { assertQaSeedTarget } from '../config/qaDatabase.js';
 import {
   User,
   CompanySettings,
@@ -47,6 +49,8 @@ import { hashPassword } from '../utils/crypto.js';
 
 export async function seedDemoData(): Promise<void> {
   await dbManager.connect();
+  assertQaSeedTarget(mongoose.connection.name);
+  console.log(`Seeding demo data into QA database "${mongoose.connection.name}" only.`);
 
   try {
     // 1. Get or Bootstrap Superadmin

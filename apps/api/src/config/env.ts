@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import { applyQaDatabaseName } from './qaDatabase.js';
 
-// Load .env file if present
+// Load .env file if present. QA mode may then point this process at a different database name.
 dotenv.config();
+applyQaDatabaseName();
 
 const DEFAULT_DEV_SESSION_SECRET = 'development-session-secret-min-32-characters-required!';
 const DEFAULT_DEV_MFA_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';

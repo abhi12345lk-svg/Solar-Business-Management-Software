@@ -431,7 +431,13 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setPaymentAmount((report.outstandingReceivablesPaise / 100).toFixed(2));
+                    const roundedPaise = Math.round(report.outstandingReceivablesPaise);
+                    const rupees = roundedPaise / 100;
+                    setPaymentAmount(
+                      roundedPaise % 100 === 0
+                        ? String(rupees)
+                        : rupees.toFixed(2)
+                    );
                     setPaymentError(null);
                     setPaymentModalOpen(true);
                   }}
@@ -1081,7 +1087,7 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({
                 <label className="font-semibold text-foreground block mb-1">Notes</label>
                 <input
                   type="text"
-                  placeholder="Final handover payment"
+                  placeholder="e.g. 1st payment / Final payment notes"
                   value={paymentNotes}
                   onChange={e => setPaymentNotes(e.target.value)}
                   className="w-full rounded-lg border bg-background px-3 py-2 text-foreground"

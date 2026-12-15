@@ -797,7 +797,7 @@ export class SubsidyService {
         .skip(skip)
         .limit(limit)
         .populate('projectId', 'projectCode name capacityKw systemCapacityKw status stage')
-        .populate('customerId', 'customerCode name phone email')
+        .populate('customerId', 'customerCode name phone primaryPhone email bpNumber')
         .populate('netMeteringApplicationId', 'applicationNumber discomName consumerNumber status')
         .populate('assignedUserId', 'firstName lastName email department'),
       SubsidyApplication.countDocuments(query)
@@ -822,7 +822,7 @@ export class SubsidyService {
         'projectId',
         'projectCode name capacityKw systemCapacityKw status stage destinationSiteAddress'
       )
-      .populate('customerId', 'customerCode name phone email')
+      .populate('customerId', 'customerCode name phone primaryPhone email bpNumber')
       .populate(
         'netMeteringApplicationId',
         'applicationNumber discomName consumerNumber status inspectionSchedule meterInstallation'

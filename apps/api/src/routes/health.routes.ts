@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { dbManager } from '../db/connection.js';
 import { sendSuccess } from '../utils/responseEnvelope.js';
 import { HealthCheckLiveResponse, HealthCheckReadyResponse } from '@ins-solar/shared';
@@ -25,6 +26,19 @@ healthRouter.get('/live', (req: Request, res: Response) => {
  * Returns 200 when ready, 200 with degraded state when unconfigured in local dev,
  * or 503 Service Unavailable when configured database is unreachable.
  */
+healthRouter.get('/database', (req: Request, res: Response) => {
+  sendSuccess(
+    req,
+    res,
+    {
+      qaMode: process.env.QA_DATABASE_ACTIVE === 'true',
+      databaseName: mongoose.connection.name || null,
+      state: dbManager.getState()
+    },
+    200
+  );
+});
+
 healthRouter.get('/ready', (req: Request, res: Response) => {
   const dbState = dbManager.getState();
   const timestamp = new Date().toISOString();

@@ -1995,7 +1995,7 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 4} />
+          <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal || currentStageIndex > 2} />
           <div className="flex justify-end">
             {activeWorkflowStep > 4 ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
@@ -2053,7 +2053,12 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Tab 6: Net Metering */}
       {activeTab === 'net-metering' && activeWorkflowStep >= 6 && (
         <div className="space-y-4">
-          <NetMeteringTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 6} />
+          <NetMeteringTab
+            projectId={project._id}
+            isTerminal={isTerminal || activeWorkflowStep > 6}
+            defaultConsumerNumber={(project.customerId as any)?.bpNumber || (project.customerId as any)?.consumerNumber || ''}
+            defaultCapacityKwp={project.systemCapacityKwp}
+          />
           <div className="flex justify-end">
             {activeWorkflowStep > 6 ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
@@ -2110,7 +2115,11 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Tab 8: Handover & Subsidy */}
       {activeTab === 'handover-subsidy' && activeWorkflowStep >= 8 && (
         <div className="space-y-4">
-          <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
+          <SubsidyTab
+            projectId={project._id}
+            isTerminal={isTerminal}
+            defaultCapacityKwp={project.systemCapacityKwp}
+          />
           <div className="flex justify-end">
             {project.status === 'COMPLETED' ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
@@ -2243,17 +2252,6 @@ export const ProjectDetailPage: React.FC = () => {
               </button>
             </div>
           </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       )}
 
@@ -2263,11 +2261,17 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="bg-card border rounded-xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-foreground">Advance Installation Stage</h3>
             
-            {stageModalError && (
+            {stageModalError && (() => {
+              const reasonPart = (
+                stageModalError.includes(':')
+                  ? stageModalError.split(':').slice(1).join(':')
+                  : stageModalError
+              ).toLowerCase();
+              return (
               <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold space-y-2">
                 <div>{stageModalError}</div>
                 <div className="flex flex-wrap gap-2">
-                  {stageModalError.toLowerCase().includes('survey') && (
+                  {reasonPart.includes('survey') && (
                     <Link
                       to="/surveys"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
@@ -2275,7 +2279,7 @@ export const ProjectDetailPage: React.FC = () => {
                       Complete Site Survey →
                     </Link>
                   )}
-                  {(stageModalError.toLowerCase().includes('payment') || stageModalError.includes('70%')) && (
+                  {(reasonPart.includes('payment') || reasonPart.includes('70%') || reasonPart.includes('balance due')) && (
                     <Link
                       to="/payments"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
@@ -2283,7 +2287,7 @@ export const ProjectDetailPage: React.FC = () => {
                       Record / Verify Payment →
                     </Link>
                   )}
-                  {stageModalError.toLowerCase().includes('document') && (
+                  {(reasonPart.includes('document') || reasonPart.includes('sld')) && (
                     <Link
                       to={`/documents?customerId=${(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : '')}&projectId=${project._id}`}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
@@ -2293,7 +2297,8 @@ export const ProjectDetailPage: React.FC = () => {
                   )}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             <div className="space-y-3">
               <div>
@@ -2372,17 +2377,6 @@ export const ProjectDetailPage: React.FC = () => {
               </button>
             </div>
           </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       )}
 
@@ -2445,17 +2439,6 @@ export const ProjectDetailPage: React.FC = () => {
                 {milestoneSubmitting ? 'Updating...' : 'Confirm'}
               </button>
             </div>
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}
@@ -2555,17 +2538,6 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}
@@ -2678,17 +2650,6 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}
@@ -2872,17 +2833,6 @@ export const ProjectDetailPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('first-payment')}
-              className="px-4 py-2.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-            >
-              <span>Next Stage: 1st Payment</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}

@@ -367,7 +367,11 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
         setActiveInstallation(fullInst);
 
         if (fullInst.customerName) setTplConsumerName(fullInst.customerName.toUpperCase());
-        if (fullInst.customerCode) setTplConsumerNumber(fullInst.customerCode);
+        const resolvedCustBp =
+          fullInst.bpNumber ||
+          (fullInst.customerId as any)?.bpNumber ||
+          fullInst.customerCode;
+        if (resolvedCustBp) setTplConsumerNumber(resolvedCustBp);
         if (fullInst.systemCapacityKw) setTplCapacityKwp(String(fullInst.systemCapacityKw));
         if (fullInst.siteAddress?.addressLine1) setTplAddress(fullInst.siteAddress.addressLine1.toUpperCase());
         if (fullInst.siteAddress?.city || fullInst.siteAddress?.district) {
@@ -589,7 +593,8 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       } else {
         setActiveInstallation(null);
         if (cust.name) setTplConsumerName(cust.name.toUpperCase());
-        if (cust.customerCode) setTplConsumerNumber(cust.customerCode);
+        const resolvedCustBp = (cust as any).bpNumber || cust.customerCode;
+        if (resolvedCustBp) setTplConsumerNumber(resolvedCustBp);
         if (cust.sanctionedLoadKw) setTplCapacityKwp(String(cust.sanctionedLoadKw));
         if (cust.installationAddress?.addressLine1) setTplAddress(cust.installationAddress.addressLine1.toUpperCase());
         if (cust.installationAddress?.city || cust.installationAddress?.district) {
@@ -613,8 +618,12 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     if (selectedCustomer.name) {
       setTplConsumerName(selectedCustomer.name.toUpperCase());
     }
-    if (selectedCustomer.customerCode) {
-      setTplConsumerNumber(selectedCustomer.customerCode.replace(/\D/g, '') || selectedCustomer.customerCode);
+    const resolvedCustBp =
+      (selectedCustomer as any).bpNumber ||
+      selectedCustomer.customerCode?.replace(/\D/g, '') ||
+      selectedCustomer.customerCode;
+    if (resolvedCustBp) {
+      setTplConsumerNumber(resolvedCustBp);
     }
     if (selectedCustomer.sanctionedLoadKw) {
       setTplCapacityKwp(String(selectedCustomer.sanctionedLoadKw));

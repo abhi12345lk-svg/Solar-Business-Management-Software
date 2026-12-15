@@ -74,7 +74,12 @@ export class DatabaseManager {
       });
 
       this.isExplicitlyConnected = true;
-      logger.info('Successfully established connection to MongoDB.');
+      logger.info({ database: mongoose.connection.name }, 'Successfully established connection to MongoDB.');
+      if (process.env.QA_DATABASE_ACTIVE === 'true' && mongoose.connection.name !== process.env.QA_DATABASE_NAME) {
+        throw new Error(
+          `QA mode connected to "${mongoose.connection.name}" instead of "${process.env.QA_DATABASE_NAME}".`
+        );
+      }
       return 'connected';
     } catch (error) {
       this.isExplicitlyConnected = false;

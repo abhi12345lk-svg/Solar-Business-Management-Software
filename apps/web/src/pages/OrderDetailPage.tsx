@@ -198,6 +198,9 @@ export const OrderDetailPage: React.FC = () => {
       const quotId = (order.quotationRevisionId as any)?._id || (order.quotationRevisionId as any)?.id || order.quotationRevisionId || undefined;
       const designId = (order.solarDesignId as any)?._id || (order.solarDesignId as any)?.id || order.solarDesignId || undefined;
 
+      const custObj: any = order.customerId;
+      const custSiteAddr = custObj?.installationAddress || custObj?.billingAddress;
+
       const newProj = await apiClient<any>('/projects', {
         method: 'POST',
         body: JSON.stringify({
@@ -206,6 +209,18 @@ export const OrderDetailPage: React.FC = () => {
           orderId: orderId,
           quotationId: quotId,
           solarDesignId: designId,
+          ...(custSiteAddr?.addressLine1
+            ? {
+                siteAddress: {
+                  addressLine1: custSiteAddr.addressLine1,
+                  addressLine2: custSiteAddr.addressLine2,
+                  city: custSiteAddr.city || '',
+                  state: custSiteAddr.state || '',
+                  postalCode: custSiteAddr.postalCode || '',
+                  country: custSiteAddr.country || 'India'
+                }
+              }
+            : {}),
           systemCapacityKwp: order.systemCapacityKwp,
           systemTopology: order.systemTopology || 'ON_GRID',
           plannedStartDate: today,

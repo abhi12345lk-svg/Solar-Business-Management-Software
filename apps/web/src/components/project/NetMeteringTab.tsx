@@ -29,6 +29,8 @@ import { apiClient } from '../../lib/api.js';
 interface NetMeteringTabProps {
   projectId: string;
   isTerminal?: boolean;
+  defaultConsumerNumber?: string;
+  defaultCapacityKwp?: number;
 }
 
 interface ApplicationDoc {
@@ -81,7 +83,9 @@ interface NetMeteringApp {
 
 export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
   projectId,
-  isTerminal = false
+  isTerminal = false,
+  defaultConsumerNumber = '',
+  defaultCapacityKwp
 }) => {
   const [applications, setApplications] = useState<NetMeteringApp[]>([]);
   const [selectedApp, setSelectedApp] = useState<NetMeteringApp | null>(null);
@@ -102,12 +106,21 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
     discomName: 'MSEDCL',
     division: '',
     subdivision: '',
-    consumerNumber: '',
-    sanctionedLoadKw: 5,
-    proposedCapacityKw: 5,
+    consumerNumber: defaultConsumerNumber || '',
+    sanctionedLoadKw: defaultCapacityKwp || 5,
+    proposedCapacityKw: defaultCapacityKwp || 5,
     discomApplicationNumber: '',
     notes: ''
   });
+
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      consumerNumber: prev.consumerNumber || defaultConsumerNumber || '',
+      sanctionedLoadKw: defaultCapacityKwp || prev.sanctionedLoadKw,
+      proposedCapacityKw: defaultCapacityKwp || prev.proposedCapacityKw
+    }));
+  }, [defaultConsumerNumber, defaultCapacityKwp]);
 
   const [inspectionForm, setInspectionForm] = useState({
     scheduledDate: '',

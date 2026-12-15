@@ -409,8 +409,9 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   useEffect(() => {
     if (!selectedCustomer) return;
 
-    if (selectedCustomer.customerCode) {
-      setTplConsumerNumber(selectedCustomer.customerCode);
+    const resolvedBpNo = (selectedCustomer as any).bpNumber || selectedCustomer.customerCode || '';
+    if (resolvedBpNo) {
+      setTplConsumerNumber(resolvedBpNo);
     }
     if (selectedCustomer.name) {
       setTplConsumerName(selectedCustomer.name.toUpperCase());

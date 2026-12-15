@@ -194,6 +194,54 @@ export const DEFAULT_PROJECT_MILESTONES = [
 
 export class ProjectService {
   /**
+   * Resolve a project siteAddress from customer addresses or the latest customer SiteSurvey.
+   */
+  private static async resolveSiteAddressFallback(customerObj: any): Promise<
+    | {
+        addressLine1: string;
+        addressLine2?: string;
+        city: string;
+        state: string;
+        postalCode: string;
+        country: string;
+      }
+    | undefined
+  > {
+    if (!customerObj) return undefined;
+    const custAddr = customerObj.installationAddress || customerObj.billingAddress;
+    if (custAddr?.addressLine1) {
+      return {
+        addressLine1: custAddr.addressLine1,
+        addressLine2: custAddr.addressLine2,
+        city: custAddr.city || '',
+        state: custAddr.state || '',
+        postalCode: custAddr.postalCode || '',
+        country: custAddr.country || 'India'
+      };
+    }
+    const custId = customerObj._id || customerObj;
+    if (!custId || !Types.ObjectId.isValid(String(custId))) return undefined;
+    if (mongoose.connection.readyState !== 1) {
+      return undefined;
+    }
+    const latestSurvey = await SiteSurvey.findOne({ customerId: custId })
+      .sort({ createdAt: -1 })
+      .select('siteAddress')
+      .lean();
+    if (latestSurvey?.siteAddress?.addressLine1) {
+      return {
+        addressLine1: latestSurvey.siteAddress.addressLine1,
+        addressLine2: latestSurvey.siteAddress.addressLine2,
+        city: latestSurvey.siteAddress.city || '',
+        state: latestSurvey.siteAddress.state || '',
+        postalCode: latestSurvey.siteAddress.postalCode || '',
+        country: latestSurvey.siteAddress.country || 'India'
+      };
+    }
+    return undefined;
+  }
+
+  /**
    * 1. Create a new Project
    */
   public static async createProject(
@@ -204,7 +252,7 @@ export class ProjectService {
     // 0. Idempotency Check
     if (input.idempotencyKey && input.idempotencyKey.trim()) {
       const existing = await Project.findOne({ idempotencyKey: input.idempotencyKey.trim() })
-        .populate('customerId', 'customerCode name phone primaryPhone email')
+        .populate('customerId', 'customerCode name phone primaryPhone email bpNumber pan billingAddress installationAddress gstin')
         .populate('orderId', 'orderNumber status netTotalPaise');
       if (existing) {
         // Validate payload compatibility before returning idempotent record
@@ -311,7 +359,31 @@ export class ProjectService {
       }
     }
 
-    // 7. Assemble Document
+    // 7. Assemble Document (resolve siteAddress fallback from customer or latest survey if omitted)
+    let resolvedSiteAddress:
+      | {
+          addressLine1: string;
+          addressLine2?: string;
+          city: string;
+          state: string;
+          postalCode: string;
+          country: string;
+        }
+      | undefined = input.siteAddress?.addressLine1?.trim()
+      ? {
+          addressLine1: input.siteAddress.addressLine1.trim(),
+          addressLine2: input.siteAddress.addressLine2?.trim(),
+          city: input.siteAddress.city.trim(),
+          state: input.siteAddress.state.trim(),
+          postalCode: input.siteAddress.postalCode.trim(),
+          country: input.siteAddress.country || 'India'
+        }
+      : undefined;
+
+    if (!resolvedSiteAddress) {
+      resolvedSiteAddress = await this.resolveSiteAddressFallback(customer);
+    }
+
     const project = new Project({
       projectCode,
       idempotencyKey: input.idempotencyKey?.trim() || undefined,
@@ -320,16 +392,7 @@ export class ProjectService {
       orderId,
       quotationId,
       solarDesignId,
-      siteAddress: input.siteAddress
-        ? {
-            addressLine1: input.siteAddress.addressLine1.trim(),
-            addressLine2: input.siteAddress.addressLine2?.trim(),
-            city: input.siteAddress.city.trim(),
-            state: input.siteAddress.state.trim(),
-            postalCode: input.siteAddress.postalCode.trim(),
-            country: input.siteAddress.country || 'India'
-          }
-        : undefined,
+      siteAddress: resolvedSiteAddress,
       systemCapacityKwp,
       systemTopology,
       projectManagerId,
@@ -362,12 +425,12 @@ export class ProjectService {
         let collisionMatch: any = null;
         if (input.idempotencyKey && input.idempotencyKey.trim()) {
           collisionMatch = await Project.findOne({ idempotencyKey: input.idempotencyKey.trim() })
-            .populate('customerId', 'customerCode name phone primaryPhone email')
+            .populate('customerId', 'customerCode name phone primaryPhone email bpNumber pan billingAddress installationAddress gstin')
             .populate('orderId', 'orderNumber status netTotalPaise');
         }
         if (!collisionMatch && orderId) {
           collisionMatch = await Project.findOne({ orderId })
-            .populate('customerId', 'customerCode name phone primaryPhone email')
+            .populate('customerId', 'customerCode name phone primaryPhone email bpNumber pan billingAddress installationAddress gstin')
             .populate('orderId', 'orderNumber status netTotalPaise');
         }
         if (collisionMatch) {
@@ -494,7 +557,7 @@ export class ProjectService {
 
     const [projects, total] = await Promise.all([
       Project.find(query)
-        .populate('customerId', 'customerCode name phone primaryPhone email')
+        .populate('customerId', 'customerCode name phone primaryPhone email bpNumber pan billingAddress installationAddress gstin')
         .populate('orderId', 'orderNumber status netTotalPaise')
         .populate('projectManagerId', 'firstName lastName email employeeCode')
         .populate('teamMemberIds', 'firstName lastName email employeeCode')
@@ -526,7 +589,7 @@ export class ProjectService {
     }
 
     const project = await Project.findById(id)
-      .populate('customerId', 'customerCode name phone primaryPhone email billingAddress gstin')
+      .populate('customerId', 'customerCode name phone primaryPhone email bpNumber pan billingAddress installationAddress gstin')
       .populate('orderId', 'orderNumber status netTotalPaise lineItems paymentMilestones')
       .populate('projectManagerId', 'firstName lastName email phone employeeCode')
       .populate('teamMemberIds', 'firstName lastName email phone employeeCode')
@@ -566,6 +629,13 @@ export class ProjectService {
             'Access denied: You are not assigned to this field installation project.'
           );
         }
+      }
+    }
+
+    if (!project.siteAddress?.addressLine1) {
+      const fallbackAddr = await this.resolveSiteAddressFallback(project.customerId);
+      if (fallbackAddr) {
+        (project as any).siteAddress = fallbackAddr;
       }
     }
 
@@ -690,26 +760,8 @@ export class ProjectService {
     }
 
     // Stage 5 Handover & COD Payment Gate: 100% of approved order value must be allocated
-    if (newStatus === ProjectStatus.COMPLETED && project.orderId && mongoose.connection.readyState === 1) {
-      const order = await SalesOrder.findById(project.orderId).lean();
-      if (order && order.netTotalPaise > 0) {
-        const allocAgg = await PaymentAllocation.aggregate([
-          {
-            $match: {
-              salesOrderId: order._id,
-              status: PaymentAllocationStatus.ACTIVE
-            }
-          },
-          { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
-        ]);
-        const allocatedPaise = allocAgg[0]?.total || 0;
-        if (allocatedPaise < order.netTotalPaise) {
-          const outstandingPaise = order.netTotalPaise - allocatedPaise;
-          throw AppError.businessRule(
-            `Cannot complete Handover & Subsidy (Stage 8): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
-          );
-        }
-      }
+    if (newStatus === ProjectStatus.COMPLETED) {
+      await this.validateFullPaymentAllocated(project, mongoose.connection.readyState === 1);
     }
 
     // Reason requirement
@@ -887,6 +939,138 @@ export class ProjectService {
   }
 
   /**
+   * Shared gate validating Stage 4 (Site Installation) checklist & installer prerequisites.
+   */
+  private static async validateSiteInstallationPrerequisites(
+    project: IProjectDocument,
+    dbConnected: boolean,
+    targetLabel: string,
+    excludeHandoverTesting: boolean
+  ): Promise<void> {
+    if (dbConnected || (ProjectInstallationChecklist.findOne as any)?.mock) {
+      const checklist = await ProjectInstallationChecklist.findOne({ projectId: project._id });
+      if (checklist) {
+        const incompleteItems: string[] = [];
+        for (const cat of checklist.categories) {
+          if (
+            excludeHandoverTesting &&
+            cat.category === ChecklistCategory.TESTING_COMMISSIONING_HANDOVER
+          ) {
+            continue; // Handover testing & JCR items are completed in Stage 5 prior to final closeout
+          }
+          for (const item of cat.items) {
+            if (item.isRequired && item.status !== ChecklistItemStatus.PASSED) {
+              incompleteItems.push(`[${item.itemCode}] ${item.description} (${item.status})`);
+            }
+          }
+        }
+        if (incompleteItems.length > 0) {
+          throw AppError.businessRule(
+            `Cannot advance to ${targetLabel}: Mandatory installation checklist items must be PASSED before proceeding.\nIncomplete items: ${incompleteItems.join('; ')}`
+          );
+        }
+      } else if (dbConnected) {
+        throw AppError.businessRule(
+          `Cannot advance to ${targetLabel}: Physical installation checklist must be completed and PASSED first.`
+        );
+      }
+    }
+
+    if (dbConnected) {
+      const hasInstaller =
+        (project.teamMemberIds && project.teamMemberIds.length > 0) ||
+        Boolean(await InstallationModel.exists({ projectId: project._id, assignedInstallerId: { $ne: null } }));
+      if (!hasInstaller) {
+        throw AppError.businessRule(
+          `Cannot advance to ${targetLabel}: Installer assignment must be completed.`
+        );
+      }
+      const installations = await InstallationModel.find({ projectId: project._id }).lean();
+      const rejectedInst = installations.find(i => i.status === InstallationStatus.REJECTED);
+      if (rejectedInst) {
+        throw AppError.businessRule(
+          `Cannot advance to ${targetLabel}: Installation report ${rejectedInst.installationNumber || ''} was rejected and must be resolved.`
+        );
+      }
+    }
+  }
+
+  /**
+   * Shared gate validating that 100% of approved order value has active customer allocations.
+   */
+  private static async validateFullPaymentAllocated(
+    project: IProjectDocument,
+    dbConnected: boolean
+  ): Promise<void> {
+    if (!project.orderId || !dbConnected) return;
+    const order = await SalesOrder.findById(project.orderId).lean();
+    if (order && order.netTotalPaise > 0) {
+      const allocAgg = await PaymentAllocation.aggregate([
+        {
+          $match: {
+            salesOrderId: order._id,
+            status: PaymentAllocationStatus.ACTIVE
+          }
+        },
+        { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
+      ]);
+      const allocatedPaise = allocAgg[0]?.total || 0;
+      if (allocatedPaise < order.netTotalPaise) {
+        const outstandingPaise = order.netTotalPaise - allocatedPaise;
+        throw AppError.businessRule(
+          `Cannot complete Handover & Subsidy (Stage 8): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
+        );
+      }
+    }
+  }
+
+  /**
+   * Shared gate validating Stage 6 (DISCOM Net Metering & Meter Sync) prerequisites.
+   */
+  private static async validateNetMeteringPrerequisites(
+    project: IProjectDocument,
+    dbConnected: boolean,
+    targetLabel: string
+  ): Promise<void> {
+    if (dbConnected || (NetMeteringApplication.findOne as any)?.mock) {
+      const needsDiscom =
+        project.systemTopology === SolarTopology.ON_GRID ||
+        project.systemTopology === SolarTopology.HYBRID;
+      const nma = await NetMeteringApplication.findOne({
+        projectId: project._id,
+        status: { $ne: NetMeteringStatus.CANCELLED }
+      }).lean();
+
+      if ((needsDiscom || nma) && (dbConnected || (NetMeteringApplication.findOne as any)?.mock)) {
+        if (!nma) {
+          throw AppError.businessRule(
+            `Cannot advance to ${targetLabel}: Net Metering application must be registered and completed for ${project.systemTopology} topology.`
+          );
+        }
+        if (nma.inspectionSchedule?.outcome !== NetMeteringInspectionOutcome.PASSED) {
+          throw AppError.businessRule(
+            `Cannot advance to ${targetLabel}: DISCOM inspection outcome is '${nma.inspectionSchedule?.outcome || 'PENDING'}' — inspection observations must be resolved and PASSED.`
+          );
+        }
+        if (
+          !nma.meterInstallation?.meterInstalled ||
+          !nma.meterInstallation?.meterNumber ||
+          !nma.meterInstallation?.installationDate
+        ) {
+          throw AppError.businessRule(
+            `Cannot advance to ${targetLabel}: Actual bi-directional net meter installation (meter number and installation date) must be recorded.`
+          );
+        }
+        if (nma.status !== NetMeteringStatus.APPROVED) {
+          throw AppError.businessRule(
+            `Cannot advance to ${targetLabel}: Grid synchronization / DISCOM Net Metering approval is required (current status: '${nma.status}').`
+          );
+        }
+      }
+    }
+  }
+
+  /**
    * 6. Advance Project Stage
    */
   public static async advanceProjectStage(
@@ -1011,14 +1195,20 @@ export class ProjectService {
           );
         }
 
-        // 5. Required engineering milestone approval sign-off
+        // 5. Required engineering milestone approval sign-off (auto-satisfied once Step 1 Design & Approval is signed off)
         const engMilestone = (project.milestones || []).find((m: any) =>
           /engineering|structural design/i.test(m.name || '')
         );
         if (engMilestone && engMilestone.status !== MilestoneStatus.COMPLETED) {
-          throw AppError.businessRule(
-            `Cannot advance to Stage 3 (Material Dispatch): Engineering milestone '${engMilestone.name}' must be signed off COMPLETED first.`
-          );
+          if ((project.workflowStep || 1) >= 2) {
+            engMilestone.status = MilestoneStatus.COMPLETED;
+            engMilestone.completedAt = new Date();
+            engMilestone.completedBy = new Types.ObjectId(user.userId);
+          } else {
+            throw AppError.businessRule(
+              `Cannot advance to Stage 3 (Material Dispatch): Engineering milestone '${engMilestone.name}' must be signed off COMPLETED first.`
+            );
+          }
         }
       }
     }
@@ -1102,103 +1292,22 @@ export class ProjectService {
 
     // Stage 3 -> Stage 4 or Commissioning Checklist Gate:
     if (targetStep >= 4) {
-      if (dbConnected || (ProjectInstallationChecklist.findOne as any)?.mock) {
-        const checklist = await ProjectInstallationChecklist.findOne({ projectId: project._id });
-        if (checklist) {
-          const incompleteItems: string[] = [];
-          const missingEvidence: string[] = [];
-          for (const cat of checklist.categories) {
-            if (
-              (targetStep === 4 || targetStep === 5) &&
-              cat.category === ChecklistCategory.TESTING_COMMISSIONING_HANDOVER
-            ) {
-              continue; // Handover testing & JCR items are completed in Stage 5 prior to final closeout
-            }
-            for (const item of cat.items) {
-              if (item.isRequired && item.status !== ChecklistItemStatus.PASSED) {
-                incompleteItems.push(`[${item.itemCode}] ${item.description} (${item.status})`);
-              }
-              if (
-                dbConnected &&
-                item.isRequired &&
-                item.requiresEvidence &&
-                (!item.evidence || item.evidence.length === 0)
-              ) {
-                missingEvidence.push(`[${item.itemCode}] ${item.description}`);
-              }
-            }
-          }
-          if (incompleteItems.length > 0) {
-            throw AppError.businessRule(
-              `Cannot advance to ${input.stage}: Mandatory installation checklist items must be PASSED before commissioning gate.\nIncomplete items: ${incompleteItems.join('; ')}`
-            );
-          }
-          // Checklist item photo evidence is optional (site photos are uploaded in Site Photos & Barcodes)
-        } else if (dbConnected) {
-          throw AppError.businessRule(
-            `Cannot advance to ${input.stage}: Physical installation checklist must be completed and PASSED first.`
-          );
-        }
-      }
-
-      if (dbConnected && targetStep >= 4) {
-        // Verify installer assignment + installation photos + verified serials + Supervisor QA approval
-        const hasInstaller =
-          (project.teamMemberIds && project.teamMemberIds.length > 0) ||
-          Boolean(await InstallationModel.exists({ projectId: project._id, assignedInstallerId: { $ne: null } }));
-        if (!hasInstaller) {
-          throw AppError.businessRule(
-            'Cannot advance to Stage 6 (Net Metering): Installer assignment must be completed.'
-          );
-        }
-        const installations = await InstallationModel.find({ projectId: project._id }).lean();
-        const rejectedInst = installations.find(i => i.status === InstallationStatus.REJECTED);
-        if (rejectedInst) {
-          throw AppError.businessRule(
-            `Cannot advance to Stage 6 (Net Metering): Installation report ${rejectedInst.installationNumber || ''} was rejected and must be resolved.`
-          );
-        }
-      }
+      await this.validateSiteInstallationPrerequisites(
+        project,
+        dbConnected,
+        input.stage,
+        targetStep === 4
+      );
     }
 
-    // Stage 4 -> Stage 5 (DISCOM Inspection, Bi-Directional Meter Install & Grid Sync Gate):
+    // Stage 4 -> Stage 5 (DISCOM Inspection, Bi-Directional Meter Install & Grid Sync + 100% Payment Gate):
     if (targetStep === 5) {
-      if (dbConnected || (NetMeteringApplication.findOne as any)?.mock) {
-        const needsDiscom =
-          project.systemTopology === SolarTopology.ON_GRID ||
-          project.systemTopology === SolarTopology.HYBRID;
-        const nma = await NetMeteringApplication.findOne({
-          projectId: project._id,
-          status: { $ne: NetMeteringStatus.CANCELLED }
-        }).lean();
-
-        if ((needsDiscom || nma) && (dbConnected || (NetMeteringApplication.findOne as any)?.mock)) {
-          if (!nma) {
-            throw AppError.businessRule(
-              `Cannot advance to Stage 8 (Handover & Subsidy): Net Metering application must be registered and completed for ${project.systemTopology} topology.`
-            );
-          }
-          if (nma.inspectionSchedule?.outcome !== NetMeteringInspectionOutcome.PASSED) {
-            throw AppError.businessRule(
-              `Cannot advance to Stage 8 (Handover & Subsidy): DISCOM inspection outcome is '${nma.inspectionSchedule?.outcome || 'PENDING'}' — inspection observations must be resolved and PASSED.`
-            );
-          }
-          if (
-            !nma.meterInstallation?.meterInstalled ||
-            !nma.meterInstallation?.meterNumber ||
-            !nma.meterInstallation?.installationDate
-          ) {
-            throw AppError.businessRule(
-              'Cannot advance to Stage 8 (Handover & Subsidy): Actual bi-directional net meter installation (meter number and installation date) must be recorded.'
-            );
-          }
-          if (nma.status !== NetMeteringStatus.APPROVED) {
-            throw AppError.businessRule(
-              `Cannot advance to Stage 8 (Handover & Subsidy): Grid synchronization / DISCOM Net Metering approval is required (current status: '${nma.status}').`
-            );
-          }
-        }
-      }
+      await this.validateNetMeteringPrerequisites(
+        project,
+        dbConnected,
+        'Stage 8 (Handover & Subsidy)'
+      );
+      await this.validateFullPaymentAllocated(project, dbConnected);
     }
 
     project.currentStage = input.stage;
@@ -1274,7 +1383,34 @@ export class ProjectService {
       );
     }
 
+    const dbConnected = mongoose.connection.readyState === 1;
+    if (step >= 5) {
+      await this.validateSiteInstallationPrerequisites(
+        project,
+        dbConnected,
+        'Stage 5 (Documents)',
+        true
+      );
+    }
+    if (step >= 7) {
+      await this.validateNetMeteringPrerequisites(
+        project,
+        dbConnected,
+        'Stage 7 (Final Payment)'
+      );
+    }
+
     project.workflowStep = step;
+    if (step >= 2) {
+      const engMilestone = (project.milestones || []).find((m: any) =>
+        /engineering|structural design/i.test(m.name || '')
+      );
+      if (engMilestone && engMilestone.status !== MilestoneStatus.COMPLETED) {
+        engMilestone.status = MilestoneStatus.COMPLETED;
+        engMilestone.completedAt = new Date();
+        engMilestone.completedBy = new Types.ObjectId(user.userId);
+      }
+    }
     project.updatedBy = new Types.ObjectId(user.userId);
     await project.save();
     return project;
