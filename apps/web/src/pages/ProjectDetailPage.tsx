@@ -40,7 +40,6 @@ import {
   Landmark,
   IndianRupee,
   Camera,
-  LifeBuoy,
   Printer,
   Lock,
 } from 'lucide-react';
@@ -82,6 +81,7 @@ interface ProjectDetail {
   systemCapacityKwp?: number;
   systemTopology?: string;
   currentStage: string;
+  workflowStep?: number;
   status: string;
   priority: string;
   plannedStartDate?: string;
@@ -196,6 +196,11 @@ export const FIVE_STAGES = [
     description: 'Plant energization, Joint Commissioning Report (JCR) sign-off & PM Surya Ghar subsidy claim'
   }
 ];
+
+export function workflowFloorFromStage(stageKey: string): number {
+  const idx = getSimplifiedStageIndex(stageKey);
+  return [1, 3, 4, 6, 8][idx] || 1;
+}
 
 export function getSimplifiedStageIndex(stageKey: string): number {
   switch (stageKey) {
@@ -348,9 +353,6 @@ export const ProjectDetailPage: React.FC = () => {
   const [addTaskSubmitting, setAddTaskSubmitting] = useState(false);
   const [taskModalError, setTaskModalError] = useState<string | null>(null);
 
-  // AMC Initialization
-  const [initializingAmc, setInitializingAmc] = useState(false);
-
   // Assign Team & Edit Schedule Modal
   const [assignTeamModalOpen, setAssignTeamModalOpen] = useState(false);
   const [employeesList, setEmployeesList] = useState<any[]>([]);
@@ -428,31 +430,6 @@ export const ProjectDetailPage: React.FC = () => {
       setAssignTeamIds([...assignTeamIds, empUserId]);
     }
   };
-  const [amcInfo, setAmcInfo] = useState<string | null>(null);
-
-  const handleInitializeAmc = async () => {
-    if (!id) return;
-    try {
-      setInitializingAmc(true);
-      const res = await apiClient<any>(`/projects/${id}/initialize-amc`, {
-        method: 'POST'
-      });
-      const data = res?.data || res;
-      const amcNum = data?.amcNumber || 'AMC-PENDING';
-      const statusLabel = data?.status === 'ACTIVE' ? 'Active' : 'Pending Approval';
-      setAmcInfo(`${statusLabel}: Contract #${amcNum} (4 Quarterly Visits Scheduled)`);
-      setActionSuccess(
-        data?.status === 'ACTIVE'
-          ? `1st-Year Comprehensive AMC active: Contract #${amcNum}`
-          : `1st-Year Comprehensive AMC proposal #${amcNum} created (${data?.status || 'PENDING_APPROVAL'}). Approve in Service & AMC to activate.`
-      );
-    } catch (err: any) {
-      alert(err.message || 'Failed to initialize AMC contract.');
-    } finally {
-      setInitializingAmc(false);
-    }
-  };
-
   // Fetch Project Detail
   const fetchProject = async () => {
     if (!id) return;
@@ -600,6 +577,7 @@ export const ProjectDetailPage: React.FC = () => {
     try {
       setStageSubmitting(true);
       setStageModalError(null);
+      let stageAdvanced = false;
       if (backendStage && currentStageIndex < FIVE_STAGES.findIndex(s => s.key === backendStage)) {
         await apiClient(`/projects/${project._id}/stage`, {
           method: 'POST',
@@ -608,11 +586,15 @@ export const ProjectDetailPage: React.FC = () => {
             notes: stageNotes.trim() || `Advanced to Step ${targetStepNum}`
           })
         });
-        await fetchProject();
+        stageAdvanced = true;
       }
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(storageKey, String(targetStepNum));
+      if (!stageAdvanced) {
+        await apiClient(`/projects/${project._id}/workflow-step`, {
+          method: 'POST',
+          body: JSON.stringify({ step: targetStepNum })
+        });
       }
+      await fetchProject();
       const nextLabel = CANONICAL_SOLAR_WORKFLOW[targetStepNum - 1]?.label || `Step ${targetStepNum}`;
       setActionSuccess(`Project advanced to Stage ${targetStepNum}/8: ${nextLabel}`);
       setStageModalOpen(false);
@@ -873,12 +855,10 @@ export const ProjectDetailPage: React.FC = () => {
   const currentStageIndex = getSimplifiedStageIndex(project.currentStage);
   const isTerminal = ['COMPLETED', 'CANCELLED'].includes(project.status);
 
-  const backendCanonicalStep =
-    project.status === 'COMPLETED' ? 8 : ([1, 3, 4, 6, 8][currentStageIndex] || 1);
-  const storageKey = `solar_workflow_step_${project._id}`;
-  const storedStepRaw = typeof window !== 'undefined' ? window.localStorage.getItem(storageKey) : null;
-  const storedStep = storedStepRaw ? Math.min(Math.max(parseInt(storedStepRaw, 10) || 1, 1), 8) : 1;
-  const activeWorkflowStep = project.status === 'COMPLETED' ? 8 : Math.max(backendCanonicalStep, storedStep);
+  const activeWorkflowStep =
+    project.status === 'COMPLETED'
+      ? 8
+      : Math.max(workflowFloorFromStage(project.currentStage), project.workflowStep || 1);
 
   const handleApproveAndAdvanceStep = async (stepNumber: number) => {
     if (isTerminal || stepNumber !== activeWorkflowStep) return;
@@ -890,8 +870,9 @@ export const ProjectDetailPage: React.FC = () => {
       8: FIVE_STAGES[4]?.key,
     };
     const targetBackendStage = backendStageByNextStep[nextStep];
-    if (targetBackendStage && currentStageIndex < FIVE_STAGES.findIndex(s => s.key === targetBackendStage)) {
-      try {
+    try {
+      let stageAdvanced = false;
+      if (targetBackendStage && currentStageIndex < FIVE_STAGES.findIndex(s => s.key === targetBackendStage)) {
         await apiClient(`/projects/${project._id}/stage`, {
           method: 'POST',
           body: JSON.stringify({
@@ -899,19 +880,22 @@ export const ProjectDetailPage: React.FC = () => {
             notes: `Completed Step ${stepNumber} and advanced to Step ${nextStep}`,
           }),
         });
-        await fetchProject();
-      } catch (err: any) {
-        setStageModalError(err?.message || `Failed to advance to Step ${nextStep}`);
-        setTargetStage(String(nextStep));
-        setStageModalOpen(true);
-        return;
+        stageAdvanced = true;
       }
+      if (!stageAdvanced) {
+        await apiClient(`/projects/${project._id}/workflow-step`, {
+          method: 'POST',
+          body: JSON.stringify({ step: nextStep }),
+        });
+      }
+      await fetchProject();
+      setActionSuccess(`Step ${stepNumber} approved & locked. Moved to Step ${nextStep}.`);
+      handleSelectTab(STAGE_STEP_TO_TAB[nextStep] || 'design-approval');
+    } catch (err: any) {
+      setStageModalError(err?.message || `Failed to advance to Step ${nextStep}`);
+      setTargetStage(String(nextStep));
+      setStageModalOpen(true);
     }
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(storageKey, String(nextStep));
-    }
-    setActionSuccess(`Step ${stepNumber} approved & locked. Moved to Step ${nextStep}.`);
-    handleSelectTab(STAGE_STEP_TO_TAB[nextStep] || 'design-approval');
   };
 
   return (
@@ -1161,25 +1145,8 @@ export const ProjectDetailPage: React.FC = () => {
                 <p className="text-emerald-700 dark:text-emerald-300 text-[11px] mt-0.5">
                   All 8 stages (Design, 1st Payment, Dispatch, Installation, Documents, Net Metering, Final Payment &amp; Handover) are complete.
                 </p>
-                {amcInfo && (
-                  <p className="text-emerald-800 dark:text-emerald-300 font-semibold text-[11px] mt-1 flex items-center gap-1">
-                    <LifeBuoy className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{amcInfo}</span>
-                  </p>
-                )}
               </div>
             </div>
-            {!amcInfo && (
-              <button
-                type="button"
-                onClick={handleInitializeAmc}
-                disabled={initializingAmc}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 self-start sm:self-auto"
-              >
-                <LifeBuoy className="w-3.5 h-3.5" />
-                <span>{initializingAmc ? 'Initializing...' : 'Initialize 1st-Year AMC'}</span>
-              </button>
-            )}
           </div>
         )}
         {project.status === 'PLANNING' && (

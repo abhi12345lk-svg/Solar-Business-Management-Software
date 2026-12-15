@@ -94,11 +94,22 @@ export class GoodsReceiptService {
         );
       }
 
-      // Check cumulative over-delivery guard
-      const newTotalDelivered = poLine.receivedQuantity + poLine.rejectedQuantity + totalDelivered;
-      if (newTotalDelivered > poLine.orderedQuantity) {
+      // Accepted units are what the order still owes. Rejected units can be replaced,
+      // so a previous rejection must not eat the remaining ordered quantity.
+      const nextAccepted = poLine.receivedQuantity + receiptItem.acceptedQuantity;
+      if (nextAccepted > poLine.orderedQuantity) {
         throw AppError.businessRule(
-          `Over-delivery rejected for SKU '${poLine.sku}': cumulative delivered (${newTotalDelivered}) exceeds ordered quantity (${poLine.orderedQuantity}).`
+          `Over-delivery rejected for SKU '${poLine.sku}': accepted quantity would become ${nextAccepted}, which exceeds ordered quantity (${poLine.orderedQuantity}).`
+        );
+      }
+
+      if (
+        receiptItem.serialNumbers &&
+        receiptItem.serialNumbers.length > 0 &&
+        receiptItem.serialNumbers.length !== receiptItem.acceptedQuantity
+      ) {
+        throw AppError.validation(
+          `Serial numbers (${receiptItem.serialNumbers.length}) must match the accepted quantity (${receiptItem.acceptedQuantity}) for SKU '${poLine.sku}'.`
         );
       }
 

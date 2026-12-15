@@ -276,12 +276,16 @@ export function DealAccountsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button
-                      onClick={() => openModal(deal)}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      {deal.dealStatus === 'APPROVED' ? 'View / Amend' : 'Negotiate'}
-                    </button>
+                    {deal.salesOrder && deal.salesOrder.status !== 'CANCELLED' ? (
+                      <span className="text-xs text-slate-400">Locked to order</span>
+                    ) : (
+                      <button
+                        onClick={() => openModal(deal)}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        {deal.dealStatus === 'APPROVED' ? 'View / Amend' : 'Negotiate'}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))

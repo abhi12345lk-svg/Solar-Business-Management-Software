@@ -46,6 +46,8 @@ export interface IProjectDocument extends Document {
   teamMemberIds: Types.ObjectId[];
   status: ProjectStatus;
   currentStage: ProjectStage;
+  /** Shared 1–8 workflow position. Stages 1–5 still live in currentStage. */
+  workflowStep?: number;
   stageHistory: Array<{
     stage: ProjectStage;
     changedAt: Date;
@@ -208,6 +210,12 @@ const ProjectSchema = new Schema<IProjectDocument>(
       default: ProjectStage.STAGE_1_DESIGN_APPROVAL,
       required: true,
       index: true
+    },
+    workflowStep: {
+      type: Number,
+      min: 1,
+      max: 8,
+      default: 1
     },
     stageHistory: [
       {

@@ -149,6 +149,7 @@ export const grnFilterSchema = PaginationQuerySchema.extend({
 export const createVendorInvoiceSchema = z.object({
   vendorId: z.string().min(1, 'Vendor ID is required'),
   purchaseOrderId: z.string().optional(),
+  projectId: z.string().optional(),
   goodsReceiptIds: z.array(z.string()).optional(),
   vendorInvoiceNumber: z.string().min(1, 'Vendor invoice number is required').max(100),
   invoiceDate: z.string().or(z.date()),

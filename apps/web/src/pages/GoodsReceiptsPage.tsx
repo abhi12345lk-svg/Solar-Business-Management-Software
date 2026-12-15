@@ -111,7 +111,7 @@ export function GoodsReceiptsPage() {
         isEmpty={filteredGRNs.length === 0}
         emptyIcon={<PackageCheck className="w-10 h-10" />}
         emptyTitle="No Goods Receipt Notes found."
-        emptyDescription="GRNs will appear here once incoming material deliveries against purchase orders are recorded."
+        emptyDescription="Open an approved purchase order and use Receive Goods. Accepted quantity is added to inventory. Rejected quantity is not."
       >
         <table className="w-full text-left text-sm min-w-[780px]">
           <thead className="bg-muted/40 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">

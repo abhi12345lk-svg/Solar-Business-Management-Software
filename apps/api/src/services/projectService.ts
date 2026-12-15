@@ -51,6 +51,8 @@ import { AnnualMaintenanceContract } from '../models/AnnualMaintenanceContract.j
 import { MaterialDispatch } from '../models/MaterialDispatch.js';
 import { StockMovement } from '../models/StockMovement.js';
 import { DocumentModel } from '../models/DocumentModel.js';
+import { Quotation } from '../models/Quotation.js';
+import { PaymentService } from './paymentService.js';
 import { ProductSerialNumber } from '../models/ProductSerialNumber.js';
 import { Product } from '../models/Product.js';
 import { SequenceService } from './sequenceService.js';
@@ -113,6 +115,18 @@ function getCanonicalStageStep(stageKey: ProjectStage | string): number {
     default:
       return LEGACY_STAGE_STEPS[String(stageKey)] ?? 1;
   }
+}
+
+/** 8-step screen position implied by the stored 5-stage record. */
+function workflowFloorForStage(stageKey: ProjectStage | string): number {
+  const step = getCanonicalStageStep(stageKey);
+  return [1, 3, 4, 6, 8][step - 1] ?? 1;
+}
+
+/** Furthest 8-step position allowed before the next server stage gate. */
+function workflowCeilingForStage(stageKey: ProjectStage | string): number {
+  const step = getCanonicalStageStep(stageKey);
+  return [2, 3, 5, 7, 8][step - 1] ?? 2;
 }
 
 export const DEFAULT_PROJECT_MILESTONES = [
@@ -322,6 +336,7 @@ export class ProjectService {
       teamMemberIds,
       status: ProjectStatus.PLANNING,
       currentStage: ProjectStage.STAGE_1_DESIGN_APPROVAL,
+      workflowStep: 1,
       stageHistory: [
         {
           stage: ProjectStage.STAGE_1_DESIGN_APPROVAL,
@@ -461,13 +476,6 @@ export class ProjectService {
         installerScopeConditions.push({ _id: { $in: linkedProjectIds } });
       }
 
-      installerScopeConditions.push({
-        teamMemberIds: { $size: 0 },
-        currentStage: {
-          $in: STAGE_FILTER_ALIASES[ProjectStage.STAGE_3_SITE_INSTALLATION]
-        }
-      });
-
       if (query.$or) {
         query.$and = [{ $or: query.$or }, { $or: installerScopeConditions }];
         delete query.$or;
@@ -552,13 +560,8 @@ export class ProjectService {
           projectId: project._id,
           assignedInstallerId: userObjId
         });
-        const isUnassignedFieldStage =
-          (!project.teamMemberIds || project.teamMemberIds.length === 0) &&
-          STAGE_FILTER_ALIASES[ProjectStage.STAGE_3_SITE_INSTALLATION]!.includes(
-            String(project.currentStage)
-          );
 
-        if (!hasLinkedInstallation && !isUnassignedFieldStage) {
+        if (!hasLinkedInstallation) {
           throw AppError.permissionDenied(
             'Access denied: You are not assigned to this field installation project.'
           );
@@ -723,15 +726,14 @@ export class ProjectService {
     } else if (newStatus === ProjectStatus.COMPLETED) {
       if (getCanonicalStageStep(project.currentStage) < 5) {
         throw AppError.businessRule(
-          `Cannot mark project COMPLETED while at stage '${project.currentStage}'. Advance through Stage 8 (Handover & Subsidy) first.`
+          `Cannot mark project COMPLETED while at stage '${project.currentStage}'. Advance through Stage 5 (Handover & Commissioning) first.`
         );
       }
 
       const dbConnected = mongoose.connection.readyState === 1;
       if (dbConnected || (DocumentModel.findOne as any)?.mock) {
         const jcrDoc = await DocumentModel.findOne({
-          customerId: project.customerId,
-          $or: [{ projectId: project._id }, { projectId: { $exists: false } }, { projectId: null }],
+          projectId: project._id,
           category: DocumentCategory.COMMISSIONING_REPORT,
           reviewStatus: DocumentReviewStatus.ACCEPTED,
           isArchived: false
@@ -856,6 +858,7 @@ export class ProjectService {
         }
       }
       project.actualCompletionDate = new Date();
+      project.workflowStep = 8;
     }
 
     project.status = newStatus;
@@ -925,12 +928,23 @@ export class ProjectService {
 
       if (dbConnected || (DocumentModel.exists as any)?.mock) {
         // 1. Survey completed & approved (and no uncompleted pending survey)
+        let surveyScope: Record<string, unknown> = { customerId: project.customerId };
+        const orderForSurvey = project.orderId
+          ? await SalesOrder.findById(project.orderId).select('quotationId').lean()
+          : null;
+        const quotationRef = project.quotationId || orderForSurvey?.quotationId;
+        if (quotationRef) {
+          const quote = await Quotation.findById(quotationRef).select('leadId').lean();
+          if (quote?.leadId) {
+            surveyScope = { leadId: quote.leadId };
+          }
+        }
         const completedSurvey = await SiteSurvey.findOne({
-          customerId: project.customerId,
+          ...surveyScope,
           status: SurveyStatus.COMPLETED
         }).lean();
         const pendingSurvey = await SiteSurvey.findOne({
-          customerId: project.customerId,
+          ...surveyScope,
           status: { $nin: [SurveyStatus.COMPLETED, SurveyStatus.CANCELLED] }
         }).lean();
         if (!completedSurvey || pendingSurvey) {
@@ -978,7 +992,7 @@ export class ProjectService {
           );
         }
 
-        // 4b. 70% Advance Payment Gate before Stage 2 (Material Dispatch)
+        // Pre-dispatch payment must cover every booking / design / pre-dispatch milestone.
         const allocAgg = await PaymentAllocation.aggregate([
           {
             $match: {
@@ -989,10 +1003,11 @@ export class ProjectService {
           { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
         ]);
         const allocatedPaise = allocAgg[0]?.total || 0;
-        const requiredAdvancePaise = Math.round(order.netTotalPaise * 0.70);
-        if (allocatedPaise <= 0) {
+        const requiredAdvancePaise = PaymentService.preDispatchMinimumPaise(order);
+        if (allocatedPaise < requiredAdvancePaise) {
+          const shortfallPaise = requiredAdvancePaise - allocatedPaise;
           throw AppError.businessRule(
-            `Cannot advance to Stage 3 (Material Dispatch): At least an initial 1st Payment is required (70% target: ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}).`
+            `Cannot advance to Material Dispatch: contract pre-dispatch payment of ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')} is required. Allocated so far: ₹${(allocatedPaise / 100).toLocaleString('en-IN')} (shortfall ₹${(shortfallPaise / 100).toLocaleString('en-IN')}).`
           );
         }
 
@@ -1187,6 +1202,10 @@ export class ProjectService {
     }
 
     project.currentStage = input.stage;
+    const stageFloor = workflowFloorForStage(input.stage);
+    if ((project.workflowStep || 1) < stageFloor) {
+      project.workflowStep = stageFloor;
+    }
     project.stageHistory.push({
       stage: input.stage,
       changedAt: new Date(),
@@ -1220,6 +1239,44 @@ export class ProjectService {
       }
     });
 
+    return project;
+  }
+
+  /**
+   * Persist the on-screen 8-step position. Soft steps (payment, documents)
+   * stay inside the ceiling of the current server stage. Crossing into the
+   * next stage still goes through advanceProjectStage.
+   */
+  public static async setWorkflowStep(
+    id: string,
+    step: number,
+    user: { userId: string; role: UserRole }
+  ): Promise<IProjectDocument> {
+    if (!Number.isInteger(step) || step < 1 || step > 8) {
+      throw AppError.validation('Workflow step must be an integer from 1 to 8.');
+    }
+
+    const project = await this.getProjectById(id);
+    if (project.status === ProjectStatus.CANCELLED || project.status === ProjectStatus.COMPLETED) {
+      throw AppError.businessRule(`Cannot change the workflow step on a ${project.status} project.`);
+    }
+
+    const floor = workflowFloorForStage(project.currentStage);
+    const ceiling = workflowCeilingForStage(project.currentStage);
+    const current = Math.max(project.workflowStep || 1, floor);
+
+    if (step <= current) {
+      throw AppError.businessRule('Workflow progression is forward-only.');
+    }
+    if (step > ceiling) {
+      throw AppError.businessRule(
+        'This step is locked until the project stage gate is completed. Advance the project stage after the required payment, survey, and documents are in place.'
+      );
+    }
+
+    project.workflowStep = step;
+    project.updatedBy = new Types.ObjectId(user.userId);
+    await project.save();
     return project;
   }
 

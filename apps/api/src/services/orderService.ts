@@ -88,6 +88,12 @@ export class OrderService {
       );
     }
 
+    if (quotation.dealNegotiation?.dealStatus === 'DRAFT') {
+      throw AppError.businessRule(
+        'Deal negotiation is still a draft. Approve the final deal amount before creating the sales order.'
+      );
+    }
+
     // Must have approved commercial discounts if discount approval was required
     if (quotation.requiresDiscountApproval && quotation.discountApprovalStatus !== 'APPROVED') {
       throw AppError.businessRule(

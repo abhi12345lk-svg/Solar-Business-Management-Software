@@ -124,7 +124,10 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     o => (o.status || '').toUpperCase() === 'CONFIRMED'
   ).length;
 
-  const totalBookedPaise = filteredOrders.reduce((sum, o) => {
+  const bookedOrders = filteredOrders.filter(o =>
+    ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes((o.status || '').toUpperCase())
+  );
+  const totalBookedPaise = bookedOrders.reduce((sum, o) => {
     return (
       sum +
       (o.netTotalPaise ||
@@ -146,12 +149,12 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
 
   // 6-Stage CRM Lead Conversion Funnel
   const pipelineStages = [
-    { key: 'NEW', label: 'New Inbound', color: 'bg-blue-500' },
+    { key: 'NEW', label: 'New', color: 'bg-blue-500' },
     { key: 'CONTACTED', label: 'Contacted', color: 'bg-sky-500' },
-    { key: 'QUALIFIED', label: 'Qualified', color: 'bg-indigo-500' },
-    { key: 'QUOTED', altKey: 'PROPOSAL_SENT', label: 'Proposal Sent', color: 'bg-purple-500' },
-    { key: 'CONVERTED', altKey: 'WON', label: 'Converted Order', color: 'bg-emerald-500' },
-    { key: 'LOST', altKey: 'DROPPED', label: 'Lost / Dropped', color: 'bg-slate-400' }
+    { key: 'SURVEY_SCHEDULED', label: 'Survey', color: 'bg-indigo-500' },
+    { key: 'QUOTED', label: 'Quoted', color: 'bg-purple-500' },
+    { key: 'NEGOTIATION', label: 'Negotiation', color: 'bg-amber-500' },
+    { key: 'CONVERTED', label: 'Converted', color: 'bg-emerald-500' }
   ];
 
   const stageCounts = useMemo(() => {
@@ -159,15 +162,9 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     pipelineStages.forEach(stg => (counts[stg.key] = 0));
     filteredLeads.forEach(l => {
       const status = (l.status || 'NEW').toUpperCase();
-      if (counts[status] !== undefined) {
-        counts[status] = (counts[status] ?? 0) + 1;
-      } else if (status === 'PROPOSAL_SENT' && counts['QUOTED'] !== undefined) {
-        counts['QUOTED'] = (counts['QUOTED'] ?? 0) + 1;
-      } else if (status === 'WON' && counts['CONVERTED'] !== undefined) {
-        counts['CONVERTED'] = (counts['CONVERTED'] ?? 0) + 1;
-      } else {
-        counts['NEW'] = (counts['NEW'] ?? 0) + 1;
-      }
+      if (status === 'FOLLOW_UP') counts['CONTACTED'] += 1;
+      else if (status === 'PAYMENT_PENDING') counts['NEGOTIATION'] += 1;
+      else if (counts[status] !== undefined) counts[status] += 1;
     });
     return counts;
   }, [filteredLeads]);

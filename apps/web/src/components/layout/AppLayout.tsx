@@ -25,9 +25,10 @@ import {
   ChevronRight,
   FolderLock,
   Camera,
-  Wrench,
   PackageCheck,
-  Compass
+  Compass,
+  CheckSquare,
+  UsersRound
 } from 'lucide-react';
 import { ErrorBoundary } from '../common/ErrorBoundary.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -67,6 +68,7 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     title: 'Projects & Liaison',
     items: [
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project:read' },
+      { to: '/site-photos', label: 'Site Photos', icon: Camera, permission: 'installation:read' },
       { to: '/documents', label: 'Documents', icon: FolderLock, permission: 'document:read' },
       { to: '/net-metering', label: 'Net Metering', icon: Zap, permission: 'net_metering:read' },
       { to: '/subsidies', label: 'Subsidies', icon: Landmark, permission: 'subsidy:read' }
@@ -94,7 +96,9 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
   {
     title: 'Organization',
     items: [
-      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:read' }
+      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:manage' },
+      { to: '/teams', label: 'Teams', icon: UsersRound, permission: 'team:read' },
+      { to: '/tasks', label: 'Tasks', icon: CheckSquare, permission: 'task:read' }
     ]
   }
 ];
@@ -113,7 +117,8 @@ const SALES_PANEL_SECTIONS: NavSection[] = [
       { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' },
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
       { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
-      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' }
+      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
+      { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project:read' }
     ]
   }
 ];
@@ -149,8 +154,7 @@ const INSTALLER_PANEL_SECTIONS: NavSection[] = [
     items: [
       { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
       { to: '/projects', label: 'Assigned Projects', icon: FolderKanban, permission: 'project:read' },
-      { to: '/site-photos', label: 'Site Photos & Barcodes', icon: Camera, permission: 'installation:read' },
-      { to: '/service?tab=visits', label: 'Field Service Visits', icon: Wrench, permission: 'service:ticket_read' }
+      { to: '/site-photos', label: 'Site Photos & Barcodes', icon: Camera, permission: 'installation:read' }
     ]
   }
 ];
@@ -178,6 +182,7 @@ function getBreadcrumb(pathname: string, panel?: PanelType): { section: string; 
   if (pathname.startsWith('/orders')) return { section: panel === PanelType.SALES ? 'Sales Pipeline' : 'Commercial & CRM', title: 'Orders' };
   if (pathname.startsWith('/projects')) {
     if (panel === PanelType.INSTALLER) return { section: 'Field Operations', title: 'Assigned Projects' };
+    if (panel === PanelType.SALES) return { section: 'Sales Pipeline', title: 'Projects' };
     return { section: 'Projects & Liaison', title: 'Projects' };
   }
   if (pathname.startsWith('/net-metering')) return { section: panel === PanelType.ADMIN ? 'Projects & Liaison' : 'Projects', title: 'Net Metering' };
@@ -214,13 +219,9 @@ function getBreadcrumb(pathname: string, panel?: PanelType): { section: string; 
       title: 'Expenses'
     };
   if (pathname.startsWith('/create-document') || pathname.startsWith('/documents/create'))
-    return { section: 'Organization', title: 'Create Document' };
+    return { section: 'Projects & Liaison', title: 'Create Document' };
   if (pathname.startsWith('/documents') || pathname.startsWith('/document-vault')) {
-    return { section: 'Organization', title: 'Documents' };
-  }
-  if (pathname.startsWith('/service') || pathname.startsWith('/complaints') || pathname.startsWith('/service-visits') || pathname.startsWith('/warranties') || pathname.startsWith('/amc')) {
-    if (panel === PanelType.INSTALLER) return { section: 'Field Operations', title: 'Field Service Visits' };
-    return { section: 'Service & Maintenance', title: 'Service & AMC' };
+    return { section: 'Projects & Liaison', title: 'Documents' };
   }
   if (pathname.startsWith('/employees') || pathname.startsWith('/teams') || pathname.startsWith('/tasks')) {
     return { section: 'Organization', title: 'Employees & Team' };
@@ -411,24 +412,33 @@ export const AppLayout: React.FC = () => {
 
                 // Mutually-exclusive active matching to prevent duplicate highlights
                 const isActive = (() => {
-                  if (item.to === '/') {
+                  const [itemPath, itemQuery] = item.to.split('?');
+                  const pathMatches = (path: string) =>
+                    location.pathname === path || location.pathname.startsWith(`${path}/`);
+                  if (itemQuery) {
+                    const expected = new URLSearchParams(itemQuery);
+                    const actual = new URLSearchParams(location.search);
+                    const queryMatches = [...expected.entries()].every(([key, value]) => actual.get(key) === value);
+                    return pathMatches(itemPath) && queryMatches;
+                  }
+                  if (itemPath === '/') {
                     return location.pathname === '/';
                   }
-                  if (item.to === '/site-photos') {
+                  if (itemPath === '/site-photos') {
                     return location.pathname === '/site-photos';
                   }
-                  if (item.to === '/create-document') {
+                  if (itemPath === '/create-document') {
                     return (
                       location.pathname === '/create-document' || location.pathname.startsWith('/documents/create')
                     );
                   }
-                  if (item.to === '/documents') {
+                  if (itemPath === '/documents') {
                     return (
                       location.pathname === '/documents' ||
                       (location.pathname.startsWith('/documents/') && !location.pathname.startsWith('/documents/create'))
                     );
                   }
-                  return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+                  return pathMatches(itemPath);
                 })();
 
                 return (

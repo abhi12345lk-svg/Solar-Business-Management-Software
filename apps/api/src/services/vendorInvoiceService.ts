@@ -59,6 +59,18 @@ export class VendorInvoiceService {
       if (!po) {
         throw AppError.notFound('Associated Purchase Order not found.');
       }
+      const poVendorId = po.vendorId?._id || po.vendorId;
+      if (poVendorId && poVendorId.toString() !== vendor._id.toString()) {
+        throw AppError.businessRule(
+          `Purchase Order ${po.poNumber} belongs to a different vendor. A supplier bill must use the same vendor as its purchase order.`
+        );
+      }
+      const closedPoStatuses = ['DRAFT', 'PENDING_APPROVAL', 'REJECTED', 'CANCELLED'];
+      if (po.status && closedPoStatuses.includes(po.status)) {
+        throw AppError.businessRule(
+          `Cannot record a supplier bill against Purchase Order ${po.poNumber} while it is ${po.status}.`
+        );
+      }
     }
 
     // Automatic 3-Way Match Check if PO is provided

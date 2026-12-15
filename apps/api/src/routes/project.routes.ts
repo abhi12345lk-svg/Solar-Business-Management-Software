@@ -204,6 +204,25 @@ projectRouter.post(
 );
 
 /**
+ * POST /api/v1/projects/:id/workflow-step
+ * Save the shared 8-step position. Does not skip a server stage gate.
+ */
+projectRouter.post(
+  '/:id/workflow-step',
+  requirePermission('project:update'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const step = Number(req.body?.step);
+      const user = req.session.user!;
+      const project = await ProjectService.setWorkflowStep(req.params.id as string, step, user);
+      return sendSuccess(req, res, project);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
  * POST /api/v1/projects/:id/milestones
  * Add milestone to project.
  */

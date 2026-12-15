@@ -401,6 +401,18 @@ quotationRouter.post(
         return next(AppError.notFound('Quotation'));
       }
 
+      const linkedOrder = await SalesOrder.findOne({
+        quotationId: quotation._id,
+        status: { $ne: 'CANCELLED' }
+      }).select('orderNumber');
+      if (linkedOrder) {
+        return next(
+          AppError.businessRule(
+            `Deal amount is locked because Sales Order ${linkedOrder.orderNumber} already uses this quotation. Change the order instead of rewriting the approved deal.`
+          )
+        );
+      }
+
       const {
         negotiatedDiscountPaise = 0,
         additionalChargesPaise = 0,

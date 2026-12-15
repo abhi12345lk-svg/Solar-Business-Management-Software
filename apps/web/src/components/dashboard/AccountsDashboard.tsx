@@ -197,15 +197,22 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
     return sum + Math.max(0, tot - paid);
   }, 0);
 
-  const pendingVendorBillsCount = filteredVendorInvoices.filter(
-    vi => (vi.status || '').toUpperCase() !== 'PAID' && (vi.status || '').toUpperCase() !== 'RECONCILED'
-  ).length;
+  const pendingVendorBillsCount = filteredVendorInvoices.filter(vi => {
+    const balance =
+      vi.balancePayablePaise !== undefined
+        ? vi.balancePayablePaise
+        : Math.max(0, (vi.totalAmountPaise || 0) - (vi.paidAmountPaise || 0));
+    return balance > 0 && (vi.status || '').toUpperCase() !== 'DISPUTED';
+  }).length;
 
-  // Site Expenses
-  const totalExpensesPaise = filteredExpenses.reduce(
-    (sum, e) => sum + (e.amountPaise || (e.amount ? Math.round(e.amount * 100) : 0) || 0),
-    0
-  );
+  // Cash already paid out. An approved voucher is not an outflow until it is paid.
+  const totalExpensesPaise = filteredExpenses.reduce((sum, e) => {
+    if ((e.paidAmountPaise || 0) > 0) return sum + e.paidAmountPaise;
+    if ((e.status || '').toUpperCase() === 'PAID') {
+      return sum + (e.totalAmountPaise || e.amountPaise || 0);
+    }
+    return sum;
+  }, 0);
 
   // Net Cash Flow: Inflow (Customer Collections + Disbursed Subsidy) - Outflow (Vendor Paid + Site Expenses)
   const totalInflowPaise = realizedCollectionsPaise + totalSubsidyDisbursedPaise;
@@ -323,7 +330,7 @@ export const AccountsDashboard: React.FC<AccountsDashboardProps> = ({ dateRange 
           <DashboardKpiCard
             title="Site Expenses &amp; Labor"
             value={formatPaiseToInr(totalExpensesPaise, { compact: true })}
-            subtitle={`${filteredExpenses.length} approved vouchers`}
+            subtitle={`${filteredExpenses.filter(e => (e.status || '').toUpperCase() === 'PAID' || (e.paidAmountPaise || 0) > 0).length} paid vouchers`}
             icon={TrendingUp}
             to="/expenses"
             color="orange"

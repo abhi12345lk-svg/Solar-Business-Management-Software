@@ -23,7 +23,6 @@ import {
   AuditAction,
   AuditOutcome,
   ActorType,
-  UserRole,
   CreateExpenseInput,
   ApproveExpenseInput,
   RejectExpenseInput,
@@ -100,15 +99,9 @@ export class ExpenseService {
     const companySettings = await CompanySettings.findOne({ key: 'COMPANY_SETTINGS' });
     const thresholdPaise = companySettings?.expenseApprovalThresholdPaise ?? 500000; // default ₹5,000
 
-    // Privileged fiscal roles (ADMIN, SUPERADMIN, ACCOUNTS_OFFICER) creating expenses directly have financial authority,
-    // so their operational expense entries are directly approved and ready for payment disbursement.
-    // Non-privileged staff (technicians, crew, sales) creating expenses above the threshold require manager approval.
-    const isPrivilegedFiscalRole =
-      actor.role === UserRole.ADMIN ||
-      actor.role === UserRole.SUPERADMIN ||
-      actor.role === UserRole.ACCOUNTS_OFFICER;
-
-    const requiresApproval = !isPrivilegedFiscalRole && input.amountPaise > thresholdPaise;
+    // Amount above the company threshold always needs a second approver.
+    // The creator's role does not skip that check.
+    const requiresApproval = input.amountPaise > thresholdPaise;
     const initialStatus = requiresApproval
       ? ExpenseStatus.PENDING_APPROVAL
       : ExpenseStatus.APPROVED;
@@ -124,8 +117,6 @@ export class ExpenseService {
         changedBy: actorId,
         notes: requiresApproval
           ? `Submitted for approval (amount exceeds ₹${(thresholdPaise / 100).toFixed(2)} threshold)`
-          : isPrivilegedFiscalRole
-          ? `Directly approved by ${actor.role || 'Finance/Admin'} fiscal authority`
           : 'Auto-approved below company approval threshold'
       }
     ];
@@ -151,9 +142,8 @@ export class ExpenseService {
       submittedBy: actorId,
       approvedBy: initialStatus === ExpenseStatus.APPROVED ? actorId : undefined,
       approvedAt: initialStatus === ExpenseStatus.APPROVED ? new Date() : undefined,
-      approvalNotes: initialStatus === ExpenseStatus.APPROVED
-        ? (isPrivilegedFiscalRole ? `Directly approved by ${actor.role || 'Finance/Admin'} authority` : 'Auto-approved below threshold')
-        : undefined,
+      approvalNotes:
+        initialStatus === ExpenseStatus.APPROVED ? 'Auto-approved below threshold' : undefined,
       idempotencyKey: input.idempotencyKey?.trim() || undefined,
       statusHistory: initialHistory
     });
@@ -499,11 +489,12 @@ export class ExpenseService {
     }
 
     if (
+      (expense.paidAmountPaise || 0) > 0 ||
       expense.status === ExpenseStatus.PAID ||
       expense.paymentStatus === ExpensePaymentStatus.PAID
     ) {
       throw AppError.badRequest(
-        'Cannot cancel an expense that has already been paid. A payment reversal or credit adjustment is required.'
+        'Cannot cancel an expense that has already been paid. Recorded payments stay on the voucher and require a payment reversal.'
       );
     }
 

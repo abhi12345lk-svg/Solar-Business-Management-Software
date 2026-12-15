@@ -724,6 +724,12 @@ export class QuotationService {
       return quotation;
     }
 
+    if (!quotation.isLatestRevision) {
+      throw AppError.businessRule(
+        `Quotation revision '${quotation.fullQuotationCode}' is superseded. Decision can only be recorded on the latest active revision.`
+      );
+    }
+
     // Eligibility check
     const eligibleStates = [QuotationStatus.SENT, QuotationStatus.APPROVED];
     if (!eligibleStates.includes(quotation.status)) {
@@ -740,6 +746,15 @@ export class QuotationService {
     }
 
     if (decision.action === 'ACCEPT') {
+      if (
+        quotation.requiresDiscountApproval &&
+        quotation.discountApprovalStatus !== 'APPROVED'
+      ) {
+        throw AppError.businessRule(
+          'Cannot accept quotation: High discount requires manager approval before customer acceptance can be recorded.'
+        );
+      }
+
       quotation.status = QuotationStatus.ACCEPTED;
       quotation.acceptedAt = new Date();
       quotation.acceptedByCustomerId = customerId as any;

@@ -71,6 +71,34 @@ describe('Phase 11 Audit Defect Regression Tests', () => {
       if (url.startsWith('/subsidies')) return [{ _id: 'sub1' }];
       if (url.startsWith('/inventory/balances')) return [{ _id: 'inv1' }, { _id: 'inv2' }, { _id: 'inv3' }, { _id: 'inv4' }];
       if (url.startsWith('/documents')) return { pagination: { total: 7 } };
+      if (url.startsWith('/payments')) {
+        return {
+          items: [
+            { _id: 'pay1', status: 'VERIFIED' },
+            { _id: 'pay2', status: 'VERIFIED' },
+            { _id: 'pay3', status: 'VERIFIED' },
+            { _id: 'pay4', status: 'VERIFIED' }
+          ]
+        };
+      }
+      if (url.startsWith('/projects')) {
+        return {
+          projects: [
+            { _id: 'p1', status: 'IN_PROGRESS', currentStage: 'STAGE_1_DESIGN_APPROVAL', workflowStep: 2 },
+            { _id: 'p2', status: 'IN_PROGRESS', currentStage: 'STAGE_3_SITE_INSTALLATION', workflowStep: 5 },
+            { _id: 'p3', status: 'COMPLETED', currentStage: 'STAGE_5_HANDOVER_COMMISSIONING', workflowStep: 1 },
+            { _id: 'p4', status: 'CANCELLED', currentStage: 'STAGE_2_MATERIAL_DISPATCH', workflowStep: 3 }
+          ]
+        };
+      }
+      if (url.startsWith('/leads')) {
+        return [
+          { _id: 'l1', status: 'QUOTED' },
+          { _id: 'l2', status: 'CONVERTED' },
+          { _id: 'l3', status: 'LOST' }
+        ];
+      }
+      if (url.startsWith('/goods-receipts')) return [{ _id: 'grn1' }, { _id: 'grn2' }];
       return [];
     });
 
@@ -90,6 +118,14 @@ describe('Phase 11 Audit Defect Regression Tests', () => {
       expect(screen.getByText('Inventory SKUs').previousSibling?.textContent).toBe('4');
       expect(screen.getByText('Expenses').previousSibling?.textContent).toBe('1');
       expect(screen.getByText('Employees').previousSibling?.textContent).toBe('2');
+      expect(screen.getByText('Active Leads').previousSibling?.textContent).toBe('1');
+      expect(screen.getByText('2. First Payment').previousSibling?.textContent).toBe('1');
+      expect(screen.getByText('5. Document Prepare').previousSibling?.textContent).toBe('1');
+      expect(screen.getByText('7. Final Payment').previousSibling?.textContent).toBe('0');
+      expect(screen.getByText('8. Handover & Subsidy').previousSibling?.textContent).toBe('1');
+      expect(screen.getByText('Payments').previousSibling?.textContent).toBe('4');
+      expect(screen.getByText('Documents').previousSibling?.textContent).toBe('7');
+      expect(screen.getByText('Goods Receipts (GRN)').previousSibling?.textContent).toBe('2');
     });
   });
 

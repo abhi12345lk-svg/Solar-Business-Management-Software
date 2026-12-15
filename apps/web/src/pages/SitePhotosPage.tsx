@@ -455,10 +455,12 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           });
         }
 
-        // If MongoDB didn't have photos, check local storage backup
-        const custId = fullInst.customerId?._id || fullInst.customerId || selectedCustomer?._id || selectedCustomer?.id;
-        if (!hasPhotosInDb && custId) {
-          restoreFromLocalStorage(String(custId));
+        // An installation record with no photos is the database truth.
+        // Browser cache must not put deleted photos back on screen.
+        if (!hasPhotosInDb) {
+          setPhotoSlots(createEmptySlots());
+          setExtraPhotos([]);
+          setLastSavedAt(null);
         }
       }
     } catch (err) {
@@ -2239,7 +2241,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                         ) : (
                           <div className="mt-2 pt-1.5 border-t border-border/50 flex items-center justify-between text-[10px] text-muted-foreground">
                             {localStorage.getItem(`solar_photos_${cust._id || cust.id}`) ? (
-                              <span className="text-emerald-600 font-bold">✓ Photos Saved</span>
+                              <span className="text-amber-700 font-bold">Draft on this browser</span>
                             ) : (
                               <span>Inspection Pending</span>
                             )}

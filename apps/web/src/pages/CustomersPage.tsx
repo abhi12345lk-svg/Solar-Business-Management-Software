@@ -878,19 +878,6 @@ export const CustomersPage: React.FC = () => {
   };
 
   const getCustomerInspectionStatus = (customer: CustomerDto): 'DONE' | 'IN_PROGRESS' | 'PENDING' => {
-    const custId = customer.id || (customer as any)._id;
-    if (custId) {
-      const photoCache = localStorage.getItem(`solar_photos_${custId}`);
-      if (photoCache) {
-        try {
-          const parsed = JSON.parse(photoCache);
-          const uploaded = Object.values(parsed.photoSlots || {}).filter((s: any) => !!s?.dataUrl).length;
-          if (uploaded >= 4) return 'DONE';
-          if (uploaded > 0) return 'IN_PROGRESS';
-        } catch {}
-      }
-    }
-    // If customer has saved documents in vault, mark as inspected
     if ((customer.documentCount || 0) > 0) {
       return 'DONE';
     }

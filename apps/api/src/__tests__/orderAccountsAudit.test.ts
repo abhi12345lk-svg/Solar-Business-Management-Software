@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { Types } from 'mongoose';
+import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
+import mongoose, { Types } from 'mongoose';
 import {
   PaymentMethod,
   CustomerPaymentStatus,
@@ -19,17 +19,39 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
   let customerB: any;
   let orderA1: any;
   let orderA2: any;
+  const qaDbName = 'ins_solar_qa_audit';
+
+  beforeAll(async () => {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name !== qaDbName) {
+      throw new Error(
+        `Refusing to run order account audit against database '${mongoose.connection.name}'.`
+      );
+    }
+    if (mongoose.connection.readyState !== 1) {
+      await mongoose.connect('mongodb://127.0.0.1:27017/ins_solar_qa_audit', {
+        serverSelectionTimeoutMS: 4000
+      });
+    }
+  }, 10000);
+
+  afterAll(async () => {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name === qaDbName) {
+      await mongoose.connection.dropDatabase();
+      await mongoose.disconnect();
+    }
+  });
 
   beforeEach(async () => {
+    const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
     const adminUser = await User.create({
-      email: `audit-admin-${Date.now()}@inssolar.test`,
+      email: `audit-admin-${stamp}@inssolar.test`,
       passwordHash: 'hashed',
       firstName: 'Audit',
       lastName: 'Admin',
       role: UserRole.ADMIN,
       department: 'ADMIN',
-      phone: '9999999999',
-      employeeCode: `EMP-AUD-${Date.now()}`,
+      phone: `9${stamp.slice(-9)}`,
+      employeeCode: `EMP-AUD-${stamp}`,
       isActive: true
     });
     adminCtx = {
@@ -39,18 +61,18 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
     };
 
     customerA = await Customer.create({
-      customerCode: `CUST-AUD-${Date.now()}-A`,
+      customerCode: `CUST-AUD-${stamp}-A`,
       name: 'Audit Solar Client A',
-      primaryPhone: '9876543210',
-      email: 'clienta@audit.test',
+      primaryPhone: `8${stamp.slice(-9)}`,
+      email: `clienta-${stamp}@audit.test`,
       createdBy: adminUser._id
     });
 
     customerB = await Customer.create({
-      customerCode: `CUST-AUD-${Date.now()}-B`,
+      customerCode: `CUST-AUD-${stamp}-B`,
       name: 'Audit Solar Client B',
-      primaryPhone: '9876543211',
-      email: 'clientb@audit.test',
+      primaryPhone: `7${stamp.slice(-9)}`,
+      email: `clientb-${stamp}@audit.test`,
       createdBy: adminUser._id
     });
 
@@ -60,11 +82,12 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
       quotationId: new Types.ObjectId(),
       quotationNumber: 'QTN-AUD-001',
       quotationRevision: 1,
+      quotationRevisionId: new Types.ObjectId(),
       systemTopology: 'ON_GRID',
       systemCapacityKwp: 3,
       lineItems: [
         {
-          itemType: 'HARDWARE',
+          itemType: 'SOLAR_MODULE',
           description: '3kW Solar System',
           quantity: 1,
           unit: 'SET',
@@ -81,6 +104,13 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
       taxableAmountPaise: 16310000,
       totalTaxPaise: 0,
       netTotalPaise: 16310000, // ₹1,63,100
+      taxProfile: {
+        profileName: 'Intra State GST',
+        profileCode: 'INTRA-12',
+        effectiveDate: '2026-04-01',
+        isInterState: false,
+        accountingNotice: 'Audit fixture tax profile'
+      },
       status: OrderStatus.CONFIRMED,
       createdBy: adminUser._id
     });
@@ -91,11 +121,12 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
       quotationId: new Types.ObjectId(),
       quotationNumber: 'QTN-AUD-002',
       quotationRevision: 1,
+      quotationRevisionId: new Types.ObjectId(),
       systemTopology: 'ON_GRID',
       systemCapacityKwp: 5,
       lineItems: [
         {
-          itemType: 'HARDWARE',
+          itemType: 'SOLAR_MODULE',
           description: '5kW Solar System',
           quantity: 1,
           unit: 'SET',
@@ -112,6 +143,13 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
       taxableAmountPaise: 25000000,
       totalTaxPaise: 0,
       netTotalPaise: 25000000,
+      taxProfile: {
+        profileName: 'Intra State GST',
+        profileCode: 'INTRA-12',
+        effectiveDate: '2026-04-01',
+        isInterState: false,
+        accountingNotice: 'Audit fixture tax profile'
+      },
       status: OrderStatus.CONFIRMED,
       createdBy: adminUser._id
     });
@@ -277,7 +315,7 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
         },
         adminCtx
       )
-    ).rejects.toThrow(/different customer/i);
+    ).rejects.toThrow(/cross-customer allocation rejected/i);
   });
 
   it('Scenario 7 & 11: Overpayment above order total is rejected and PAID status is set on exact full payment', async () => {
@@ -302,7 +340,7 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
         },
         adminCtx
       )
-    ).rejects.toThrow(/exceeds remaining order collectible/i);
+    ).rejects.toThrow(/exceeds order collectible/i);
 
     await PaymentService.allocatePayment(
       p._id.toString(),
@@ -349,7 +387,9 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
       adminCtx
     );
 
-    expect(refunded.status).toBe(CustomerPaymentStatus.REFUNDED);
+    expect(refunded.status).toBe(CustomerPaymentStatus.VERIFIED);
+    expect(refunded.refundAmountPaise).toBe(2000000);
+    expect(refunded.allocatedAmountPaise).toBe(3000000);
     const summary = await PaymentService.getOrderReceivables(orderA1._id.toString(), adminCtx);
     expect(summary.allocatedAmountPaise).toBe(3000000);
     expect(summary.outstandingBalancePaise).toBe(13310000);
@@ -379,12 +419,18 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
 
     await CustomerInvoice.create({
       invoiceNumber: `INV-AUD-${Date.now()}`,
+      orderId: orderA1._id,
+      orderNumber: orderA1.orderNumber,
       customerId: customerA._id,
-      salesOrderId: orderA1._id,
+      customerName: customerA.name,
+      companyName: 'INS Solar',
+      placeOfSupply: 'Chhattisgarh',
+      stateCode: '22',
+      isInterState: false,
       invoiceDate: new Date(),
       lineItems: [
         {
-          itemType: 'HARDWARE',
+          itemType: 'SOLAR_MODULE',
           description: '3kW Solar System',
           hsnSacCode: '8541',
           quantity: 1,
@@ -399,17 +445,14 @@ describe('Order–Accounts Financial Synchronization Audit', () => {
           itemTotalPaise: 10000000
         }
       ],
-      subtotalPaise: 10000000,
+      grossSubtotalPaise: 10000000,
       totalDiscountPaise: 0,
       taxableAmountPaise: 10000000,
-      cgstTotalPaise: 0,
-      sgstTotalPaise: 0,
-      igstTotalPaise: 0,
       totalTaxPaise: 0,
       netTotalPaise: 10000000,
-      paidAmountPaise: 0,
+      amountPaidPaise: 0,
       balanceDuePaise: 10000000,
-      createdBy: adminUserId(adminCtx)
+      issuedBy: adminUserId(adminCtx)
     });
 
     await SalesOrder.findByIdAndUpdate(orderA1._id, { status: OrderStatus.CANCELLED });

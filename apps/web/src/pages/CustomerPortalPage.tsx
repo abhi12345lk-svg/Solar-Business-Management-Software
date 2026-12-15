@@ -170,7 +170,6 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
     'PROJECTS',
     'QUOTATIONS',
     'PAYMENTS',
-    'SERVICE',
     'NOTIFICATIONS',
     'PREFERENCES',
     'DOCUMENTS'
@@ -885,18 +884,6 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
         >
           <Banknote className="w-4 h-4" />
           <span>Payments & Receipts</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('SERVICE')}
-          className={`px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors whitespace-nowrap ${
-            activeTab === 'SERVICE'
-              ? 'bg-solar-500 text-white shadow-sm shadow-solar-500/20'
-              : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-          }`}
-        >
-          <LifeBuoy className="w-4 h-4" />
-          <span>Service & AMC</span>
         </button>
 
         <button
@@ -1893,7 +1880,7 @@ export const CustomerPortalPage: React.FC<CustomerPortalPageProps> = ({
                             if (item.linkUrl?.includes('quotation')) setActiveTab('QUOTATIONS');
                             else if (item.linkUrl?.includes('project')) setActiveTab('PROJECTS');
                             else if (item.linkUrl?.includes('payment')) setActiveTab('PAYMENTS');
-                            else if (item.linkUrl?.includes('service')) setActiveTab('SERVICE');
+                            else if (item.linkUrl?.includes('service')) setActiveTab('PROJECTS');
                             if (!item.isRead) handleMarkRead(item.id);
                           }}
                           className="px-2.5 py-1 rounded border hover:bg-muted/50 text-solar-600 font-semibold text-xs flex items-center space-x-1"

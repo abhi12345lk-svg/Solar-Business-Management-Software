@@ -256,7 +256,9 @@ export function PurchaseOrderDetailPage() {
   }
 
   const isEligibleForReceipt = po.status === 'APPROVED' || po.status === 'PARTIALLY_RECEIVED';
-  const hasReceivedAny = (po.lineItems || []).some(l => l.receivedQuantity > 0);
+  const hasReceivedAny = (po.lineItems || []).some(
+    l => l.receivedQuantity > 0 || l.rejectedQuantity > 0
+  );
 
   return (
     <div className="space-y-6">

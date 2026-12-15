@@ -22,6 +22,7 @@ import {
   CustomerPaymentStatus,
   PaymentAllocationStatus,
   OrderPaymentStatus,
+  PaymentMilestoneTrigger,
   SequenceEntityType,
   AuditAction,
   AuditOutcome,
@@ -38,6 +39,7 @@ import {
 import { SequenceService } from './sequenceService.js';
 import { AuditService } from './auditService.js';
 import { AppError } from '../errors/AppError.js';
+import { CustomerInvoiceService } from './customerInvoiceService.js';
 
 export interface UserContext {
   userId?: string;
@@ -51,6 +53,58 @@ export interface UserContext {
 }
 
 export class PaymentService {
+  /**
+   * Rupees that must already be allocated before warehouse dispatch.
+   * Sums BOOKING, DESIGN_APPROVAL, and PRE_DISPATCH milestones.
+   * Legacy orders with no trigger use the first milestone, then 20% of the order.
+   */
+  public static preDispatchMinimumPaise(order: {
+    netTotalPaise?: number;
+    paymentMilestones?: Array<{
+      dueTrigger?: string;
+      amountPaise?: number;
+      percentage?: number;
+    }>;
+  }): number {
+    const net = order.netTotalPaise || 0;
+    const milestones = order.paymentMilestones || [];
+    let minRequiredPaise = 0;
+    let hasStructuredPreDispatchTrigger = false;
+
+    if (milestones.length > 0) {
+      for (const milestone of milestones) {
+        const trigger = String(milestone.dueTrigger || '').toUpperCase();
+        const isPreDispatchMilestone =
+          trigger === PaymentMilestoneTrigger.BOOKING ||
+          trigger === PaymentMilestoneTrigger.DESIGN_APPROVAL ||
+          trigger === PaymentMilestoneTrigger.PRE_DISPATCH ||
+          trigger === 'ORDER CONFIRMATION';
+
+        if (!isPreDispatchMilestone) continue;
+        hasStructuredPreDispatchTrigger = true;
+        if (milestone.amountPaise !== undefined && milestone.amountPaise > 0) {
+          minRequiredPaise += milestone.amountPaise;
+        } else if (milestone.percentage !== undefined) {
+          minRequiredPaise += Math.round((net * milestone.percentage) / 100);
+        }
+      }
+
+      if (!hasStructuredPreDispatchTrigger) {
+        const first = milestones[0]!;
+        if (first.amountPaise !== undefined && first.amountPaise > 0) {
+          minRequiredPaise = first.amountPaise;
+        } else {
+          const pct = first.percentage || 20;
+          minRequiredPaise = Math.round((net * pct) / 100);
+        }
+      }
+    } else {
+      minRequiredPaise = Math.round((net * 20) / 100);
+    }
+
+    return minRequiredPaise;
+  }
+
   /**
    * Records a new customer payment with atomic receipt numbering.
    */
@@ -286,9 +340,18 @@ export class PaymentService {
     if (mongoose.connection.readyState === 1) {
       const session = await mongoose.startSession();
       try {
-        return await session.withTransaction(async () =>
+        const result = await session.withTransaction(async () =>
           this.executeAllocatePayment(paymentId, input, actor, session)
         );
+        await CustomerInvoiceService.syncPaidFromAllocations(input.salesOrderId);
+        return result;
+      } catch (err: any) {
+        const standalone =
+          err?.code === 20 || /replica set member or mongos/i.test(String(err?.message || ''));
+        if (!standalone) throw err;
+        const result = await this.executeAllocatePayment(paymentId, input, actor);
+        await CustomerInvoiceService.syncPaidFromAllocations(input.salesOrderId);
+        return result;
       } finally {
         await session.endSession();
       }
@@ -519,6 +582,7 @@ export class PaymentService {
       }
     });
 
+    await CustomerInvoiceService.syncPaidFromAllocations(allocation.salesOrderId);
     return allocation;
   }
 
@@ -590,6 +654,11 @@ export class PaymentService {
         activeAllocationsReversedCount: activeAllocations.length
       }
     });
+
+    const orderIds = [...new Set(activeAllocations.map(allocation => String(allocation.salesOrderId)))];
+    for (const orderId of orderIds) {
+      await CustomerInvoiceService.syncPaidFromAllocations(orderId);
+    }
 
     return payment;
   }
@@ -729,7 +798,7 @@ export class PaymentService {
 
     const orderTotalPaise = order.netTotalPaise || 0;
     const outstandingBalancePaise = Math.max(0, orderTotalPaise - allocatedAmountPaise);
-    const advanceRequiredPaise = Math.round(orderTotalPaise * 0.70);
+    const advanceRequiredPaise = PaymentService.preDispatchMinimumPaise(order);
     const finalRequiredPaise = orderTotalPaise - advanceRequiredPaise;
     const advancePaidPaise = Math.min(allocatedAmountPaise, advanceRequiredPaise);
     const advancePendingPaise = Math.max(0, advanceRequiredPaise - allocatedAmountPaise);

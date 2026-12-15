@@ -664,18 +664,19 @@ describe('Phase 5A: Sales Orders, Inventory Ledger & Stock Reservation', () => {
     vi.spyOn(StockMovement, 'findOne').mockResolvedValue(existingMovement as any);
     const balanceSpy = vi.spyOn(StockBalance, 'findOneAndUpdate');
 
-    const result = await StockService.receiveStock(
-      {
-        warehouseId: new Types.ObjectId().toString(),
-        productId: new Types.ObjectId().toString(),
-        quantity: 50,
-        idempotencyKey: 'IDEM-GRN-999'
-      },
-      mockOpsUser,
-      mockContext
-    );
+    await expect(
+      StockService.receiveStock(
+        {
+          warehouseId: new Types.ObjectId().toString(),
+          productId: new Types.ObjectId().toString(),
+          quantity: 50,
+          idempotencyKey: 'IDEM-GRN-999'
+        },
+        mockOpsUser,
+        mockContext
+      )
+    ).rejects.toThrow(/Direct stock receipt is not allowed/i);
 
-    expect(result._id).toEqual(existingMovement._id);
     expect(balanceSpy).not.toHaveBeenCalled();
   });
 
@@ -790,16 +791,61 @@ describe('Phase 5A: Sales Orders, Inventory Ledger & Stock Reservation', () => {
     vi.spyOn(Warehouse, 'findById').mockRejectedValue(new Error('MongoDB cluster unreachable'));
 
     await expect(
-      StockService.receiveStock(
+      StockService.recordOpeningBalance(
         {
           warehouseId: new Types.ObjectId().toString(),
           productId: new Types.ObjectId().toString(),
-          quantity: 10
+          quantity: 10,
+          reason: 'Opening stock audit'
         },
         mockOpsUser,
         mockContext
       )
     ).rejects.toThrow('MongoDB cluster unreachable');
+  });
+
+  it('records an opening balance without using the closed direct receipt path', async () => {
+    const warehouseId = new Types.ObjectId();
+    const productId = new Types.ObjectId();
+    vi.spyOn(Warehouse, 'findById').mockResolvedValue({
+      _id: warehouseId,
+      code: 'WH-01',
+      isActive: true
+    } as any);
+    vi.spyOn(Product, 'findById').mockResolvedValue({
+      _id: productId,
+      isActive: true
+    } as any);
+    const balanceSpy = vi.spyOn(StockBalance, 'findOneAndUpdate').mockResolvedValue({} as any);
+    vi.spyOn(StockMovement.prototype, 'save').mockImplementation(async function (this: any) {
+      this._id = new Types.ObjectId();
+      return this;
+    });
+
+    const movement = await StockService.recordOpeningBalance(
+      {
+        warehouseId: warehouseId.toString(),
+        productId: productId.toString(),
+        quantity: 12,
+        reason: 'Opening stock audit'
+      },
+      mockOpsUser,
+      mockContext
+    );
+
+    expect(movement.quantity).toBe(12);
+    expect(balanceSpy).toHaveBeenCalled();
+    await expect(
+      StockService.receiveStock(
+        {
+          warehouseId: warehouseId.toString(),
+          productId: productId.toString(),
+          quantity: 12
+        },
+        mockOpsUser,
+        mockContext
+      )
+    ).rejects.toThrow(/Direct stock receipt is not allowed/i);
   });
 
   // --------------------------------------------------------------------------

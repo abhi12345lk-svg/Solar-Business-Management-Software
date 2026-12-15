@@ -89,6 +89,12 @@ export class CustomerInvoiceService {
       throw AppError.notFound(`Sales Order with ID '${input.orderId}' not found.`);
     }
 
+    if (order.status === 'DRAFT' || order.status === 'CANCELLED') {
+      throw AppError.businessRule(
+        `Cannot issue a customer invoice for Sales Order '${order.orderNumber}' while it is ${order.status}.`
+      );
+    }
+
     // 3. Fetch Customer
     const customer = await Customer.findById(order.customerId);
     if (!customer) {
@@ -624,6 +630,19 @@ export class CustomerInvoiceService {
     const sortField = filter.sortBy || 'createdAt';
     const sortOrder = filter.sortOrder === 'asc' ? 1 : -1;
 
+    if (mongoose.connection.readyState === 1) {
+      const pageRows = await CustomerInvoice.find(query)
+        .select('orderId')
+        .sort({ [sortField]: sortOrder })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+      const orderIds = [...new Set(pageRows.map(row => String(row.orderId)).filter(Boolean))];
+      for (const linkedOrderId of orderIds) {
+        await this.syncPaidFromAllocations(linkedOrderId);
+      }
+    }
+
     const [invoices, total] = await Promise.all([
       CustomerInvoice.find(query)
         .sort({ [sortField]: sortOrder })
@@ -720,5 +739,76 @@ export class CustomerInvoiceService {
     });
 
     return invoice;
+  }
+
+  /**
+   * Rewrites invoice paid and balance figures from the order's active payment allocations.
+   * Milestone invoices consume the allocation first. The tax invoice then takes what remains
+   * after milestone advances and credit notes.
+   */
+  public static async syncPaidFromAllocations(orderId: string | Types.ObjectId): Promise<void> {
+    if (!orderId || mongoose.connection.readyState !== 1) return;
+
+    const invoices = await CustomerInvoice.find({
+      orderId,
+      status: { $ne: CustomerInvoiceStatus.CANCELLED }
+    });
+    if (!invoices.length) return;
+
+    const allocations = await PaymentAllocation.find({
+      salesOrderId: orderId,
+      status: PaymentAllocationStatus.ACTIVE
+    });
+    let pool = allocations.reduce((sum, allocation) => sum + (allocation.allocatedAmountPaise || 0), 0);
+
+    const creditsAgainst = (invoiceId: Types.ObjectId) =>
+      invoices
+        .filter(
+          note =>
+            note.invoiceType === CustomerInvoiceType.CREDIT_NOTE &&
+            note.originalInvoiceId?.toString() === invoiceId.toString()
+        )
+        .reduce((sum, note) => sum + (note.netTotalPaise || 0), 0);
+
+    const milestones = invoices
+      .filter(invoice => invoice.invoiceType === CustomerInvoiceType.MILESTONE_INVOICE)
+      .sort((a, b) => (a.milestoneIndex ?? 0) - (b.milestoneIndex ?? 0));
+
+    for (const invoice of milestones) {
+      const paid = Math.min(invoice.netTotalPaise || 0, pool);
+      pool -= paid;
+      const payable = Math.max(0, (invoice.netTotalPaise || 0) - creditsAgainst(invoice._id));
+      invoice.amountPaidPaise = Math.min(paid, payable);
+      invoice.balanceDuePaise = Math.max(0, payable - invoice.amountPaidPaise);
+      invoice.status =
+        invoice.balanceDuePaise === 0 && (invoice.netTotalPaise || 0) > 0
+          ? CustomerInvoiceStatus.PAID
+          : invoice.amountPaidPaise > 0
+            ? CustomerInvoiceStatus.PARTIALLY_PAID
+            : CustomerInvoiceStatus.ISSUED;
+      await invoice.save();
+    }
+
+    const milestoneAdvancePaise = milestones.reduce((sum, invoice) => {
+      return sum + Math.max(0, (invoice.netTotalPaise || 0) - creditsAgainst(invoice._id));
+    }, 0);
+
+    const taxInvoices = invoices.filter(invoice => invoice.invoiceType === CustomerInvoiceType.TAX_INVOICE);
+    for (const invoice of taxInvoices) {
+      const payable = Math.max(
+        0,
+        (invoice.netTotalPaise || 0) - milestoneAdvancePaise - creditsAgainst(invoice._id)
+      );
+      const paid = Math.min(payable, pool);
+      invoice.amountPaidPaise = paid;
+      invoice.balanceDuePaise = Math.max(0, payable - paid);
+      invoice.status =
+        invoice.balanceDuePaise === 0 && (invoice.netTotalPaise || 0) > 0
+          ? CustomerInvoiceStatus.PAID
+          : paid > 0
+            ? CustomerInvoiceStatus.PARTIALLY_PAID
+            : CustomerInvoiceStatus.ISSUED;
+      await invoice.save();
+    }
   }
 }

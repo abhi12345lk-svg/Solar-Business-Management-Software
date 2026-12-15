@@ -83,7 +83,8 @@ inventoryRouter.get(
 
 /**
  * POST /api/v1/inventory/receipt
- * Record stock receipt into warehouse.
+ * Closed. Vendor stock is received only from an approved purchase order goods receipt.
+ * Callers with inv:receive still cannot use this route to raise stock.
  */
 inventoryRouter.post(
   '/receipt',

@@ -320,6 +320,135 @@ describe('Phase 8B Integration: Expense Management, Project Costing & Profitabil
     ).rejects.toThrow(/cannot cancel an expense that has already been paid/i);
   });
 
+  it('cancels an unpaid expense and keeps the zero paid amount', async () => {
+    const expenseId = new Types.ObjectId().toString();
+    const mockExpense = {
+      _id: new Types.ObjectId(expenseId),
+      status: ExpenseStatus.APPROVED,
+      paymentStatus: ExpensePaymentStatus.UNPAID,
+      paidAmountPaise: 0,
+      statusHistory: [] as any[],
+      save: vi.fn().mockResolvedValue(true)
+    };
+    vi.spyOn(Expense, 'findById').mockResolvedValue(mockExpense as any);
+
+    const cancelled = await ExpenseService.cancelExpense(
+      expenseId,
+      { cancellationReason: 'Duplicate voucher entered by mistake' },
+      { userId: adminUserId }
+    );
+
+    expect(cancelled.status).toBe(ExpenseStatus.CANCELLED);
+    expect(cancelled.paidAmountPaise).toBe(0);
+    expect(cancelled.statusHistory).toHaveLength(1);
+  });
+
+  it('rejects cancellation of a partially paid expense and preserves the paid amount', async () => {
+    const expenseId = new Types.ObjectId().toString();
+    const mockExpense = {
+      _id: new Types.ObjectId(expenseId),
+      status: ExpenseStatus.APPROVED,
+      paymentStatus: ExpensePaymentStatus.PARTIALLY_PAID,
+      paidAmountPaise: 400000,
+      totalAmountPaise: 1000000,
+      statusHistory: [{ fromStatus: 'APPROVED', toStatus: 'APPROVED', notes: 'Partial disbursement' }],
+      save: vi.fn()
+    };
+    vi.spyOn(Expense, 'findById').mockResolvedValue(mockExpense as any);
+
+    await expect(
+      ExpenseService.cancelExpense(
+        expenseId,
+        { cancellationReason: 'Trying to wipe a partial payment' },
+        { userId: adminUserId }
+      )
+    ).rejects.toThrow(/cannot cancel an expense that has already been paid/i);
+
+    expect(mockExpense.paidAmountPaise).toBe(400000);
+    expect(mockExpense.status).toBe(ExpenseStatus.APPROVED);
+    expect(mockExpense.statusHistory).toHaveLength(1);
+    expect(mockExpense.save).not.toHaveBeenCalled();
+  });
+
+  it('rejects a second cancellation of an already cancelled expense', async () => {
+    const expenseId = new Types.ObjectId().toString();
+    vi.spyOn(Expense, 'findById').mockResolvedValue({
+      _id: new Types.ObjectId(expenseId),
+      status: ExpenseStatus.CANCELLED,
+      paymentStatus: ExpensePaymentStatus.UNPAID,
+      paidAmountPaise: 0
+    } as any);
+
+    await expect(
+      ExpenseService.cancelExpense(
+        expenseId,
+        { cancellationReason: 'Cancel again' },
+        { userId: adminUserId }
+      )
+    ).rejects.toThrow(/already cancelled/i);
+  });
+
+  it.each([
+    UserRole.ADMIN,
+    UserRole.SUPERADMIN,
+    UserRole.ACCOUNTS_OFFICER
+  ])('keeps a high-value expense pending when created by %s', async role => {
+    vi.spyOn(Expense, 'findOne').mockResolvedValue(null);
+    vi.spyOn(Expense.prototype, 'save').mockImplementation(async function (this: any) {
+      this._id = new Types.ObjectId();
+      return this;
+    });
+
+    const expense = await ExpenseService.createExpense(
+      {
+        category: ExpenseCategory.CRANE_EQUIPMENT_HIRE,
+        description: 'High value site expense',
+        amountPaise: 1800000
+      },
+      { userId: adminUserId, role }
+    );
+
+    expect(expense.status).toBe(ExpenseStatus.PENDING_APPROVAL);
+    expect(expense.requiresApproval).toBe(true);
+    expect(expense.approvedBy).toBeUndefined();
+  });
+
+  it('lets a different authorized user approve a high-value expense the creator cannot approve', async () => {
+    vi.spyOn(Expense, 'findOne').mockResolvedValue(null);
+    vi.spyOn(Expense.prototype, 'save').mockImplementation(async function (this: any) {
+      this._id = new Types.ObjectId();
+      return this;
+    });
+
+    const created = await ExpenseService.createExpense(
+      {
+        category: ExpenseCategory.CRANE_EQUIPMENT_HIRE,
+        description: 'High value site expense',
+        amountPaise: 1800000
+      },
+      { userId: adminUserId, role: UserRole.ADMIN }
+    );
+
+    vi.spyOn(Expense, 'findById').mockResolvedValue(created as any);
+
+    await expect(
+      ExpenseService.approveExpense(created._id.toString(), { approvalNotes: 'Self' }, {
+        userId: adminUserId,
+        role: UserRole.ADMIN
+      })
+    ).rejects.toThrow(/anti-self-approval/i);
+
+    created.statusHistory = created.statusHistory || [];
+    const approved = await ExpenseService.approveExpense(
+      created._id.toString(),
+      { approvalNotes: 'Checked by accounts' },
+      { userId: engineerUserId, role: UserRole.ACCOUNTS_OFFICER }
+    );
+
+    expect(approved.status).toBe(ExpenseStatus.APPROVED);
+    expect(approved.approvedBy?.toString()).toBe(engineerUserId);
+  });
+
   // --------------------------------------------------------------------------
   // 4. Project Cost Ledger & Anti-Double-Counting Rules
   // --------------------------------------------------------------------------

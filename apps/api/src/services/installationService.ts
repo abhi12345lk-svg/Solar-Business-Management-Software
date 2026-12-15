@@ -908,7 +908,7 @@ export class InstallationService {
   }> {
     const conditions: any[] = [];
 
-    // Scope check: if installer, show assigned, self-created, or open pending installations
+    // Field crew sees only installations assigned to them or created by them.
     const isPrivileged = ['SUPERADMIN', 'ADMIN', 'DEPARTMENT_HEAD'].includes(
       actorContext.role || ''
     );
@@ -916,8 +916,7 @@ export class InstallationService {
       conditions.push({
         $or: [
           { assignedInstallerId: new Types.ObjectId(actorContext.actorId) },
-          { assignedBy: new Types.ObjectId(actorContext.actorId) },
-          { status: InstallationStatus.PENDING }
+          { assignedBy: new Types.ObjectId(actorContext.actorId) }
         ]
       });
     } else if (filter.installerId) {

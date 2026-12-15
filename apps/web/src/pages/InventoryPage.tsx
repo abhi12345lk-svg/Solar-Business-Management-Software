@@ -9,7 +9,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Boxes,
   ArrowRightLeft,
-  ArrowDownToLine,
   ArrowUpFromLine,
   RotateCcw,
   QrCode,
@@ -442,16 +441,6 @@ export const InventoryPage: React.FC = () => {
             <>
               <button
                 onClick={() => {
-                  setModalType('receipt');
-                  setFormError(null);
-                }}
-                className="inline-flex items-center px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-              >
-                <ArrowDownToLine className="w-3.5 h-3.5 mr-1.5" />
-                Receive Stock
-              </button>
-              <button
-                onClick={() => {
                   setModalType('issue');
                   setFormError(null);
                 }}
@@ -649,7 +638,7 @@ export const InventoryPage: React.FC = () => {
                       colSpan={6}
                       className="px-4 sm:px-6 py-12 text-center text-muted-foreground"
                     >
-                      No stock balances found. Record an authorized receipt or opening balance to
+                      No stock balances found. Receive goods on an approved purchase order, or record an opening balance to
                       initialize stock.
                     </td>
                   </tr>

@@ -463,9 +463,11 @@ export function VendorInvoicesPage() {
 
       // Link project/customer info if selected
       let projectPrefix = '';
+      let projectId: string | undefined;
       if (formData.linkedCustomerId) {
         if (formData.linkedCustomerId.startsWith('PRJ:')) {
           const parts = formData.linkedCustomerId.split(':');
+          projectId = parts[1];
           projectPrefix = `[Project: ${parts[2] || parts[1]}] `;
         } else {
           const matchedCustomer = customersList.find(
@@ -481,6 +483,7 @@ export function VendorInvoicesPage() {
       const payload = {
         vendorId: targetVendorId,
         purchaseOrderId: formData.purchaseOrderId || undefined,
+        projectId,
         vendorInvoiceNumber: formData.vendorInvoiceNumber.trim(),
         invoiceDate: new Date(formData.invoiceDate || Date.now()).toISOString(),
         dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : undefined,

@@ -483,69 +483,17 @@ export class StockService {
   }
 
   /**
-   * 5. Record incoming material receipt (GRN or return receipt).
+   * Direct warehouse receipt is closed. Vendor stock enters through goods receipt.
+   * Opening stock uses recordOpeningBalance.
    */
   public static async receiveStock(
-    input: StockReceiptInput,
-    user: { userId: string; role: UserRole },
-    context: { ipAddress?: string; userAgent?: string; correlationId?: string }
+    _input: StockReceiptInput,
+    _user: { userId: string; role: UserRole },
+    _context: { ipAddress?: string; userAgent?: string; correlationId?: string }
   ): Promise<IStockMovementDocument> {
-    if (input.idempotencyKey) {
-      const existing = await StockMovement.findOne({ idempotencyKey: input.idempotencyKey });
-      if (existing) return existing;
-    }
-
-    const warehouse = await Warehouse.findById(input.warehouseId);
-    if (!warehouse || !warehouse.isActive) {
-      throw AppError.businessRule('Receiving warehouse is inactive or not found.');
-    }
-
-    const product = await Product.findById(input.productId);
-    if (!product || !product.isActive) {
-      throw AppError.businessRule('Product is inactive or not found.');
-    }
-
-    // Atomic projection update
-    await StockBalance.findOneAndUpdate(
-      { productId: product._id, warehouseId: warehouse._id },
-      {
-        $inc: { onHandQuantity: input.quantity, availableQuantity: input.quantity },
-        $set: { updatedAt: new Date() }
-      },
-      { upsert: true, new: true }
+    throw AppError.businessRule(
+      'Direct stock receipt is not allowed. Vendor-supplied stock must be recorded through a goods receipt on an approved purchase order.'
     );
-
-    const movSeq = await SequenceService.generateNumber(SequenceEntityType.STOCK_MOVEMENT);
-    const movement = new StockMovement({
-      movementNumber: movSeq.formattedNumber,
-      productId: product._id,
-      quantity: input.quantity,
-      movementType: StockMovementType.RECEIPT,
-      destinationWarehouseId: warehouse._id,
-      performedBy: new Types.ObjectId(user.userId),
-      reason: input.reason || 'Material stock receipt',
-      reference: input.reference,
-      idempotencyKey: input.idempotencyKey
-    });
-
-    await movement.save();
-
-    await AuditService.recordEvent({
-      actorId: user.userId,
-      actorType: ActorType.EMPLOYEE,
-      action: AuditAction.STOCK_RECEIVED,
-      outcome: AuditOutcome.SUCCESS,
-      ipAddress: context.ipAddress,
-      userAgent: context.userAgent,
-      correlationId: context.correlationId || 'stock-receive',
-      details: {
-        movementNumber: movement.movementNumber,
-        quantity: input.quantity,
-        warehouseCode: warehouse.code
-      }
-    });
-
-    return movement;
   }
 
   /**

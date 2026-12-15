@@ -260,7 +260,11 @@ export class SurveyService {
 
     const query: FilterQuery<ISiteSurveyDocument> = {};
 
-    if (user.role === UserRole.SURVEYOR) {
+    if (
+      user.role === UserRole.SURVEYOR ||
+      user.role === UserRole.INSTALLATION_CREW ||
+      user.role === UserRole.TECHNICIAN
+    ) {
       query.surveyorEmployeeId = new Types.ObjectId(user.userId);
     } else if (filter.surveyorEmployeeId && Types.ObjectId.isValid(filter.surveyorEmployeeId)) {
       query.surveyorEmployeeId = new Types.ObjectId(filter.surveyorEmployeeId);

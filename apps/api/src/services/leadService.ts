@@ -798,6 +798,7 @@ export class LeadService {
     }
 
     let customerDoc!: ICustomerDocument;
+    const createdNewCustomer = !input.existingCustomerId;
 
     // Option A: Link to existing customer if ID supplied
     if (input.existingCustomerId) {
@@ -875,14 +876,22 @@ export class LeadService {
       }
     }
 
-    // Update lead record to reflect conversion
+    // Update lead record to reflect conversion. If this write fails after a new
+    // customer was created, remove that customer so the lead is not left unconverted.
     lead.status = LeadStatus.CONVERTED;
     lead.convertedCustomerId = customerDoc._id;
     lead.convertedAt = new Date();
     lead.updatedBy = Types.ObjectId.isValid(user.userId)
       ? new Types.ObjectId(user.userId)
       : undefined;
-    await lead.save();
+    try {
+      await lead.save();
+    } catch (saveErr) {
+      if (createdNewCustomer && customerDoc?._id) {
+        await Customer.deleteOne({ _id: customerDoc._id }).catch(() => undefined);
+      }
+      throw saveErr;
+    }
 
     // Ensure CustomerIdentity exists for passwordless portal authentication
     try {

@@ -32,7 +32,6 @@ import { ExpensesPage } from './pages/ExpensesPage.js';
 import { DocumentsPage } from './pages/DocumentsPage.js';
 import { CreateDocumentPage } from './pages/CreateDocumentPage.js';
 import { SitePhotosPage } from './pages/SitePhotosPage.js';
-import { ServiceHubPage } from './pages/ServiceHubPage.js';
 import { EmployeesPage } from './pages/EmployeesPage.js';
 import { TeamsPage } from './pages/TeamsPage.js';
 import { TasksPage } from './pages/TasksPage.js';
@@ -85,14 +84,7 @@ export const App: React.FC = () => {
             </div>
           }
         />
-        <Route
-          path="customer-portal/service"
-          element={
-            <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 max-w-6xl mx-auto">
-              <CustomerPortalPage defaultTab="SERVICE" />
-            </div>
-          }
-        />
+        <Route path="customer-portal/service" element={<Navigate to="/customer-portal" replace />} />
         <Route
           path="customer-portal/payments"
           element={
@@ -280,18 +272,11 @@ export const App: React.FC = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="service"
-            element={
-              <ProtectedRoute requiredPermission="service:ticket_read">
-                <ServiceHubPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="complaints" element={<Navigate to="/service?tab=tickets" replace />} />
-          <Route path="warranties" element={<Navigate to="/service?tab=warranties" replace />} />
-          <Route path="amc" element={<Navigate to="/service?tab=amc" replace />} />
-          <Route path="service-visits" element={<Navigate to="/service?tab=visits" replace />} />
+          <Route path="service" element={<Navigate to="/" replace />} />
+          <Route path="complaints" element={<Navigate to="/" replace />} />
+          <Route path="warranties" element={<Navigate to="/" replace />} />
+          <Route path="amc" element={<Navigate to="/" replace />} />
+          <Route path="service-visits" element={<Navigate to="/" replace />} />
           <Route
             path="deal-accounts"
             element={

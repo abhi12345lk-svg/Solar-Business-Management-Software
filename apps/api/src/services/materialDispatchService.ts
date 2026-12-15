@@ -18,7 +18,6 @@ import {
   MarkDispatchInTransitInput,
   DispatchFilterInput,
   MaterialDispatchStatus,
-  PaymentMilestoneTrigger,
   StockMovementType,
   StockReservationStatus,
   SequenceEntityType,
@@ -110,49 +109,10 @@ export class MaterialDispatchService {
         role: user.role
       });
 
-      // Pre-dispatch payment schedule calculation:
-      // Evaluates structured milestone triggers: BOOKING, DESIGN_APPROVAL, PRE_DISPATCH.
-      // Supports BOTH percentage-based and fixed-amount schedules without text keyword reliance.
-      let minRequiredPaise = 0;
-      let hasStructuredPreDispatchTrigger = false;
-
-      if (order.paymentMilestones && order.paymentMilestones.length > 0) {
-        for (const m of order.paymentMilestones) {
-          const trigger = (m.dueTrigger || '').toUpperCase();
-          const isPreDispatchMilestone =
-            trigger === PaymentMilestoneTrigger.BOOKING ||
-            trigger === PaymentMilestoneTrigger.DESIGN_APPROVAL ||
-            trigger === PaymentMilestoneTrigger.PRE_DISPATCH ||
-            trigger === 'ORDER CONFIRMATION';
-
-          if (isPreDispatchMilestone) {
-            hasStructuredPreDispatchTrigger = true;
-            if (m.amountPaise !== undefined && m.amountPaise > 0) {
-              minRequiredPaise += m.amountPaise;
-            } else if (m.percentage !== undefined) {
-              minRequiredPaise += Math.round((order.netTotalPaise * m.percentage) / 100);
-            }
-          }
-        }
-
-        // Fallback for custom or legacy orders where structured triggers were not assigned:
-        // Use milestone 0 configured amount or percentage
-        if (!hasStructuredPreDispatchTrigger) {
-          const m0 = order.paymentMilestones[0];
-          if (m0.amountPaise !== undefined && m0.amountPaise > 0) {
-            minRequiredPaise = m0.amountPaise;
-          } else {
-            const pct = m0.percentage || 20;
-            minRequiredPaise = Math.round((order.netTotalPaise * pct) / 100);
-          }
-        }
-      } else {
-        minRequiredPaise = Math.round((order.netTotalPaise * 20) / 100);
-      }
-
+      const minRequiredPaise = PaymentService.preDispatchMinimumPaise(order);
       const allocatedPaise = receivables.allocatedAmountPaise || 0;
 
-      if (allocatedPaise <= 0) {
+      if (allocatedPaise < minRequiredPaise) {
         if (!input.overridePaymentBlock) {
           const shortFallRs = ((minRequiredPaise - allocatedPaise) / 100).toLocaleString('en-IN');
           const advanceRs = (minRequiredPaise / 100).toLocaleString('en-IN');

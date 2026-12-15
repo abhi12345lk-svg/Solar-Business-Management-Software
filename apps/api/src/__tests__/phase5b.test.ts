@@ -368,7 +368,7 @@ describe('Phase 5B: Procurement, Vendor Management & Goods Receipt', () => {
 
       await expect(
         PurchaseOrderService.cancelPurchaseOrder('dummy', 'Cancel test', mockAdminUser, mockContext)
-      ).rejects.toThrow(/Cannot cancel purchase order.*units have already been received/i);
+      ).rejects.toThrow(/Cannot cancel purchase order.*units have already been inspected/i);
     });
   });
 

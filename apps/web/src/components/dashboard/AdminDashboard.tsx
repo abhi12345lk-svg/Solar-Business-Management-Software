@@ -18,6 +18,54 @@ interface AdminDashboardProps {
   dateRange: DateFilterRange;
 }
 
+const OPEN_LEAD_STATUSES = new Set([
+  'NEW',
+  'FOLLOW_UP',
+  'CONTACTED',
+  'PAYMENT_PENDING',
+  'SURVEY_SCHEDULED',
+  'QUOTED',
+  'NEGOTIATION'
+]);
+
+/** One live project sits in exactly one of the 8 execution boxes. */
+function projectExecutionStep(project: {
+  status?: string;
+  currentStage?: string;
+  workflowStep?: number;
+}): number {
+  if (project.status === 'CANCELLED') return 0;
+  if (project.status === 'COMPLETED') return 8;
+
+  const stage = String(project.currentStage || '');
+  let floor = 1;
+  let ceiling = 2;
+  if (stage === 'STAGE_2_MATERIAL_DISPATCH' || stage === 'STAGE_3_MATERIAL_DISPATCH') {
+    floor = 3;
+    ceiling = 3;
+  } else if (
+    stage === 'STAGE_3_SITE_INSTALLATION' ||
+    stage === 'STAGE_4_CIVIL_STRUCTURE' ||
+    stage === 'STAGE_5_MODULE_DC_CABLING' ||
+    stage === 'STAGE_6_INVERTER_ACDB' ||
+    stage === 'STAGE_7_EARTHING_LIGHTNING' ||
+    stage === 'STAGE_8_TESTING_PRE_COMMISSION'
+  ) {
+    floor = 4;
+    ceiling = 5;
+  } else if (stage === 'STAGE_4_NET_METER_SYNC' || stage === 'STAGE_9_DISCOM_METER_INSTALL') {
+    floor = 6;
+    ceiling = 7;
+  } else if (stage === 'STAGE_5_HANDOVER_COMMISSIONING' || stage === 'STAGE_10_COMMISSION_HANDOVER') {
+    floor = 8;
+    ceiling = 8;
+  }
+
+  const saved = Number(project.workflowStep);
+  const remembered = Number.isInteger(saved) ? Math.min(ceiling, Math.max(1, saved)) : floor;
+  return Math.max(floor, remembered);
+}
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => {
   // 1. Fetch Customers
   const { data: customers = [] } = useQuery<any[]>({
@@ -198,6 +246,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     }
   });
 
+  const { data: goodsReceipts = [] } = useQuery<any[]>({
+    queryKey: ['adminGoodsReceipts'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/goods-receipts?limit=100');
+        return Array.isArray(res) ? res : res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
   const { data: employees = [] } = useQuery<any[]>({
     queryKey: ['adminEmployees'],
     queryFn: async () => {
@@ -236,14 +296,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     [purchaseOrders, dateRange]
   );
 
-  // Executive derived subsets kept only for module pipeline metrics below
+  const openLeads = leads.filter(l => OPEN_LEAD_STATUSES.has(l.status));
+  const executionCounts = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const project of projects) {
+    const step = projectExecutionStep(project);
+    if (step >= 1 && step <= 8) executionCounts[step - 1] += 1;
+  }
+  const inventorySkuCount = new Set(
+    inventoryBalances.map(row =>
+      String(row.productId?._id || row.productId || row.sku || row.productSku || row._id)
+    )
+  ).size;
+
+  // Date range is reserved for the dashboard filter. Counts above are the live books.
+  void dateRange;
   void filteredCustomers;
   void filteredLeads;
   void filteredProjects;
   void filteredOrders;
   void filteredPayments;
   void filteredPurchaseOrders;
-  void inventoryBalances;
 
   return (
     <div className="space-y-6">
@@ -252,7 +324,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
          ========================================================================= */}
       <div className="space-y-4">
         {/* Pending Work Alert Banner */}
-        {(leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP').length > 0 ||
+        {(openLeads.length > 0 ||
           projects.filter(p => p.status === 'IN_PROGRESS' || p.status === 'PLANNING').length > 0) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-x-6 gap-y-1">
             <span className="font-bold flex items-center gap-1.5">
@@ -260,7 +332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               Pending Action Items:
             </span>
             <Link to="/leads" className="hover:underline font-medium">
-              • {leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP').length} Active Leads / Follow-ups
+              • {openLeads.length} Active Leads / Follow-ups
             </Link>
             <Link to="/projects" className="hover:underline font-medium">
               • {projects.filter(p => p.status === 'IN_PROGRESS' || p.status === 'PLANNING').length} Active Projects in Pipeline
@@ -279,7 +351,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             <Link to="/leads" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {leads.filter(l => l.status === 'NEW' || l.status === 'FOLLOW_UP' || l.status === 'CONTACTED').length}
+                {openLeads.length}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Active Leads</div>
             </Link>
@@ -324,49 +396,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <Link to="/projects?stage=STAGE_1_DESIGN_APPROVAL" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.currentStage === 'STAGE_1_DESIGN_APPROVAL' && p.status !== 'CANCELLED').length}
+                {executionCounts[0]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">1. Design</div>
             </Link>
-            <Link to="/payments" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+            <Link to="/projects" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {payments.filter(p => p.status === 'VERIFIED').length}
+                {executionCounts[1]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">2. First Payment</div>
             </Link>
             <Link to="/projects?stage=STAGE_2_MATERIAL_DISPATCH" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.currentStage === 'STAGE_2_MATERIAL_DISPATCH' && p.status !== 'CANCELLED').length}
+                {executionCounts[2]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">3. Dispatch</div>
             </Link>
             <Link to="/projects?stage=STAGE_3_SITE_INSTALLATION" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.currentStage === 'STAGE_3_SITE_INSTALLATION' && p.status !== 'CANCELLED').length}
+                {executionCounts[3]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">4. Installation</div>
             </Link>
-            <Link to="/documents" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+            <Link to="/projects" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {documentsTotal}
+                {executionCounts[4]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">5. Document Prepare</div>
             </Link>
             <Link to="/projects?stage=STAGE_4_NET_METER_SYNC" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.currentStage === 'STAGE_4_NET_METER_SYNC' && p.status !== 'CANCELLED').length}
+                {executionCounts[5]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">6. Net Metering</div>
             </Link>
-            <Link to="/payments" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+            <Link to="/projects" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {payments.filter(p => p.status === 'VERIFIED').length}
+                {executionCounts[6]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">7. Final Payment</div>
             </Link>
-            <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+            <Link to="/projects?stage=STAGE_5_HANDOVER_COMMISSIONING" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.status === 'COMPLETED' || p.currentStage === 'STAGE_5_HANDOVER_COMMISSIONING').length}
+                {executionCounts[7]}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">8. Handover &amp; Subsidy</div>
             </Link>
@@ -395,13 +467,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </Link>
               <Link to="/goods-receipts" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {purchaseOrders.filter((p: any) => p.status === 'RECEIVED' || p.status === 'PARTIALLY_RECEIVED').length}
+                  {goodsReceipts.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Goods Receipts (GRN)</div>
               </Link>
               <Link to="/inventory" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {inventoryBalances.length}
+                  {inventorySkuCount}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Inventory SKUs</div>
               </Link>

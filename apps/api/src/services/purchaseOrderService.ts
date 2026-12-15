@@ -395,11 +395,14 @@ export class PurchaseOrderService {
       );
     }
 
-    // Check if any goods have been received
-    const totalReceived = po.lineItems.reduce((acc, l) => acc + l.receivedQuantity, 0);
-    if (totalReceived > 0) {
+    // A GRN already inspected this order, whether the goods were accepted or rejected.
+    const totalInspected = po.lineItems.reduce(
+      (acc, l) => acc + l.receivedQuantity + (l.rejectedQuantity || 0),
+      0
+    );
+    if (totalInspected > 0) {
       throw AppError.businessRule(
-        `Cannot cancel purchase order: ${totalReceived} units have already been received. Use formal material return workflows instead.`
+        `Cannot cancel purchase order: ${totalInspected} units have already been inspected on a goods receipt. Use formal material return workflows instead.`
       );
     }
 
