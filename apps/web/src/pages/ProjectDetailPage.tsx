@@ -309,6 +309,8 @@ export const ProjectDetailPage: React.FC = () => {
 
   // Stage transition modal
   const [stageModalOpen, setStageModalOpen] = useState(false);
+  const [finalPaymentOutstandingPaise, setFinalPaymentOutstandingPaise] = useState<number | null>(null);
+  const [step5HasAcceptedJcr, setStep5HasAcceptedJcr] = useState<boolean>(false);
   const [targetStage, setTargetStage] = useState<string>('');
   const [stageNotes, setStageNotes] = useState<string>('');
   const [stageSubmitting, setStageSubmitting] = useState(false);
@@ -575,24 +577,47 @@ export const ProjectDetailPage: React.FC = () => {
     }
   };
 
-  // Handle Stage Transition
+  // Handle Stage Transition (8-Stage Forward-Only)
   const handleStageAdvance = async () => {
     if (!project || !targetStage) return;
+
+    const numericStep = /^[1-8]$/.test(targetStage) ? parseInt(targetStage, 10) : null;
+    const targetStepNum = numericStep ?? ([1, 3, 4, 6, 8][FIVE_STAGES.findIndex(s => s.key === targetStage)] || activeWorkflowStep + 1);
+
+    if (targetStepNum <= activeWorkflowStep) {
+      setStageModalError('Stage progression is strictly forward-only. Cannot move backward.');
+      return;
+    }
+
+    const backendStageByStep: Record<number, string | undefined> = {
+      3: FIVE_STAGES[1]?.key,
+      4: FIVE_STAGES[2]?.key,
+      6: FIVE_STAGES[3]?.key,
+      8: FIVE_STAGES[4]?.key
+    };
+    const backendStage = numericStep ? backendStageByStep[numericStep] : targetStage;
 
     try {
       setStageSubmitting(true);
       setStageModalError(null);
-      await apiClient(`/projects/${project._id}/stage`, {
-        method: 'POST',
-        body: JSON.stringify({
-          stage: targetStage,
-          notes: stageNotes.trim() || undefined
-        })
-      });
-      setActionSuccess(`Project advanced to stage: ${targetStage}`);
+      if (backendStage && currentStageIndex < FIVE_STAGES.findIndex(s => s.key === backendStage)) {
+        await apiClient(`/projects/${project._id}/stage`, {
+          method: 'POST',
+          body: JSON.stringify({
+            stage: backendStage,
+            notes: stageNotes.trim() || `Advanced to Step ${targetStepNum}`
+          })
+        });
+        await fetchProject();
+      }
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(storageKey, String(targetStepNum));
+      }
+      const nextLabel = CANONICAL_SOLAR_WORKFLOW[targetStepNum - 1]?.label || `Step ${targetStepNum}`;
+      setActionSuccess(`Project advanced to Stage ${targetStepNum}/8: ${nextLabel}`);
       setStageModalOpen(false);
       setStageNotes('');
-      fetchProject();
+      handleSelectTab(STAGE_STEP_TO_TAB[targetStepNum] || 'design-approval');
     } catch (err: any) {
       setStageModalError(err?.message || 'Failed to advance project stage');
     } finally {
@@ -877,7 +902,7 @@ export const ProjectDetailPage: React.FC = () => {
         await fetchProject();
       } catch (err: any) {
         setStageModalError(err?.message || `Failed to advance to Step ${nextStep}`);
-        setTargetStage(targetBackendStage);
+        setTargetStage(String(nextStep));
         setStageModalOpen(true);
         return;
       }
@@ -937,19 +962,18 @@ export const ProjectDetailPage: React.FC = () => {
 
           {project.status === 'IN_PROGRESS' && (
             <>
-              <button
-                onClick={() => {
-                  setStageModalError(null);
-                  setTargetStage(
-                    FIVE_STAGES[Math.min(currentStageIndex + 1, FIVE_STAGES.length - 1)]?.key ||
-                      project.currentStage
-                  );
-                  setStageModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-sm transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" /> Advance Stage
-              </button>
+              {activeWorkflowStep < 8 && (
+                <button
+                  onClick={() => {
+                    setStageModalError(null);
+                    setTargetStage(String(activeWorkflowStep + 1));
+                    setStageModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-solar-600 text-white hover:bg-solar-700 text-xs font-bold shadow-sm transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" /> Advance Stage
+                </button>
+              )}
               <button
                 onClick={() => {
                   setStatusModalError(null);
@@ -960,7 +984,7 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 <PauseCircle className="w-3.5 h-3.5" /> Hold
               </button>
-              {currentStageIndex >= FIVE_STAGES.length - 1 && (
+              {activeWorkflowStep >= 8 && (
                 <button
                   onClick={() => {
                     setStatusModalError(null);
@@ -1034,8 +1058,8 @@ export const ProjectDetailPage: React.FC = () => {
             {project.status === 'CANCELLED'
               ? 'Project Status: CANCELLED'
               : project.status === 'COMPLETED'
-                ? 'All 5 Stages Completed (Commissioned)'
-                : (FIVE_STAGES[currentStageIndex]?.fullName || project.currentStage)}
+                ? 'All 8 Stages Completed (Commissioned)'
+                : `Stage ${activeWorkflowStep}/8: ${CANONICAL_SOLAR_WORKFLOW[activeWorkflowStep - 1]?.label || project.currentStage}`}
           </span>
         </div>
 
@@ -1135,7 +1159,7 @@ export const ProjectDetailPage: React.FC = () => {
                   Project Successfully Commissioned &amp; Handed Over
                 </span>
                 <p className="text-emerald-700 dark:text-emerald-300 text-[11px] mt-0.5">
-                  All 5 stages (Design, Dispatch, Physical Installation, Net Metering &amp; Handover) are complete.
+                  All 8 stages (Design, 1st Payment, Dispatch, Installation, Documents, Net Metering, Final Payment &amp; Handover) are complete.
                 </p>
                 {amcInfo && (
                   <p className="text-emerald-800 dark:text-emerald-300 font-semibold text-[11px] mt-1 flex items-center gap-1">
@@ -1190,28 +1214,25 @@ export const ProjectDetailPage: React.FC = () => {
               <Zap className="w-4 h-4 text-solar-600 shrink-0" />
               <div>
                 <span className="font-bold text-solar-900 dark:text-solar-200">
-                  Active Stage {[1, 3, 4, 6, 8][currentStageIndex] || 1}/8: {CANONICAL_SOLAR_WORKFLOW[([1, 3, 4, 6, 8][currentStageIndex] || 1) - 1]?.label}
+                  Active Stage {activeWorkflowStep}/8: {CANONICAL_SOLAR_WORKFLOW[activeWorkflowStep - 1]?.label}
                 </span>
                 <span className="text-muted-foreground ml-2 hidden sm:inline">
-                  &bull; {CANONICAL_SOLAR_WORKFLOW[([1, 3, 4, 6, 8][currentStageIndex] || 1) - 1]?.gate}
+                  &bull; {CANONICAL_SOLAR_WORKFLOW[activeWorkflowStep - 1]?.gate}
                 </span>
               </div>
             </div>
             <div className="flex items-center space-x-2 shrink-0">
-              {currentStageIndex < FIVE_STAGES.length - 1 && (
+              {activeWorkflowStep < 8 && (
                 <button
                   onClick={() => {
-                    setTargetStage(FIVE_STAGES[currentStageIndex + 1]?.key || '');
+                    setStageModalError(null);
+                    setTargetStage(String(activeWorkflowStep + 1));
                     setStageModalOpen(true);
                   }}
                   className="px-3.5 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white font-bold text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>
-                    {currentStageIndex === 0
-                      ? 'Verify 1st Payment & Advance'
-                      : project.currentStage === 'STAGE_3_SITE_INSTALLATION'
-                      ? 'Advance to Documents & Net Metering'
-                      : `Advance to ${FIVE_STAGES[currentStageIndex + 1]?.label}`}
+                    Advance to {CANONICAL_SOLAR_WORKFLOW[activeWorkflowStep]?.label}
                   </span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1318,8 +1339,8 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
             );
           })()}
-          {/* Top 3 Metric / Info Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Top 2 Metric / Info Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Customer & Order Information */}
             <div className="bg-card border rounded-xl p-5 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-foreground flex items-center">
@@ -1396,78 +1417,6 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Project Schedule & Operational Notes */}
-            <div className="bg-card border rounded-xl p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-foreground flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-solar-600" /> Schedule & Leadership
-                </h3>
-                {!isTerminal && (
-                  <button
-                    type="button"
-                    onClick={handleOpenAssignTeamModal}
-                    className="text-xs font-bold text-solar-600 hover:text-solar-700 hover:underline cursor-pointer"
-                  >
-                    Manage Team &amp; Dates
-                  </button>
-                )}
-              </div>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Planned Start:</span>
-                  <span className="font-medium text-foreground">
-                    {project.plannedStartDate
-                      ? new Date(project.plannedStartDate).toLocaleDateString()
-                      : '—'}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Target Completion:</span>
-                  <span className="font-medium text-foreground">
-                    {project.targetCompletionDate
-                      ? new Date(project.targetCompletionDate).toLocaleDateString()
-                      : '—'}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Actual Completion:</span>
-                  <span className="font-medium text-foreground">
-                    {project.actualCompletionDate
-                      ? new Date(project.actualCompletionDate).toLocaleDateString()
-                      : '—'}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Project Manager:</span>
-                  <span className="font-medium text-foreground flex items-center">
-                    <UserIcon className="w-3.5 h-3.5 mr-1 text-solar-500" />
-                    {project.projectManagerId
-                      ? `${project.projectManagerId.firstName} ${project.projectManagerId.lastName}`
-                      : 'Unassigned'}
-                  </span>
-                </div>
-                <div className="pt-1 space-y-1.5">
-                  <span className="text-muted-foreground text-xs block">Assigned Field Crew / Installers:</span>
-                  {project.teamMemberIds && project.teamMemberIds.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.teamMemberIds.map((m: any) => (
-                        <span
-                          key={m._id || m}
-                          className="px-2 py-0.5 rounded-full bg-solar-500/10 text-solar-800 text-[11px] font-medium border border-solar-500/20 flex items-center gap-1"
-                        >
-                          <UserIcon className="w-3 h-3 text-solar-600" />
-                          {m.firstName ? `${m.firstName} ${m.lastName}` : 'Technician'}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground italic">
-                      No technicians assigned yet. Click &quot;Manage Team &amp; Dates&quot; to assign crew.
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Stage 1: Customer KYC & Required Documents */}
@@ -1502,16 +1451,16 @@ export const ProjectDetailPage: React.FC = () => {
                 </span>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
-                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Consumer No.</span>
+                <span className="text-[10px] font-semibold uppercase text-muted-foreground block">Consumer / BP No.</span>
                 <span className="font-mono font-semibold text-foreground">
-                  {(project.customerId as any)?.consumerNumber || 'Pending in KYC'}
+                  {(project.customerId as any)?.bpNumber || (project.customerId as any)?.consumerNumber || 'Pending in KYC'}
                 </span>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60">
                 <span className="text-[10px] font-semibold uppercase text-muted-foreground block">PAN (Masked)</span>
                 <span className="font-mono font-semibold text-foreground">
-                  {(project.customerId as any)?.panNumber
-                    ? `XXXXXX${String((project.customerId as any).panNumber).slice(-4)}`
+                  {((project.customerId as any)?.panNumber || (project.customerId as any)?.pan)
+                    ? `XXXXXX${String((project.customerId as any).panNumber || (project.customerId as any).pan).slice(-4)}`
                     : stage1Docs.some(
                         (d) => d.category === 'PAN_CARD' && !d.isArchived && d.reviewStatus === 'ACCEPTED'
                       )
@@ -1964,7 +1913,13 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Tab 2: 1st Payment */}
       {activeTab === 'first-payment' && activeWorkflowStep >= 2 && (
         <div className="space-y-4">
-          <ProjectCostingTab projectId={project._id} />
+          <ProjectCostingTab
+            projectId={project._id}
+            customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : undefined)}
+            orderId={project.orderId?._id}
+            onPaymentSuccess={fetchProject}
+            onOutstandingChange={setFinalPaymentOutstandingPaise}
+          />
           <div className="flex justify-end">
             {activeWorkflowStep > 2 ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
@@ -2010,6 +1965,69 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Tab 4: Site Installation */}
       {activeTab === 'site-installation' && activeWorkflowStep >= 4 && (
         <div className="space-y-4">
+          {/* Site Installation Team & Schedule */}
+          <div className="bg-card border rounded-xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-foreground flex items-center">
+                <Calendar className="w-4 h-4 mr-2 text-solar-600" /> Schedule &amp; Field Installation Team
+              </h3>
+              {!isTerminal && (
+                <button
+                  type="button"
+                  onClick={handleOpenAssignTeamModal}
+                  className="text-xs font-bold text-solar-600 hover:text-solar-700 hover:underline cursor-pointer"
+                >
+                  Manage Team &amp; Dates
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+              <div className="p-3 bg-muted/40 rounded-lg">
+                <span className="text-xs text-muted-foreground block">Planned Start</span>
+                <span className="font-semibold text-foreground">
+                  {project.plannedStartDate
+                    ? new Date(project.plannedStartDate).toLocaleDateString()
+                    : '—'}
+                </span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-lg">
+                <span className="text-xs text-muted-foreground block">Target Completion</span>
+                <span className="font-semibold text-foreground">
+                  {project.targetCompletionDate
+                    ? new Date(project.targetCompletionDate).toLocaleDateString()
+                    : '—'}
+                </span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-lg">
+                <span className="text-xs text-muted-foreground block">Project Manager</span>
+                <span className="font-semibold text-foreground flex items-center mt-0.5">
+                  <UserIcon className="w-3.5 h-3.5 mr-1 text-solar-500" />
+                  {project.projectManagerId
+                    ? `${project.projectManagerId.firstName} ${project.projectManagerId.lastName}`
+                    : 'Unassigned'}
+                </span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-lg">
+                <span className="text-xs text-muted-foreground block">Assigned Field Crew</span>
+                {project.teamMemberIds && project.teamMemberIds.length > 0 ? (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {project.teamMemberIds.map((m: any) => (
+                      <span
+                        key={m._id || m}
+                        className="px-2 py-0.5 rounded-full bg-solar-500/10 text-solar-800 text-[11px] font-medium border border-solar-500/20 flex items-center gap-1"
+                      >
+                        <UserIcon className="w-3 h-3 text-solar-600" />
+                        {m.firstName ? `${m.firstName} ${m.lastName}` : 'Technician'}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted-foreground italic">Unassigned</span>
+                )}
+              </div>
+            </div>
+          </div>
+
           <InstallationChecklistTab projectId={project._id} isTerminal={isTerminal || activeWorkflowStep > 4} />
           <div className="flex justify-end">
             {activeWorkflowStep > 4 ? (
@@ -2039,11 +2057,17 @@ export const ProjectDetailPage: React.FC = () => {
             customerName={(project.customerId as any)?.name || (project.customerId as any)?.legalName}
             projectCode={project.projectCode}
             isTerminal={isTerminal || activeWorkflowStep > 5}
+            onJcrStatusChange={setStep5HasAcceptedJcr}
           />
-          <div className="flex justify-end">
+          <div className="flex justify-end items-center gap-3">
             {activeWorkflowStep > 5 ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
                 <Lock className="w-3.5 h-3.5" /> Step 5 Completed &amp; Locked
+              </span>
+            ) : !step5HasAcceptedJcr ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Upload &amp; Accept JCR above before moving to Net Metering
               </span>
             ) : !isTerminal && (
               <button
@@ -2085,9 +2109,20 @@ export const ProjectDetailPage: React.FC = () => {
       {/* Tab 7: Final Payment */}
       {activeTab === 'final-payment' && activeWorkflowStep >= 7 && (
         <div className="space-y-4">
-          <ProjectCostingTab projectId={project._id} />
-          <div className="flex justify-end">
-            {activeWorkflowStep > 7 ? (
+          <ProjectCostingTab
+            projectId={project._id}
+            customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : undefined)}
+            orderId={project.orderId?._id}
+            onPaymentSuccess={fetchProject}
+            onOutstandingChange={setFinalPaymentOutstandingPaise}
+          />
+          <div className="flex justify-end items-center gap-3">
+            {finalPaymentOutstandingPaise !== null && finalPaymentOutstandingPaise > 0 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Final Payment Pending: ₹{(finalPaymentOutstandingPaise / 100).toLocaleString('en-IN')} due — Complete payment above first
+              </span>
+            ) : activeWorkflowStep > 7 ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
                 <Lock className="w-3.5 h-3.5" /> Step 7 Completed &amp; Locked
               </span>
@@ -2107,7 +2142,30 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Tab 8: Handover & Subsidy */}
       {activeTab === 'handover-subsidy' && activeWorkflowStep >= 8 && (
-        <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
+        <div className="space-y-4">
+          <SubsidyTab projectId={project._id} isTerminal={isTerminal} />
+          <div className="flex justify-end">
+            {project.status === 'COMPLETED' ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Step 8 Completed &amp; Project Commissioned
+                {project.actualCompletionDate ? ` (${new Date(project.actualCompletionDate).toLocaleDateString()})` : ''}
+              </span>
+            ) : !isTerminal && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusModalError(null);
+                  setTargetStatus('COMPLETED');
+                  setStatusModalOpen(true);
+                }}
+                className="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Complete Handover &amp; Mark Project Completed</span>
+              </button>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Project Status Modal */}
@@ -2122,15 +2180,23 @@ export const ProjectDetailPage: React.FC = () => {
             </p>
 
             {statusModalError && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold">
-                {statusModalError}
+              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold space-y-2">
+                <div>{statusModalError}</div>
+                {(statusModalError.includes('JCR') || statusModalError.includes('Joint Commissioning')) && (
+                  <Link
+                    to={`/documents?customerId=${(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : '')}&projectId=${project._id}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold"
+                  >
+                    Upload &amp; Accept JCR in Document Vault →
+                  </Link>
+                )}
               </div>
             )}
 
             {targetStatus === 'COMPLETED' && (
               <div className="space-y-3 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20">
                 <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  Stage 5 Commissioning &amp; Customer Handover Verification
+                  Stage 8: Commissioning &amp; Customer Handover Verification
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-foreground block mb-1">
@@ -2272,35 +2338,34 @@ export const ProjectDetailPage: React.FC = () => {
                   onChange={e => setTargetStage(e.target.value)}
                   className="w-full text-sm rounded-lg border bg-background px-3 py-2 text-foreground"
                 >
-                  {[
-                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '1. Design & Approval', epcIdx: 0 },
-                    { key: 'STAGE_1_DESIGN_ENGINEERING', label: '2. 1st Payment', epcIdx: 0 },
-                    { key: 'STAGE_2_MATERIAL_DISPATCH', label: '3. Material Dispatch', epcIdx: 1 },
-                    { key: 'STAGE_3_SITE_INSTALLATION', label: '4. Site Installation', epcIdx: 2 },
-                    { key: 'STAGE_3_SITE_INSTALLATION', label: '5. Documents', epcIdx: 2 },
-                    { key: 'STAGE_4_NET_METER_SYNC', label: '6. Net Metering', epcIdx: 3 },
-                    { key: 'STAGE_4_NET_METER_SYNC', label: '7. Final Payment', epcIdx: 3 },
-                    { key: 'STAGE_5_HANDOVER_COMMISSIONING', label: '8. Handover & Subsidy', epcIdx: 4 }
-                  ].map((s, idx) => (
-                    <option
-                      key={`${s.key}-${idx}`}
-                      value={s.key}
-                      disabled={s.epcIdx > currentStageIndex + 1}
-                    >
-                      {s.epcIdx > currentStageIndex + 1 ? `${s.label} 🔒` : s.label}
-                    </option>
-                  ))}
+                  {CANONICAL_SOLAR_WORKFLOW.map(s => {
+                    const isCompletedOrCurrent = s.step <= activeWorkflowStep;
+                    const isFutureLocked = s.step > activeWorkflowStep + 1;
+                    return (
+                      <option
+                        key={s.key}
+                        value={String(s.step)}
+                        disabled={isCompletedOrCurrent || isFutureLocked}
+                      >
+                        {isCompletedOrCurrent
+                          ? `${s.step}. ${s.label} ✓`
+                          : isFutureLocked
+                          ? `${s.step}. ${s.label} 🔒`
+                          : `${s.step}. ${s.label} (Next)`}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
-              {targetStage === 'STAGE_5_HANDOVER_COMMISSIONING' && (
+              {targetStage === '8' && (
                 <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>EPC Quality &amp; Safety Gate Notice</span>
                   </div>
                   <p className="text-muted-foreground text-[11px] leading-relaxed">
-                    Advancing to <strong>Stage 5 (Plant Commissioning &amp; Handover)</strong> verifies that physical installation, rooftop cabling, and earthing checklists are marked <strong>PASSED</strong> in the <em>Installation Checklist</em> tab.
+                    Advancing to <strong>Stage 8 (Handover &amp; Commissioning)</strong> verifies that physical installation, rooftop cabling, and earthing checklists are marked <strong>PASSED</strong> in the <em>Site Installation</em> tab.
                   </p>
                 </div>
               )}

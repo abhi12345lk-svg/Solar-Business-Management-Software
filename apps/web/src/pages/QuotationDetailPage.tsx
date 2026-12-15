@@ -419,6 +419,24 @@ export const QuotationDetailPage: React.FC = () => {
     netTotalPaiseVal / 100 - centralSubsidyEstimated
   ).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 
+  const totalTaxable = quotation.taxableAmountPaise || 0;
+  const cgstBps =
+    totalTaxable > 0 && (quotation.cgstAmountPaise || 0) > 0
+      ? Math.round(((quotation.cgstAmountPaise || 0) / totalTaxable) * 10000)
+      : quotation.taxProfile?.isInterState
+      ? 0
+      : 900;
+  const sgstBps =
+    totalTaxable > 0 && (quotation.sgstAmountPaise || 0) > 0
+      ? Math.round(((quotation.sgstAmountPaise || 0) / totalTaxable) * 10000)
+      : quotation.taxProfile?.isInterState
+      ? 0
+      : 900;
+  const igstBps =
+    totalTaxable > 0 && (quotation.igstAmountPaise || 0) > 0
+      ? Math.round(((quotation.igstAmountPaise || 0) / totalTaxable) * 10000)
+      : 1800;
+
   const taxComponentsList: TaxComponent[] =
     quotation.taxComponents && quotation.taxComponents.length > 0
       ? quotation.taxComponents
@@ -427,7 +445,7 @@ export const QuotationDetailPage: React.FC = () => {
             ? [
                 {
                   componentName: 'CGST (Central GST)',
-                  rateBasisPoints: quotation.taxProfile?.isInterState ? 0 : 900,
+                  rateBasisPoints: cgstBps,
                   taxAmountPaise: quotation.cgstAmountPaise || 0
                 }
               ]
@@ -436,7 +454,7 @@ export const QuotationDetailPage: React.FC = () => {
             ? [
                 {
                   componentName: 'SGST (State GST)',
-                  rateBasisPoints: quotation.taxProfile?.isInterState ? 0 : 900,
+                  rateBasisPoints: sgstBps,
                   taxAmountPaise: quotation.sgstAmountPaise || 0
                 }
               ]
@@ -445,7 +463,7 @@ export const QuotationDetailPage: React.FC = () => {
             ? [
                 {
                   componentName: 'IGST (Integrated GST)',
-                  rateBasisPoints: 1800,
+                  rateBasisPoints: igstBps,
                   taxAmountPaise: quotation.igstAmountPaise || 0
                 }
               ]

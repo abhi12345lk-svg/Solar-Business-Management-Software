@@ -650,7 +650,7 @@ export const SubsidyPage: React.FC = () => {
               <option value="PENDING">Pending Sanction / In Process</option>
               <option value="SANCTIONED">Sanctioned (Approved)</option>
               <option value="FULLY_DISBURSED">DBT Credited</option>
-              <option value="REJECTED">Rejected</option>
+              <option value="REJECTED">Disputed / Rejected</option>
             </select>
 
             <select

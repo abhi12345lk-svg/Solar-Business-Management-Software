@@ -1247,7 +1247,17 @@ export const SurveysPage: React.FC = () => {
                         'METER_POINT',
                         'EARTHING_POINT',
                         'DOCUMENT_EVIDENCE'
-                      ].filter(cat => activeSurvey.photos.some((p: any) => p.category === cat)).length
+                      ].filter(cat => {
+                        const aliases: Record<string, string[]> = {
+                          ROOFTOP_STRUCTURE: ['ROOFTOP_STRUCTURE', 'ROOF'],
+                          INVERTER_WALL: ['INVERTER_WALL', 'INVERTER_LOCATION'],
+                          METER_POINT: ['METER_POINT', 'METER'],
+                          EARTHING_POINT: ['EARTHING_POINT', 'EARTHING'],
+                          DOCUMENT_EVIDENCE: ['DOCUMENT_EVIDENCE', 'DOCUMENT']
+                        };
+                        const valid = aliases[cat] || [cat];
+                        return activeSurvey.photos.some((p: any) => valid.includes(p.category));
+                      }).length
                     }
                     /8 Uploaded
                   </span>
@@ -1263,7 +1273,15 @@ export const SurveysPage: React.FC = () => {
                     { key: 'EARTHING_POINT', label: 'Earthing Pit' },
                     { key: 'DOCUMENT_EVIDENCE', label: 'Electricity Bill / Doc' }
                   ].map(item => {
-                    const uploaded = activeSurvey.photos.some((p: any) => p.category === item.key);
+                    const aliases: Record<string, string[]> = {
+                      ROOFTOP_STRUCTURE: ['ROOFTOP_STRUCTURE', 'ROOF'],
+                      INVERTER_WALL: ['INVERTER_WALL', 'INVERTER_LOCATION'],
+                      METER_POINT: ['METER_POINT', 'METER'],
+                      EARTHING_POINT: ['EARTHING_POINT', 'EARTHING'],
+                      DOCUMENT_EVIDENCE: ['DOCUMENT_EVIDENCE', 'DOCUMENT']
+                    };
+                    const validCats = aliases[item.key] || [item.key];
+                    const uploaded = activeSurvey.photos.some((p: any) => validCats.includes(p.category));
                     return (
                       <button
                         key={item.key}

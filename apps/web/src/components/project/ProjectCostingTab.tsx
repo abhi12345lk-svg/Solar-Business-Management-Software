@@ -131,9 +131,19 @@ interface BudgetVersion {
 
 interface ProjectCostingTabProps {
   projectId: string;
+  customerId?: string;
+  orderId?: string;
+  onPaymentSuccess?: () => void;
+  onOutstandingChange?: (paise: number) => void;
 }
 
-export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId }) => {
+export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({
+  projectId,
+  customerId,
+  orderId,
+  onPaymentSuccess,
+  onOutstandingChange
+}) => {
   const [report, setReport] = useState<ProfitabilityData | null>(null);
   const [costLedger, setCostLedger] = useState<CostLedgerEntry[]>([]);
   const [budgets, setBudgets] = useState<BudgetVersion[]>([]);
@@ -156,6 +166,16 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
   });
   const [submittingBudget, setSubmittingBudget] = useState(false);
 
+  // Quick Payment Modal
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [paymentRef, setPaymentRef] = useState('');
+  const [paymentNotes, setPaymentNotes] = useState('');
+  const [paymentSubmitting, setPaymentSubmitting] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [paymentSuccessMsg, setPaymentSuccessMsg] = useState<string | null>(null);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -168,6 +188,7 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
 
       if (profitRes) {
         setReport(profitRes);
+        onOutstandingChange?.(profitRes.outstandingReceivablesPaise || 0);
       }
       if (ledgerRes?.entries) {
         setCostLedger(ledgerRes.entries);
@@ -196,6 +217,57 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
       currency: 'INR',
       maximumFractionDigits: 2
     }).format((paise || 0) / 100);
+  };
+
+  const handleRecordAndCompletePayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerId || !orderId) return;
+    const amtNum = parseFloat(paymentAmount);
+    if (isNaN(amtNum) || amtNum <= 0) {
+      setPaymentError('Please enter a valid payment amount greater than 0.');
+      return;
+    }
+    const amtPaise = Math.round(amtNum * 100);
+    setPaymentSubmitting(true);
+    setPaymentError(null);
+    try {
+      const created: any = await apiClient('/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerId,
+          amountPaise: amtPaise,
+          paymentDate: new Date(),
+          paymentMethod,
+          transactionReference: paymentRef.trim() || undefined,
+          notes: paymentNotes.trim() || 'Project payment recorded from Payment tab'
+        })
+      });
+      const paymentId = created?._id || created?.id;
+      if (paymentId) {
+        await apiClient(`/payments/${paymentId}/verify`, {
+          method: 'PATCH',
+          body: JSON.stringify({ verificationNotes: 'Auto-verified from Project Payment tab' })
+        });
+        await apiClient(`/payments/${paymentId}/allocate`, {
+          method: 'POST',
+          body: JSON.stringify({
+            salesOrderId: orderId,
+            allocatedAmountPaise: amtPaise,
+            notes: 'Allocated from Project Payment tab'
+          })
+        });
+      }
+      setPaymentModalOpen(false);
+      setPaymentRef('');
+      setPaymentNotes('');
+      setPaymentSuccessMsg(`Payment of ₹${amtNum.toLocaleString('en-IN')} recorded, verified & applied to order!`);
+      await fetchData();
+      onPaymentSuccess?.();
+    } catch (err: any) {
+      setPaymentError(err?.message || 'Failed to record & allocate payment.');
+    } finally {
+      setPaymentSubmitting(false);
+    }
   };
 
   const handleCreateBudget = async (e: React.FormEvent) => {
@@ -354,6 +426,28 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
             <p className="text-xs text-muted-foreground">
               Outstanding: {formatPaise(report.outstandingReceivablesPaise)}
             </p>
+            {report.outstandingReceivablesPaise > 0 && (
+              customerId && orderId ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentAmount((report.outstandingReceivablesPaise / 100).toFixed(2));
+                    setPaymentError(null);
+                    setPaymentModalOpen(true);
+                  }}
+                  className="inline-flex items-center mt-1 px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  Complete Payment →
+                </button>
+              ) : (
+                <a
+                  href="/payments"
+                  className="inline-flex items-center mt-1 px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold transition-colors"
+                >
+                  Record Payment →
+                </a>
+              )
+            )}
           </div>
 
           <div className="bg-card border rounded-xl p-4 shadow-sm space-y-1">
@@ -916,6 +1010,97 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({ projectId 
                   className="px-3 py-1.5 bg-solar-600 text-white rounded-lg text-xs font-medium hover:bg-solar-700 disabled:opacity-50"
                 >
                   {submittingBudget ? 'Saving...' : 'Create Budget Revision'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {paymentSuccessMsg && (
+        <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-700 text-xs font-semibold">
+          {paymentSuccessMsg}
+        </div>
+      )}
+
+      {/* MODAL: Record & Complete Payment */}
+      {paymentModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <div className="bg-card border rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-bold text-foreground">Complete Customer Payment</h3>
+              <button
+                type="button"
+                onClick={() => setPaymentModalOpen(false)}
+                className="text-muted-foreground hover:text-foreground font-bold"
+              >
+                ×
+              </button>
+            </div>
+            {paymentError && (
+              <div className="p-2.5 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-xs font-semibold">
+                {paymentError}
+              </div>
+            )}
+            <form onSubmit={handleRecordAndCompletePayment} className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-foreground block mb-1">Amount (₹) *</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={paymentAmount}
+                  onChange={e => setPaymentAmount(e.target.value)}
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-foreground font-mono"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-foreground block mb-1">Payment Method *</label>
+                <select
+                  value={paymentMethod}
+                  onChange={e => setPaymentMethod(e.target.value)}
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-foreground"
+                >
+                  <option value="UPI">UPI</option>
+                  <option value="BANK_TRANSFER">Bank Transfer / NEFT / IMPS</option>
+                  <option value="CASH">Cash</option>
+                  <option value="CHEQUE">Cheque</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-semibold text-foreground block mb-1">UTR / Reference No.</label>
+                <input
+                  type="text"
+                  placeholder="Optional transaction reference / UTR"
+                  value={paymentRef}
+                  onChange={e => setPaymentRef(e.target.value)}
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-foreground font-mono"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-foreground block mb-1">Notes</label>
+                <input
+                  type="text"
+                  placeholder="Final handover payment"
+                  value={paymentNotes}
+                  onChange={e => setPaymentNotes(e.target.value)}
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-foreground"
+                />
+              </div>
+              <div className="flex justify-end space-x-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setPaymentModalOpen(false)}
+                  className="px-3 py-1.5 border rounded-lg text-xs font-medium hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={paymentSubmitting}
+                  className="px-4 py-1.5 bg-solar-600 text-white rounded-lg text-xs font-bold hover:bg-solar-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {paymentSubmitting ? 'Processing...' : 'Record & Complete Payment'}
                 </button>
               </div>
             </form>

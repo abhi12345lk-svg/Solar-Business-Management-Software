@@ -91,7 +91,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const ExpensesPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
 
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -186,13 +186,15 @@ export const ExpensesPage: React.FC = () => {
       })
       .catch(() => {});
 
-    apiClient<any>('/vendors?limit=100&isActive=true')
-      .then(res => {
-        const list = res?.vendors || res?.data?.vendors || res?.items || res?.data?.items || (Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []);
-        setVendorsList(Array.isArray(list) ? list : []);
-      })
-      .catch(() => {});
-  }, []);
+    if (hasPermission('vendor:read')) {
+      apiClient<any>('/vendors?limit=100&isActive=true')
+        .then(res => {
+          const list = res?.vendors || res?.data?.vendors || res?.items || res?.data?.items || (Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []);
+          setVendorsList(Array.isArray(list) ? list : []);
+        })
+        .catch(() => {});
+    }
+  }, [hasPermission]);
 
   // Aggregate metrics
   const totalAmountPaise = expenses.reduce((sum, e) => sum + (e.totalAmountPaise || 0), 0);
@@ -1066,9 +1068,9 @@ export const ExpensesPage: React.FC = () => {
                     className="w-full text-sm rounded-lg border bg-background px-3 py-2 text-foreground font-medium"
                   >
                     <option value="">Direct Contractor / Ad-hoc Payee</option>
-                    {vendorsList.map(v => (
-                      <option key={v._id} value={v._id}>
-                        {v.companyName}
+                    {vendorsList.map((v: any) => (
+                      <option key={v.id || v._id} value={v.id || v._id}>
+                        {v.legalName || v.companyName || v.name || v.vendorCode}
                       </option>
                     ))}
                   </select>

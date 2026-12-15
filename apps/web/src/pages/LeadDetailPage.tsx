@@ -86,6 +86,7 @@ export const LeadDetailPage: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
+  const [editBpNumber, setEditBpNumber] = useState('');
   const [editCompanyName, setEditCompanyName] = useState('');
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -249,6 +250,7 @@ export const LeadDetailPage: React.FC = () => {
     setEditName(lead.prospectName || '');
     setEditPhone(lead.prospectPhone || '');
     setEditEmail(lead.prospectEmail || '');
+    setEditBpNumber((lead as any).bpNumber || '');
     setEditCompanyName(lead.companyName || '');
     setEditStreet(lead.location?.street || '');
     setEditCity(lead.location?.city || '');
@@ -273,6 +275,7 @@ export const LeadDetailPage: React.FC = () => {
           prospectName: editName.trim(),
           prospectPhone: editPhone.trim(),
           prospectEmail: editEmail.trim() || undefined,
+          bpNumber: editBpNumber.trim().toUpperCase() || undefined,
           companyName: editCompanyName.trim() || undefined,
           location: {
             street: editStreet.trim() || undefined,
@@ -682,6 +685,17 @@ export const LeadDetailPage: React.FC = () => {
                 </div>
               )}
 
+              {(lead as any).bpNumber && (
+                <div>
+                  <span className="block text-xs text-muted-foreground uppercase tracking-wider font-semibold">
+                    BP / Bijli Bill Number
+                  </span>
+                  <div className="font-mono font-semibold text-amber-700">
+                    {(lead as any).bpNumber}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <span className="block text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                   Installation Address
@@ -1068,6 +1082,18 @@ export const LeadDetailPage: React.FC = () => {
                     value={editCompanyName}
                     onChange={e => setEditCompanyName(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-foreground mb-1">
+                    BP / Bijli Bill Number
+                  </label>
+                  <input
+                    type="text"
+                    value={editBpNumber}
+                    onChange={e => setEditBpNumber(e.target.value)}
+                    placeholder="e.g. 1002345678"
+                    className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500 uppercase font-mono"
                   />
                 </div>
               </div>

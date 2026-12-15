@@ -554,9 +554,17 @@ export const LeadsPage: React.FC = () => {
                           {index + 1}
                         </td>
                         <td className="py-3.5 px-4 font-medium text-foreground">
-                          <span className="font-bold block text-foreground">
+                          <Link
+                            to={`/leads/${lead.id}`}
+                            className="font-bold block text-foreground hover:text-solar-600 hover:underline transition-colors"
+                          >
                             {lead.prospectName}
-                          </span>
+                          </Link>
+                          {(lead as any).bpNumber && (
+                            <span className="inline-block mt-0.5 text-[10px] font-mono font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                              BP: {(lead as any).bpNumber}
+                            </span>
+                          )}
                           {lead.companyName && (
                             <span className="block text-xs text-muted-foreground">
                               {lead.companyName}

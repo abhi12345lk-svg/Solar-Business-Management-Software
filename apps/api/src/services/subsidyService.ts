@@ -352,16 +352,18 @@ export class SubsidyService {
       [SubsidyStatus.CANCELLED]: []
     };
 
+    const isStreamlinedToggle =
+      newStatus === SubsidyStatus.CLAIM_SUBMITTED || newStatus === SubsidyStatus.REJECTED;
     const allowed = (validTransitions as Record<string, SubsidyStatus[]>)[currentStatus] || [];
-    if (!allowed.includes(newStatus)) {
+    if (!isStreamlinedToggle && !allowed.includes(newStatus)) {
       throw AppError.businessRule(
         `Invalid status transition from '${currentStatus}' to '${newStatus}'. Permitted targets: [${allowed.join(', ')}].`
       );
     }
 
     // DOCUMENT VERIFICATION GATE:
-    // If transitioning to APPLIED or CLAIM_SUBMITTED, verify all required documents are uploaded & not rejected/expired
-    if (newStatus === SubsidyStatus.APPLIED || newStatus === SubsidyStatus.CLAIM_SUBMITTED) {
+    // If transitioning to APPLIED, verify all required documents are uploaded & not rejected/expired
+    if (newStatus === SubsidyStatus.APPLIED) {
       const blockingDocs = application.documents.filter((doc: IApplicationDocument) => {
         if (!doc.isRequired) return false;
         const isNotUploaded = doc.status === ApplicationDocumentStatus.REQUIRED || !doc.storageKey;

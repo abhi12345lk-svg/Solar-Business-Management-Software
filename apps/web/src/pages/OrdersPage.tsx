@@ -325,7 +325,7 @@ export const OrdersPage: React.FC = () => {
                         {order.orderNumber}
                       </Link>
                       <h4 className="font-bold text-sm text-foreground truncate mt-0.5">
-                        {order.customerId?.legalName || 'N/A'}
+                        {(order.customerId as any)?.name || (order.customerId as any)?.companyName || order.customerId?.legalName || 'N/A'}
                       </h4>
                       {order.customerId?.customerCode && (
                         <p className="text-[11px] text-muted-foreground font-mono">
@@ -411,7 +411,7 @@ export const OrdersPage: React.FC = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="font-medium text-foreground">
-                          {order.customerId?.legalName || 'N/A'}
+                          {(order.customerId as any)?.name || (order.customerId as any)?.companyName || order.customerId?.legalName || 'N/A'}
                         </div>
                         {order.customerId?.customerCode && (
                           <div className="text-xs text-muted-foreground">
@@ -502,7 +502,7 @@ export const OrdersPage: React.FC = () => {
                     >
                       {allQuotations.map((q: any) => (
                         <option key={q._id || q.id} value={q._id || q.id}>
-                          {q.fullQuotationCode} — {q.customerId?.legalName || 'Client'} (
+                          {q.fullQuotationCode} — {q.customerId?.name || q.customerId?.companyName || q.customerId?.legalName || 'Client'} (
                           {q.systemCapacityKwp} kWp, ₹
                           {(q.netTotalPaise / 100).toLocaleString('en-IN')}) [{q.status}]
                         </option>

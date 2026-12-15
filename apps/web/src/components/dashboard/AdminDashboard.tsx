@@ -111,18 +111,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
   });
   const payments: any[] = paymentsData?.items || (Array.isArray(paymentsData) ? paymentsData : []);
 
-  // 10. Fetch Subsidies
-  const { data: subsidies = [] } = useQuery<any[]>({
-    queryKey: ['adminSubsidies'],
-    queryFn: async () => {
-      try {
-        const res = await apiClient<any>('/subsidies?limit=100');
-        return Array.isArray(res) ? res : res?.data || res?.items || [];
-      } catch {
-        return [];
-      }
-    }
-  });
 
   // 11. Fetch Documents Total Count
   const { data: documentsTotal = 0 } = useQuery<number>({
@@ -133,6 +121,91 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
         return res?.pagination?.total ?? res?.total ?? (Array.isArray(res?.items) ? res.items.length : 0);
       } catch {
         return 0;
+      }
+    }
+  });
+
+  // 12. Fetch Surveys, Quotations, Vendors, Invoices, Expenses, Employees for accurate KPI counts
+  const { data: surveys = [] } = useQuery<any[]>({
+    queryKey: ['adminSurveys'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/surveys?limit=100');
+        return Array.isArray(res) ? res : res?.surveys || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: quotations = [] } = useQuery<any[]>({
+    queryKey: ['adminQuotations'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/quotations?limit=100');
+        return Array.isArray(res) ? res : res?.quotations || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: vendors = [] } = useQuery<any[]>({
+    queryKey: ['adminVendors'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/vendors?limit=100');
+        return Array.isArray(res) ? res : res?.vendors || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: customerInvoices = [] } = useQuery<any[]>({
+    queryKey: ['adminCustomerInvoices'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/customer-invoices?limit=100');
+        return Array.isArray(res) ? res : res?.invoices || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: vendorInvoices = [] } = useQuery<any[]>({
+    queryKey: ['adminVendorInvoices'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/vendor-invoices?limit=100');
+        return Array.isArray(res) ? res : res?.invoices || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: expenses = [] } = useQuery<any[]>({
+    queryKey: ['adminExpenses'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/expenses?limit=100');
+        return Array.isArray(res) ? res : res?.expenses || res?.items || res?.data || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: employees = [] } = useQuery<any[]>({
+    queryKey: ['adminEmployees'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/employees?limit=100');
+        return Array.isArray(res) ? res : res?.employees || res?.items || res?.data || [];
+      } catch {
+        return [];
       }
     }
   });
@@ -224,13 +297,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </Link>
             <Link to="/surveys" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.length}
+                {surveys.length}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Site Surveys</div>
             </Link>
             <Link to="/quotations" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {orders.length}
+                {quotations.length}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Quotations</div>
             </Link>
@@ -293,7 +366,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             </Link>
             <Link to="/subsidies" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {projects.filter(p => p.status === 'COMPLETED').length + subsidies.length * 0}
+                {projects.filter(p => p.status === 'COMPLETED' || p.currentStage === 'STAGE_5_HANDOVER_COMMISSIONING').length}
               </div>
               <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">8. Handover &amp; Subsidy</div>
             </Link>
@@ -310,7 +383,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/vendors" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  3
+                  {vendors.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendors</div>
               </Link>
@@ -328,7 +401,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </Link>
               <Link to="/inventory" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  3
+                  {inventoryBalances.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Inventory SKUs</div>
               </Link>
@@ -343,7 +416,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/customer-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {orders.filter(o => o.status !== 'CANCELLED').length}
+                  {customerInvoices.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Customer Invoices</div>
               </Link>
@@ -355,13 +428,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </Link>
               <Link to="/vendor-invoices" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {purchaseOrders.length}
+                  {vendorInvoices.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Vendor Bills</div>
               </Link>
               <Link to="/expenses" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  0
+                  {expenses.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Expenses</div>
               </Link>
@@ -382,7 +455,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </Link>
               <Link to="/employees" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  4
+                  {employees.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees</div>
               </Link>

@@ -921,7 +921,8 @@ export const CustomersPage: React.FC = () => {
       const addressMatch =
         c.installationAddress?.addressLine1?.toLowerCase().includes(q) ||
         c.companyName?.toLowerCase().includes(q);
-      if (!nameMatch && !codeMatch && !phoneMatch && !emailMatch && !cityMatch && !addressMatch) {
+      const bpMatch = (c as any).bpNumber?.toLowerCase().includes(q);
+      if (!nameMatch && !codeMatch && !phoneMatch && !emailMatch && !cityMatch && !addressMatch && !bpMatch) {
         return false;
       }
     }
@@ -1146,6 +1147,7 @@ export const CustomersPage: React.FC = () => {
                       <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
                         <button
                           type="button"
+                          onClick={() => setSelectedCustomer(customer)}
                           className="hover:underline text-solar-600 text-left font-mono font-bold cursor-pointer"
                         >
                           {customer.customerCode}
@@ -1164,6 +1166,7 @@ export const CustomersPage: React.FC = () => {
                           <div>
                             <button
                               type="button"
+                              onClick={() => setSelectedCustomer(customer)}
                                   className="font-bold text-foreground hover:text-solar-600 text-left flex items-center space-x-1.5 transition cursor-pointer"
                             >
                               <span>{customer.name}</span>

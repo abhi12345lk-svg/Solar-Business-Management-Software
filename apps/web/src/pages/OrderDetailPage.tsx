@@ -165,9 +165,15 @@ export const OrderDetailPage: React.FC = () => {
     if (order) {
       apiClient<any>(`/projects?limit=100`)
         .then(res => {
-          const list = res?.items || res?.data || (Array.isArray(res) ? res : []);
+          const list = res?.projects || res?.items || res?.data || (Array.isArray(res) ? res : []);
+          const orderIdStr = order._id || (order as any).id;
+          const projectIdStr = typeof (order as any).projectId === 'string'
+            ? (order as any).projectId
+            : (order as any).projectId?._id || (order as any).projectId?.id;
           const match = list.find(
-            (p: any) => p.orderId?._id === order._id || p.orderId === order._id
+            (p: any) =>
+              (p.orderId?._id || p.orderId?.id || p.orderId) === orderIdStr ||
+              (projectIdStr && (p._id === projectIdStr || p.id === projectIdStr))
           );
           if (match) setLinkedProject(match);
         })
@@ -528,7 +534,7 @@ export const OrderDetailPage: React.FC = () => {
                         </div>
                       </div>
                       <Link
-                        to={`/payments?customerId=${order.customerId?._id || ''}&orderId=${order._id}`}
+                        to={`/payments?customerId=${order.customerId?._id || (order.customerId as any)?.id || ''}&orderId=${order._id || (order as any).id || ''}`}
                         className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
@@ -804,7 +810,7 @@ export const OrderDetailPage: React.FC = () => {
                   Accounts &amp; Finance Summary (Read-Only)
                 </span>
                 <Link
-                  to={`/payments?customerId=${order.customerId?._id || ''}&orderId=${order._id}`}
+                  to={`/payments?customerId=${order.customerId?._id || (order.customerId as any)?.id || ''}&orderId=${order._id || (order as any).id || ''}`}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-solar-600 hover:text-solar-700 hover:underline"
                 >
                   <span>View in Accounts →</span>

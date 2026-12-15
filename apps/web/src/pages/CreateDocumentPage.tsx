@@ -359,7 +359,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
     setLoadingCustomers(true);
     apiClient<any>('/customers?limit=100')
       .then(res => {
-        const list = Array.isArray(res) ? res : (res?.items || res?.data || []);
+        const list = Array.isArray(res) ? res : (res?.projects || res?.items || res?.data || []);
         setCustomers(list);
         if (preselectedCustomerId) {
           const match = list.find((c: CustomerOption) => (c._id || c.id) === preselectedCustomerId);
@@ -389,7 +389,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
 
     apiClient<any>(`/projects?customerId=${cId}`)
       .then(res => {
-        const list = Array.isArray(res) ? res : (res?.items || res?.data || []);
+        const list = Array.isArray(res) ? res : (res?.projects || res?.items || res?.data || []);
         setProjects(list);
         if (list.length > 0 && list[0]) {
           setSelectedProjectId(list[0]._id || list[0].id || '');

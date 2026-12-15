@@ -703,7 +703,7 @@ export class ProjectService {
         if (allocatedPaise < order.netTotalPaise) {
           const outstandingPaise = order.netTotalPaise - allocatedPaise;
           throw AppError.businessRule(
-            `Cannot complete Handover & COD (Stage 5): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
+            `Cannot complete Handover & Subsidy (Stage 8): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
           );
         }
       }
@@ -723,7 +723,7 @@ export class ProjectService {
     } else if (newStatus === ProjectStatus.COMPLETED) {
       if (getCanonicalStageStep(project.currentStage) < 5) {
         throw AppError.businessRule(
-          `Cannot mark project COMPLETED while at stage '${project.currentStage}'. Advance through Stage 5 (Handover & Commissioning) first.`
+          `Cannot mark project COMPLETED while at stage '${project.currentStage}'. Advance through Stage 8 (Handover & Subsidy) first.`
         );
       }
 
@@ -903,6 +903,12 @@ export class ProjectService {
     const oldStep = getCanonicalStageStep(oldStage);
     const targetStep = getCanonicalStageStep(input.stage);
 
+    if (targetStep <= oldStep) {
+      throw AppError.businessRule(
+        `Cannot move backward from Stage ${oldStep} (${oldStage}) to Stage ${targetStep} (${input.stage}). Stage progression is strictly forward-only.`
+      );
+    }
+
     if (dbConnected && targetStep > oldStep + 1) {
       throw AppError.businessRule(
         `Cannot skip directly from Stage ${oldStep} (${oldStage}) to Stage ${targetStep} (${input.stage}). Complete each stage gate sequentially.`
@@ -930,8 +936,8 @@ export class ProjectService {
         if (!completedSurvey || pendingSurvey) {
           throw AppError.businessRule(
             pendingSurvey
-              ? `Cannot advance to Stage 2 (Material Dispatch): Linked Site Survey '${pendingSurvey.surveyNumber}' must be completed before procurement/dispatch.`
-              : 'Cannot advance to Stage 2 (Material Dispatch): A completed Site Survey is required.'
+              ? `Cannot advance to Stage 3 (Material Dispatch): Linked Site Survey '${pendingSurvey.surveyNumber}' must be completed before procurement/dispatch.`
+              : 'Cannot advance to Stage 3 (Material Dispatch): A completed Site Survey is required.'
           );
         }
 
@@ -955,20 +961,20 @@ export class ProjectService {
         });
         if (!hasEngineeringSldDoc && !hasNetMeteringSld) {
           throw AppError.businessRule(
-            'Cannot advance to Stage 2 (Material Dispatch): Engineering Single Line Diagram (SLD) document must be uploaded and not rejected.'
+            'Cannot advance to Stage 3 (Material Dispatch): Engineering Single Line Diagram (SLD) document must be uploaded and not rejected.'
           );
         }
 
         // 4. Approved BOM / confirmed Sales Order exists
         if (!project.orderId) {
           throw AppError.businessRule(
-            'Cannot advance to Stage 2 (Material Dispatch): A confirmed Sales Order with an approved BOM is required.'
+            'Cannot advance to Stage 3 (Material Dispatch): A confirmed Sales Order with an approved BOM is required.'
           );
         }
         const order = await SalesOrder.findById(project.orderId).lean();
         if (!order || order.status === 'CANCELLED' || !order.lineItems?.length) {
           throw AppError.businessRule(
-            'Cannot advance to Stage 2 (Material Dispatch): Linked Sales Order must be active and contain an approved Bill of Materials.'
+            'Cannot advance to Stage 3 (Material Dispatch): Linked Sales Order must be active and contain an approved Bill of Materials.'
           );
         }
 
@@ -986,7 +992,7 @@ export class ProjectService {
         const requiredAdvancePaise = Math.round(order.netTotalPaise * 0.70);
         if (allocatedPaise <= 0) {
           throw AppError.businessRule(
-            `Cannot advance to Stage 2 (Material Dispatch): At least an initial 1st Payment is required (70% target: ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}).`
+            `Cannot advance to Stage 3 (Material Dispatch): At least an initial 1st Payment is required (70% target: ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')}).`
           );
         }
 
@@ -996,7 +1002,7 @@ export class ProjectService {
         );
         if (engMilestone && engMilestone.status !== MilestoneStatus.COMPLETED) {
           throw AppError.businessRule(
-            `Cannot advance to Stage 2 (Material Dispatch): Engineering milestone '${engMilestone.name}' must be signed off COMPLETED first.`
+            `Cannot advance to Stage 3 (Material Dispatch): Engineering milestone '${engMilestone.name}' must be signed off COMPLETED first.`
           );
         }
       }
@@ -1029,7 +1035,7 @@ export class ProjectService {
           );
           if (deliveredDispatches.length === 0) {
             throw AppError.businessRule(
-              'Cannot advance to Stage 3 (Site Installation): Materials have only been dispatched in transit and have not been physically delivered & acknowledged at site.'
+              'Cannot advance to Stage 4 (Site Installation): Materials have only been dispatched in transit and have not been physically delivered & acknowledged at site.'
             );
           }
 
@@ -1070,7 +1076,7 @@ export class ProjectService {
               }
               if (shortages.length > 0) {
                 throw AppError.businessRule(
-                  `Cannot advance to Stage 3 (Site Installation): Partial or net returned delivery cannot unlock installation. Remaining materials not physically at site: ${shortages.join('; ')}`
+                  `Cannot advance to Stage 4 (Site Installation): Partial or net returned delivery cannot unlock installation. Remaining materials not physically at site: ${shortages.join('; ')}`
                 );
               }
             }
@@ -1127,14 +1133,14 @@ export class ProjectService {
           Boolean(await InstallationModel.exists({ projectId: project._id, assignedInstallerId: { $ne: null } }));
         if (!hasInstaller) {
           throw AppError.businessRule(
-            'Cannot advance to Stage 4 (Net Metering Sync): Installer assignment must be completed.'
+            'Cannot advance to Stage 6 (Net Metering): Installer assignment must be completed.'
           );
         }
         const installations = await InstallationModel.find({ projectId: project._id }).lean();
         const rejectedInst = installations.find(i => i.status === InstallationStatus.REJECTED);
         if (rejectedInst) {
           throw AppError.businessRule(
-            `Cannot advance to Stage 4: Installation report ${rejectedInst.installationNumber || ''} was rejected and must be resolved.`
+            `Cannot advance to Stage 6 (Net Metering): Installation report ${rejectedInst.installationNumber || ''} was rejected and must be resolved.`
           );
         }
       }
@@ -1154,12 +1160,12 @@ export class ProjectService {
         if ((needsDiscom || nma) && (dbConnected || (NetMeteringApplication.findOne as any)?.mock)) {
           if (!nma) {
             throw AppError.businessRule(
-              `Cannot advance to Stage 5 (Handover & Commissioning): Net Metering application must be registered and completed for ${project.systemTopology} topology.`
+              `Cannot advance to Stage 8 (Handover & Subsidy): Net Metering application must be registered and completed for ${project.systemTopology} topology.`
             );
           }
           if (nma.inspectionSchedule?.outcome !== NetMeteringInspectionOutcome.PASSED) {
             throw AppError.businessRule(
-              `Cannot advance to Stage 5: DISCOM inspection outcome is '${nma.inspectionSchedule?.outcome || 'PENDING'}' — inspection observations must be resolved and PASSED.`
+              `Cannot advance to Stage 8 (Handover & Subsidy): DISCOM inspection outcome is '${nma.inspectionSchedule?.outcome || 'PENDING'}' — inspection observations must be resolved and PASSED.`
             );
           }
           if (
@@ -1168,12 +1174,12 @@ export class ProjectService {
             !nma.meterInstallation?.installationDate
           ) {
             throw AppError.businessRule(
-              'Cannot advance to Stage 5: Actual bi-directional net meter installation (meter number and installation date) must be recorded.'
+              'Cannot advance to Stage 8 (Handover & Subsidy): Actual bi-directional net meter installation (meter number and installation date) must be recorded.'
             );
           }
           if (nma.status !== NetMeteringStatus.APPROVED) {
             throw AppError.businessRule(
-              `Cannot advance to Stage 5: Grid synchronization / DISCOM Net Metering approval is required (current status: '${nma.status}').`
+              `Cannot advance to Stage 8 (Handover & Subsidy): Grid synchronization / DISCOM Net Metering approval is required (current status: '${nma.status}').`
             );
           }
         }
@@ -1426,7 +1432,7 @@ export class ProjectService {
       getCanonicalStageStep(project.currentStage) < 5
     ) {
       throw AppError.businessRule(
-        `Project '${project.projectCode}' is not eligible for complimentary AMC yet. Complete commissioning and handover (Stage 5) first.`
+        `Project '${project.projectCode}' is not eligible for complimentary AMC yet. Complete commissioning and handover (Stage 8) first.`
       );
     }
 

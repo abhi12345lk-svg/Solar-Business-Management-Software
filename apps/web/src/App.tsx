@@ -327,7 +327,7 @@ export const App: React.FC = () => {
           <Route
             path="employees"
             element={
-              <ProtectedRoute requiredPermission="employee:read">
+              <ProtectedRoute requiredPermission="employee:manage">
                 <EmployeesPage />
               </ProtectedRoute>
             }
