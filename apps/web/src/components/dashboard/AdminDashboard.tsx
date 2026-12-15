@@ -300,7 +300,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
   const executionCounts = [0, 0, 0, 0, 0, 0, 0, 0];
   for (const project of projects) {
     const step = projectExecutionStep(project);
-    if (step >= 1 && step <= 8) executionCounts[step - 1] += 1;
+    if (step >= 1 && step <= 8) {
+      const index = step - 1;
+      executionCounts[index] = (executionCounts[index] ?? 0) + 1;
+    }
   }
   const inventorySkuCount = new Set(
     inventoryBalances.map(row =>

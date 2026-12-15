@@ -162,8 +162,8 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     pipelineStages.forEach(stg => (counts[stg.key] = 0));
     filteredLeads.forEach(l => {
       const status = (l.status || 'NEW').toUpperCase();
-      if (status === 'FOLLOW_UP') counts['CONTACTED'] += 1;
-      else if (status === 'PAYMENT_PENDING') counts['NEGOTIATION'] += 1;
+      if (status === 'FOLLOW_UP') counts['CONTACTED'] = (counts['CONTACTED'] ?? 0) + 1;
+      else if (status === 'PAYMENT_PENDING') counts['NEGOTIATION'] = (counts['NEGOTIATION'] ?? 0) + 1;
       else if (counts[status] !== undefined) counts[status] += 1;
     });
     return counts;

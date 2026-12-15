@@ -412,7 +412,7 @@ export const AppLayout: React.FC = () => {
 
                 // Mutually-exclusive active matching to prevent duplicate highlights
                 const isActive = (() => {
-                  const [itemPath, itemQuery] = item.to.split('?');
+                  const [itemPath = '', itemQuery] = item.to.split('?');
                   const pathMatches = (path: string) =>
                     location.pathname === path || location.pathname.startsWith(`${path}/`);
                   if (itemQuery) {
