@@ -6,13 +6,14 @@
  * cancellation controls, and reservation release coordination.
  */
 
-import { Types } from 'mongoose';
+import mongoose, { Types } from 'mongoose';
 import {
   CreateOrderFromQuotationParsed,
   CancelOrderInput,
   OrderFilter,
   OrderStatus,
   OrderReservationStatus,
+  PaymentAllocationStatus,
   QuotationStatus,
   AuditAction,
   AuditOutcome,
@@ -25,6 +26,8 @@ import { Quotation } from '../models/Quotation.js';
 import { Customer } from '../models/Customer.js';
 import { Product } from '../models/Product.js';
 import { StockMovement } from '../models/StockMovement.js';
+import { PaymentAllocation } from '../models/PaymentAllocation.js';
+import { Project } from '../models/Project.js';
 import { StockService } from './stockService.js';
 import { SequenceService } from './sequenceService.js';
 import { AuditService } from './auditService.js';
@@ -336,8 +339,65 @@ export class OrderService {
 
     const totalPages = Math.ceil(total / limit) || 1;
 
+    let enrichedOrders: any[] = orders;
+    if (orders.length > 0 && mongoose.connection.readyState === 1) {
+      const orderIds = orders.map((o: any) => o._id);
+      const [allocRows, projectRows] = await Promise.all([
+        PaymentAllocation.aggregate([
+          {
+            $match: {
+              salesOrderId: { $in: orderIds },
+              status: PaymentAllocationStatus.ACTIVE
+            }
+          },
+          { $group: { _id: '$salesOrderId', totalPaise: { $sum: '$allocatedAmountPaise' } } }
+        ]),
+        Project.find({ orderId: { $in: orderIds } })
+          .select('orderId projectCode currentStage workflowStep status')
+          .lean()
+      ]);
+
+      const allocMap = new Map<string, number>();
+      for (const row of allocRows) {
+        if (row?._id) allocMap.set(String(row._id), row.totalPaise || 0);
+      }
+      const projMap = new Map<string, any>();
+      for (const proj of projectRows) {
+        if (proj?.orderId) projMap.set(String(proj.orderId), proj);
+      }
+
+      enrichedOrders = orders.map((order: any) => {
+        const ordId = String(order._id);
+        const netTotal = order.netTotalPaise || 0;
+        const allocatedPaise = allocMap.get(ordId) || 0;
+        const paymentPercent = netTotal > 0 ? Math.min(100, Math.round((allocatedPaise / netTotal) * 100)) : 0;
+        const paymentStatus =
+          netTotal > 0 && allocatedPaise >= netTotal
+            ? 'PAID'
+            : allocatedPaise > 0
+              ? 'PARTIALLY_PAID'
+              : 'UNPAID';
+        const proj = projMap.get(ordId);
+        return {
+          ...order,
+          allocatedAmountPaise: allocatedPaise,
+          paymentPercent,
+          paymentStatus,
+          linkedProject: proj
+            ? {
+                _id: String(proj._id),
+                projectCode: proj.projectCode,
+                currentStage: proj.currentStage,
+                workflowStep: proj.workflowStep,
+                status: proj.status
+              }
+            : null
+        };
+      });
+    }
+
     return {
-      items: orders,
+      items: enrichedOrders,
       pagination: {
         page,
         limit,

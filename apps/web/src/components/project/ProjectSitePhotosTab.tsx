@@ -96,7 +96,9 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
     );
   }
 
-  const sitePhotos: any[] = installation?.sitePhotos || [];
+  const sitePhotos: any[] = installation?.sitePhotos?.length
+    ? installation.sitePhotos
+    : installation?.photos || [];
   const panelDetails = installation?.panelDetails;
   const barcodes: any[] = installation?.inventoryRows || [];
 
@@ -183,8 +185,8 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
         </div>
       )}
 
-      {/* No Installation Photos Yet */}
-      {(!installation || sitePhotos.length === 0) && vaultPhotos.length > 0 ? (
+      {/* Vault Photos Reports */}
+      {vaultPhotos.length > 0 && (
         <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-100 flex items-center gap-2">
@@ -199,11 +201,17 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
             </a>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-            {vaultPhotos.map((doc: any) => (
+            {vaultPhotos.map((doc: any) => {
+              const isEmptyDraft =
+                doc.metadata?.documentType === 'SITE_PHOTOS_REPORT' &&
+                (doc.metadata?.photosCount ?? 0) === 0;
+              return (
               <div key={doc._id} className="p-2.5 rounded-lg bg-white dark:bg-card border border-emerald-200/80 text-xs flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground truncate">{doc.safeDisplayName || doc.originalFilename}</span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] font-bold uppercase text-emerald-600">✓ Uploaded</span>
+                  <span className={`text-[10px] font-bold uppercase ${isEmptyDraft ? 'text-amber-600' : 'text-emerald-600'}`}>
+                    {isEmptyDraft ? '⚠ 0 Photos' : '✓ Uploaded'}
+                  </span>
                   <button
                     type="button"
                     onClick={async () => {
@@ -225,10 +233,14 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
-      ) : !installation || sitePhotos.length === 0 ? (
+      )}
+
+      {/* Installation Site Photos Grid or Empty State */}
+      {!installation || sitePhotos.length === 0 ? (
         <div className="bg-card border border-border/80 border-dashed rounded-xl p-8 sm:p-12 text-center space-y-4">
           <div className="w-14 h-14 mx-auto rounded-full bg-solar-500/10 text-solar-600 flex items-center justify-center">
             <Camera className="w-7 h-7" />

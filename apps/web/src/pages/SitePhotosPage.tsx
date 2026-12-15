@@ -576,6 +576,23 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
 
   // Switch customer selection & auto-link installation
   const handleSelectCustomer = (cust: CustomerOption) => {
+    const hasUnsavedPhotos =
+      Object.values(photoSlots).some(s => !!s.dataUrl) || extraPhotos.some(p => !!p.dataUrl);
+    const currentCustId = selectedCustomer?._id || selectedCustomer?.id;
+    const nextCustId = cust._id || cust.id;
+    if (
+      hasUnsavedPhotos &&
+      currentCustId &&
+      nextCustId &&
+      currentCustId !== nextCustId &&
+      (!activeInstallation?.photos?.length)
+    ) {
+      const proceed = window.confirm(
+        'You have uploaded photos for the current customer that are not saved to the database yet. Switch customer anyway?'
+      );
+      if (!proceed) return;
+    }
+
     setSelectedCustomer(cust);
     setIsClientDrawerOpen(false);
     const custId = cust._id || cust.id;
@@ -767,41 +784,81 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     });
   };
 
+  // Helper to immediately persist in-progress photos to localStorage so reloads or navigation never wipe them
+  const persistLocalPhotosDraft = (
+    custId: string | undefined,
+    slots: Record<PhotoSlotId, PhotoSlotData>,
+    extras: ExtraPhotoData[],
+    consumerName: string = tplConsumerName
+  ) => {
+    if (!custId) return;
+    try {
+      const hasAny =
+        Object.values(slots).some(s => !!s.dataUrl) || extras.some(p => !!p.dataUrl);
+      if (!hasAny) {
+        localStorage.removeItem(`solar_photos_${custId}`);
+        return;
+      }
+      localStorage.setItem(
+        `solar_photos_${custId}`,
+        JSON.stringify({
+          customerId: custId,
+          customerName: consumerName,
+          savedAt: new Date().toISOString(),
+          photoSlots: slots,
+          extraPhotos: extras
+        })
+      );
+    } catch (e) {
+      console.warn('Could not persist local photo draft:', e);
+    }
+  };
+
   // Upload Photo for Mandatory Slot with Smart Orientation & Compression
   const handlePhotoUpload = async (slotId: PhotoSlotId, file: File) => {
     if (!file) return;
+    const custId = selectedCustomer?._id || selectedCustomer?.id;
     try {
       const finalDataUrl = await processImageFile(file);
+      if (!finalDataUrl) {
+        alert('Could not read the selected image file. Please try a JPG or PNG image.');
+        return;
+      }
 
-      setPhotoSlots(prev => ({
-        ...prev,
+      const withPhoto: Record<PhotoSlotId, PhotoSlotData> = {
+        ...photoSlots,
         [slotId]: {
-          ...prev[slotId],
+          ...photoSlots[slotId],
           dataUrl: finalDataUrl
         }
-      }));
+      };
+      setPhotoSlots(withPhoto);
+      persistLocalPhotosDraft(custId, withPhoto, extraPhotos);
 
-      const currentSlot = photoSlots[slotId];
+      const currentSlot = withPhoto[slotId];
       if (!currentSlot?.latitude) {
         try {
           const loc = await captureDeviceLocation();
-          setPhotoSlots(prev => ({
-            ...prev,
+          const withGps: Record<PhotoSlotId, PhotoSlotData> = {
+            ...withPhoto,
             [slotId]: {
-              ...prev[slotId],
+              ...withPhoto[slotId],
               latitude: loc.latitude,
               longitude: loc.longitude,
               accuracy: loc.accuracy,
               timestamp: loc.timestamp,
               gps: loc.formatted
             }
-          }));
+          };
+          setPhotoSlots(withGps);
+          persistLocalPhotosDraft(custId, withGps, extraPhotos);
         } catch {
-          // Handled in captureDeviceLocation
+          // Handled in captureDeviceLocation; uploaded photo stays preserved
         }
       }
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Photo processing error:', err);
+      alert('Failed to process uploaded image: ' + (err?.message || 'Unsupported image format'));
     }
   };
 
@@ -1180,6 +1237,17 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
         return;
       }
 
+      const photosList = buildPhotosPayload(photoSlots, extraPhotos);
+      if (photosList.length === 0) {
+        setDbNotification({
+          type: 'error',
+          message:
+            'Please upload at least 1 site inspection photo in the 4 slots below before saving or generating the Vault PDF report.'
+        });
+        return;
+      }
+
+      const urlProjectId = searchParams.get('projectId') || activeInstallation?.projectId || undefined;
       let targetInstId = activeInstallation?._id || activeInstallation?.id;
 
       // Auto-create installation in MongoDB if none exists yet
@@ -1188,6 +1256,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           method: 'POST',
           body: JSON.stringify({
             customerId: custId,
+            ...(urlProjectId ? { projectId: urlProjectId } : {}),
             systemCapacityKw: selectedCustomer.sanctionedLoadKw || Number(tplCapacityKwp) || 3.3,
             notes: `Auto-initialized during site photo upload for ${tplConsumerName}`,
             isDraft: false
@@ -1198,8 +1267,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
         setInstallations(prev => [created, ...prev]);
         targetInstId = created._id || created.id;
       }
-
-      const photosList = buildPhotosPayload(photoSlots, extraPhotos);
 
       // 1. Update MongoDB Installation Record
       if (targetInstId) {
@@ -1251,6 +1318,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
             mimeType: 'application/pdf',
             fileSizeBytes: Math.max(blob.size, 1024),
             customerId: custId,
+            ...(urlProjectId ? { projectId: urlProjectId } : {}),
             metadata: {
               source: 'SITE_PHOTOS_WORKSTATION',
               documentType: 'SITE_PHOTOS_REPORT',
@@ -1307,6 +1375,13 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
   // --------------------------------------------------------------------------
   const handleOpenPdfPreview = async () => {
     if (!documentPrintRef.current) return;
+    if (buildPhotosPayload(photoSlots, extraPhotos).length === 0) {
+      setDbNotification({
+        type: 'error',
+        message: 'Upload at least 1 inspection photo first to preview the A4 Site Photos PDF.'
+      });
+      return;
+    }
     try {
       setGeneratingPdf(true);
       const cleanName = tplConsumerName.trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
@@ -1324,6 +1399,13 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
 
   const handleDownloadPdf = async () => {
     if (!documentPrintRef.current) return;
+    if (buildPhotosPayload(photoSlots, extraPhotos).length === 0) {
+      setDbNotification({
+        type: 'error',
+        message: 'Upload at least 1 inspection photo first before downloading the A4 Site Photos PDF.'
+      });
+      return;
+    }
     try {
       setGeneratingPdf(true);
       const cleanName = tplConsumerName.trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
@@ -1364,6 +1446,12 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       d.metadata?.documentType === 'SITE_PHOTOS_REPORT' ||
       d.originalFilename?.toLowerCase().includes('site_photo')
   );
+  const hasNonEmptySavedReport =
+    (Boolean(lastSavedAt) && mandatoryUploadedCount > 0) ||
+    savedSitePhotoDocs.some(
+      (d: any) =>
+        d.metadata?.documentType === 'SITE_PHOTOS_REPORT' && (d.metadata?.photosCount ?? 0) > 0
+    );
 
   return (
     <div className="min-h-screen bg-muted/20 pb-16 flex flex-col font-sans">
@@ -1468,7 +1556,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           )}
 
           {/* Saved Dossier & Document Vault Status Bar */}
-          {activeTab === 'photos' && (lastSavedAt || savedSitePhotoDocs.length > 0) && (
+          {activeTab === 'photos' && hasNonEmptySavedReport && (
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
               <div className="flex items-center space-x-3 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center font-bold shrink-0">
@@ -1517,7 +1605,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                   <span>Download PDF</span>
                 </button>
                 <Link
-                  to={`/documents?customerId=${selectedCustomer?._id || selectedCustomer?.id || ''}`}
+                  to={`/documents?customerId=${selectedCustomer?._id || selectedCustomer?.id || ''}${searchParams.get('projectId') ? `&projectId=${searchParams.get('projectId')}` : ''}`}
                   className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center space-x-1.5 transition cursor-pointer"
                   title="Open full Site Documents vault to view all files"
                 >

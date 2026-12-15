@@ -27,7 +27,6 @@ import {
   PaymentAllocationStatus,
   MaterialDispatchStatus,
   NetMeteringStatus,
-  NetMeteringInspectionOutcome,
   SolarTopology,
   DocumentCategory,
   DocumentReviewStatus,
@@ -1025,7 +1024,7 @@ export class ProjectService {
   }
 
   /**
-   * Shared gate validating Stage 6 (DISCOM Net Metering & Meter Sync) prerequisites.
+   * Shared gate validating Stage 6 (Net Metering Document Upload) prerequisites.
    */
   private static async validateNetMeteringPrerequisites(
     project: IProjectDocument,
@@ -1041,29 +1040,41 @@ export class ProjectService {
         status: { $ne: NetMeteringStatus.CANCELLED }
       }).lean();
 
+      const hasUploadedNmaDoc = Boolean(
+        nma?.documents?.some(
+          (d: any) =>
+            d.status &&
+            d.status !== 'REQUIRED' &&
+            d.status !== 'REJECTED' &&
+            d.status !== 'RESUBMISSION_REQUIRED'
+        )
+      );
+
+      let hasVaultNetDoc = false;
+      if (dbConnected) {
+        const custId = (project.customerId as any)?._id || project.customerId;
+        hasVaultNetDoc = Boolean(
+          await DocumentModel.exists({
+            $or: [
+              { projectId: project._id },
+              ...(custId ? [{ customerId: custId }] : [])
+            ],
+            category: DocumentCategory.NET_METERING_DOC,
+            reviewStatus: { $nin: [DocumentReviewStatus.REJECTED, DocumentReviewStatus.RESUBMISSION_REQUIRED] },
+            isArchived: false
+          })
+        );
+      }
+
       if ((needsDiscom || nma) && (dbConnected || (NetMeteringApplication.findOne as any)?.mock)) {
-        if (!nma) {
+        if (nma?.status === NetMeteringStatus.REJECTED) {
           throw AppError.businessRule(
-            `Cannot advance to ${targetLabel}: Net Metering application must be registered and completed for ${project.systemTopology} topology.`
+            `Cannot advance to ${targetLabel}: Net Metering application was rejected and must be re-uploaded.`
           );
         }
-        if (nma.inspectionSchedule?.outcome !== NetMeteringInspectionOutcome.PASSED) {
+        if (!hasUploadedNmaDoc && !hasVaultNetDoc) {
           throw AppError.businessRule(
-            `Cannot advance to ${targetLabel}: DISCOM inspection outcome is '${nma.inspectionSchedule?.outcome || 'PENDING'}' — inspection observations must be resolved and PASSED.`
-          );
-        }
-        if (
-          !nma.meterInstallation?.meterInstalled ||
-          !nma.meterInstallation?.meterNumber ||
-          !nma.meterInstallation?.installationDate
-        ) {
-          throw AppError.businessRule(
-            `Cannot advance to ${targetLabel}: Actual bi-directional net meter installation (meter number and installation date) must be recorded.`
-          );
-        }
-        if (nma.status !== NetMeteringStatus.APPROVED) {
-          throw AppError.businessRule(
-            `Cannot advance to ${targetLabel}: Grid synchronization / DISCOM Net Metering approval is required (current status: '${nma.status}').`
+            `Cannot advance to ${targetLabel}: Net Metering document must be uploaded first.`
           );
         }
       }
@@ -1111,18 +1122,27 @@ export class ProjectService {
       }
 
       if (dbConnected || (DocumentModel.exists as any)?.mock) {
-        // 1. Survey completed & approved (and no uncompleted pending survey)
-        let surveyScope: Record<string, unknown> = { customerId: project.customerId };
-        const orderForSurvey = project.orderId
-          ? await SalesOrder.findById(project.orderId).select('quotationId').lean()
+        // 1. Survey completed & approved (match either customer-linked or lead-linked surveys)
+        const customerObjId = (project.customerId as any)?._id || project.customerId;
+        const surveyConditions: Record<string, unknown>[] = [];
+        if (customerObjId) {
+          surveyConditions.push({ customerId: customerObjId });
+        }
+        const orderRef = (project.orderId as any)?._id || project.orderId;
+        const orderForSurvey = orderRef
+          ? await SalesOrder.findById(orderRef).select('quotationId').lean()
           : null;
-        const quotationRef = project.quotationId || orderForSurvey?.quotationId;
+        const quotationRef = (project.quotationId as any)?._id || project.quotationId || orderForSurvey?.quotationId;
         if (quotationRef) {
           const quote = await Quotation.findById(quotationRef).select('leadId').lean();
           if (quote?.leadId) {
-            surveyScope = { leadId: quote.leadId };
+            surveyConditions.push({ leadId: quote.leadId });
           }
         }
+        const surveyScope: Record<string, unknown> =
+          surveyConditions.length > 1
+            ? { $or: surveyConditions }
+            : surveyConditions[0] || { customerId: customerObjId };
         const completedSurvey = await SiteSurvey.findOne({
           ...surveyScope,
           status: SurveyStatus.COMPLETED

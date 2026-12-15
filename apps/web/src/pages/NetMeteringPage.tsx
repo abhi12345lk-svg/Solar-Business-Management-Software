@@ -1,34 +1,27 @@
 /**
- * Rarebox Solar Business Management Software — Net Metering Register Page
+ * INS Solar Business Management Software — Net Metering Register Page
  *
- * Enterprise register for utility interconnection and net-metering applications:
- * - DISCOM breakdown and consumer connection directory
- * - Status pipelines (DRAFT -> READY_TO_SUBMIT -> SUBMITTED -> INSPECTION_SCHEDULED -> APPROVED)
- * - Bi-directional net meter installation monitoring
- * - Search, pagination, and multi-criteria filters
+ * Clean File Upload Status register synchronized with Project Stage 6 (Net Metering):
+ * - Displays whether Net Metering document has been Uploaded or is Pending Upload per project
+ * - Search, filter (All / Uploaded / Pending Upload), pagination, and direct link to project tab
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Zap,
   Clock,
-  Calendar,
   CheckCircle2,
-  Gauge,
   AlertCircle,
   ExternalLink,
   ChevronLeft,
-  ChevronRight,
-  X,
-  RefreshCw
+  ChevronRight
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import {
   PageHeader,
   KpiStatCard,
   FilterBar,
-  ERP_INPUT_CLASS,
   ERP_SELECT_CLASS
 } from '../components/ui/index.js';
 
@@ -43,29 +36,18 @@ interface NetMeteringRecord {
   customerId: {
     _id: string;
     name: string;
-    phone: string;
+    phone?: string;
   };
   discomName: string;
   division?: string;
-  subdivision?: string;
   consumerNumber: string;
-  sanctionedLoadKw?: number;
-  proposedCapacityKw?: number;
   status: string;
-  inspectionSchedule?: {
-    scheduledDate?: string;
-    outcome?: string;
-    officerName?: string;
-  };
-  meterInstallation?: {
-    meterInstalled?: boolean;
-    meterNumber?: string;
-    installationDate?: string;
-    initialImportReadingKwh?: number;
-    initialExportReadingKwh?: number;
-    testedBy?: string;
-    notes?: string;
-  };
+  documents?: Array<{
+    id?: string;
+    status: string;
+    uploadedAt?: string;
+  }>;
+  updatedAt?: string;
   createdAt: string;
 }
 
@@ -76,54 +58,10 @@ export const NetMeteringPage: React.FC = () => {
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [discomFilter, setDiscomFilter] = useState('');
+  const [uploadFilter, setUploadFilter] = useState<'ALL' | 'UPLOADED' | 'PENDING'>('ALL');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const limit = 15;
-
-  // Bi-directional Meter (BM) Modal State
-  const [selectedAppForMeter, setSelectedAppForMeter] = useState<NetMeteringRecord | null>(null);
-  const [showMeterModal, setShowMeterModal] = useState(false);
-  const [meterForm, setMeterForm] = useState({
-    meterNumber: '',
-    installationDate: new Date().toISOString().split('T')[0],
-    initialImportReadingKwh: 0,
-    initialExportReadingKwh: 0,
-    testedBy: '',
-    notes: ''
-  });
-  const [submittingMeter, setSubmittingMeter] = useState(false);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
-
-  const handleSaveMeterInstallation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedAppForMeter) return;
-    try {
-      setSubmittingMeter(true);
-      setError(null);
-      await apiClient(`/net-metering/${selectedAppForMeter._id}/meter-installation`, {
-        method: 'POST',
-        body: JSON.stringify({
-          meterNumber: meterForm.meterNumber.trim(),
-          installationDate: meterForm.installationDate,
-          initialImportReadingKwh: Number(meterForm.initialImportReadingKwh) || 0,
-          initialExportReadingKwh: Number(meterForm.initialExportReadingKwh) || 0,
-          testedBy: meterForm.testedBy.trim() || undefined,
-          notes: meterForm.notes.trim() || undefined
-        })
-      });
-      setActionSuccess(`Bi-directional Net Meter (BM: ${meterForm.meterNumber.trim()}) successfully recorded!`);
-      setShowMeterModal(false);
-      setSelectedAppForMeter(null);
-      fetchApplications();
-      setTimeout(() => setActionSuccess(null), 5000);
-    } catch (err: any) {
-      alert(err?.response?.data?.error?.message || err?.message || 'Failed to record meter installation.');
-    } finally {
-      setSubmittingMeter(false);
-    }
-  };
 
   const fetchApplications = useCallback(async () => {
     try {
@@ -131,8 +69,6 @@ export const NetMeteringPage: React.FC = () => {
       setError(null);
       let query = `/net-metering?page=${page}&limit=${limit}`;
       if (searchTerm) query += `&search=${encodeURIComponent(searchTerm)}`;
-      if (statusFilter) query += `&status=${encodeURIComponent(statusFilter)}`;
-      if (discomFilter) query += `&discomName=${encodeURIComponent(discomFilter)}`;
 
       const res = await apiClient<any>(query);
       const list = res.applications || res.data?.applications || [];
@@ -140,93 +76,64 @@ export const NetMeteringPage: React.FC = () => {
       setApplications(list);
       setTotal(count);
     } catch (err: any) {
-      setError(err.message || 'Failed to load net metering applications.');
+      setError(err.message || 'Failed to load net metering status.');
     } finally {
       setLoading(false);
     }
-  }, [page, searchTerm, statusFilter, discomFilter]);
+  }, [page, searchTerm]);
 
   useEffect(() => {
     fetchApplications();
   }, [fetchApplications]);
 
-  const getStatusBadge = (status: string) => {
-    const styles: Record<string, string> = {
-      DRAFT: 'bg-slate-100 text-slate-700 border-slate-300',
-      DOCUMENTS_PENDING: 'bg-amber-100 text-amber-800 border-amber-300',
-      READY_TO_SUBMIT: 'bg-blue-100 text-blue-800 border-blue-300',
-      SUBMITTED: 'bg-purple-100 text-purple-800 border-purple-300',
-      UNDER_REVIEW: 'bg-indigo-100 text-indigo-800 border-indigo-300',
-      INSPECTION_SCHEDULED: 'bg-cyan-100 text-cyan-800 border-cyan-300',
-      APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-      REJECTED: 'bg-rose-100 text-rose-800 border-rose-300',
-      CANCELLED: 'bg-gray-100 text-gray-700 border-gray-300'
-    };
-    return (
-      <span
-        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${styles[status] || styles.DRAFT}`}
-      >
-        {status.replace(/_/g, ' ')}
-      </span>
-    );
-  };
+  const getUploadedCount = (app: NetMeteringRecord) =>
+    (app.documents || []).filter(
+      d => d.status && d.status !== 'REQUIRED' && d.status !== 'REJECTED'
+    ).length;
 
-  // Metrics summary
-  const pendingDocsCount = applications.filter(
-    a => a.status === 'DOCUMENTS_PENDING' || a.status === 'DRAFT'
-  ).length;
-  const inspectionScheduledCount = applications.filter(
-    a => a.status === 'INSPECTION_SCHEDULED'
-  ).length;
-  const meterInstalledCount = applications.filter(a => a.meterInstallation?.meterInstalled).length;
+  const uploadedCount = useMemo(
+    () => applications.filter(a => getUploadedCount(a) > 0).length,
+    [applications]
+  );
+  const pendingCount = applications.length - uploadedCount;
+
+  const filteredApplications = useMemo(() => {
+    return applications.filter(app => {
+      const hasFiles = getUploadedCount(app) > 0;
+      if (uploadFilter === 'UPLOADED') return hasFiles;
+      if (uploadFilter === 'PENDING') return !hasFiles;
+      return true;
+    });
+  }, [applications, uploadFilter]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Net Metering Applications"
-        subtitle="DISCOM synchronization pipeline, site inspections, and bi-directional meter records"
+        subtitle="Project-wise Net Metering document upload status (Uploaded vs Pending Upload)"
         icon={<Zap className="w-5 h-5" />}
       />
 
-      {actionSuccess && (
-        <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-sm">
-          <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{actionSuccess}</span>
-          </div>
-          <button type="button" onClick={() => setActionSuccess(null)} className="font-bold ml-2 cursor-pointer">
-            ×
-          </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiStatCard
-          label="Total Tracked"
+          label="Total Projects"
           value={total}
-          subtext="Active interconnection filings"
+          subtext="Linked net metering records"
           icon={<Zap className="w-4 h-4 text-solar-500" />}
         />
         <KpiStatCard
-          label="Docs Pending"
-          value={pendingDocsCount}
-          valueClassName="text-amber-600 dark:text-amber-400"
-          subtext="Awaiting consumer bills / SLD"
-          icon={<Clock className="w-4 h-4 text-amber-500" />}
-        />
-        <KpiStatCard
-          label="Inspections Scheduled"
-          value={inspectionScheduledCount}
-          valueClassName="text-cyan-600 dark:text-cyan-400"
-          subtext="Field inspection due"
-          icon={<Calendar className="w-4 h-4 text-cyan-500" />}
-        />
-        <KpiStatCard
-          label="BM Meters Active"
-          value={meterInstalledCount}
+          label="Files Uploaded"
+          value={uploadedCount}
           valueClassName="text-emerald-600 dark:text-emerald-400"
-          subtext="Bi-directional grid synchronized"
-          icon={<Gauge className="w-4 h-4 text-emerald-500" />}
+          subtext="Net metering document received"
+          icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+        />
+        <KpiStatCard
+          label="Pending Upload"
+          value={pendingCount}
+          valueClassName="text-amber-600 dark:text-amber-400"
+          subtext="Awaiting net metering file"
+          icon={<Clock className="w-4 h-4 text-amber-500" />}
         />
       </div>
 
@@ -236,50 +143,29 @@ export const NetMeteringPage: React.FC = () => {
           setSearchTerm(val);
           setPage(1);
         }}
-        searchPlaceholder="Search by consumer #, BP number, BM meter no., or DISCOM..."
-        hasActiveFilters={Boolean(searchTerm || statusFilter || discomFilter)}
+        searchPlaceholder="Search by consumer #, BP number, or application..."
+        hasActiveFilters={Boolean(searchTerm || uploadFilter !== 'ALL')}
         onReset={() => {
           setSearchTerm('');
-          setStatusFilter('');
-          setDiscomFilter('');
+          setUploadFilter('ALL');
           setPage(1);
         }}
         filters={
-          <>
-            <select
-              value={statusFilter}
-              onChange={e => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className={ERP_SELECT_CLASS}
-            >
-              <option value="">All Statuses</option>
-              <option value="DRAFT">Draft</option>
-              <option value="DOCUMENTS_PENDING">Documents Pending</option>
-              <option value="READY_TO_SUBMIT">Ready to Submit</option>
-              <option value="SUBMITTED">Submitted</option>
-              <option value="UNDER_REVIEW">Under Review</option>
-              <option value="INSPECTION_SCHEDULED">Inspection Scheduled</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
-
-            <input
-              type="text"
-              value={discomFilter}
-              onChange={e => {
-                setDiscomFilter(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Filter DISCOM"
-              className={`${ERP_INPUT_CLASS} !w-36`}
-            />
-          </>
+          <select
+            value={uploadFilter}
+            onChange={e => {
+              setUploadFilter(e.target.value as 'ALL' | 'UPLOADED' | 'PENDING');
+              setPage(1);
+            }}
+            className={ERP_SELECT_CLASS}
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="UPLOADED">Uploaded</option>
+            <option value="PENDING">Pending Upload</option>
+          </select>
         }
       />
 
-      {/* Error state */}
       {error && (
         <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -287,19 +173,18 @@ export const NetMeteringPage: React.FC = () => {
         </div>
       )}
 
-      {/* Table */}
       <div className="bg-card border rounded-xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-muted-foreground text-xs flex items-center justify-center space-x-2">
             <Clock className="w-5 h-5 animate-spin text-solar-500" />
-            <span>Loading applications...</span>
+            <span>Loading net metering records...</span>
           </div>
-        ) : applications.length === 0 ? (
+        ) : filteredApplications.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <Zap className="w-8 h-8 text-muted-foreground/40 mx-auto" />
-            <p className="text-sm font-semibold text-foreground">No applications found</p>
+            <p className="text-sm font-semibold text-foreground">No net metering records found</p>
             <p className="text-xs text-muted-foreground">
-              Try adjusting your search criteria or status filter.
+              Upload a Net Metering file inside any Project (Stage 6) to track its status here.
             </p>
           </div>
         ) : (
@@ -308,81 +193,90 @@ export const NetMeteringPage: React.FC = () => {
               <thead className="bg-muted/50 border-b text-muted-foreground font-semibold">
                 <tr>
                   <th className="py-3 px-4">Application #</th>
-                  <th className="py-3 px-4">Project & Customer</th>
-                  <th className="py-3 px-4">DISCOM & Division</th>
+                  <th className="py-3 px-4">Project &amp; Customer</th>
                   <th className="py-3 px-4">Consumer / BP #</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">File Upload</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">File Upload Status</th>
+                  <th className="py-3 px-4">Last Updated</th>
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {applications.map(app => (
-                  <tr key={app._id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
-                      {app.applicationNumber}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-foreground">
-                        {app.projectId?.name || app.projectId?.projectCode || 'Project'}
-                      </div>
-                      <span className="text-muted-foreground text-[11px]">
-                        {app.customerId?.name || 'Customer'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-medium text-foreground">{app.discomName}</div>
-                      <span className="text-muted-foreground text-[11px]">
-                        {app.division || 'Standard Circle'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
-                      {app.consumerNumber}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">{getStatusBadge(app.status)}</td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      {(() => {
-                        const docs = (app as any).documents || [];
-                        const uploaded = docs.filter((d: any) => d.status && d.status !== 'REQUIRED').length;
-                        if (docs.length === 0 || uploaded === 0) {
-                          return (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                              Pending Upload
-                            </span>
-                          );
-                        }
-                        return (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            Uploaded ({uploaded}/{docs.length})
+                {filteredApplications.map(app => {
+                  const uploadedFiles = getUploadedCount(app);
+                  const latestUploadDate =
+                    app.documents
+                      ?.filter(d => d.uploadedAt)
+                      .sort(
+                        (a, b) =>
+                          new Date(b.uploadedAt!).getTime() - new Date(a.uploadedAt!).getTime()
+                      )[0]?.uploadedAt ||
+                    app.updatedAt ||
+                    app.createdAt;
+
+                  return (
+                    <tr key={app._id} className="hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
+                        {app.applicationNumber}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-foreground">
+                          {app.projectId?.name || app.projectId?.projectCode || 'Project'}
+                        </div>
+                        <span className="text-muted-foreground text-[11px]">
+                          {app.customerId?.name || 'Customer'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-mono font-semibold text-foreground whitespace-nowrap">
+                        {app.consumerNumber}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        {uploadedFiles > 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Uploaded ({uploadedFiles})
                           </span>
-                        );
-                      })()}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      {app.projectId?._id && (
-                        <Link
-                          to={`/projects/${app.projectId._id}`}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs border transition-colors whitespace-nowrap"
-                          title="Open EPC Project"
-                        >
-                          <span>Open Project</span>
-                          <ExternalLink className="w-3 h-3 text-solar-500" />
-                        </Link>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                            <Clock className="w-3 h-3" />
+                            Pending Upload
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-[11px] text-muted-foreground whitespace-nowrap">
+                        {latestUploadDate
+                          ? new Date(latestUploadDate).toLocaleString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })
+                          : '—'}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {app.projectId?._id && (
+                          <Link
+                            to={`/projects/${app.projectId._id}?tab=net-metering`}
+                            className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground font-semibold text-xs border transition-colors whitespace-nowrap"
+                          >
+                            <span>Open Net Metering</span>
+                            <ExternalLink className="w-3 h-3 text-solar-500" />
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
-        {/* Pagination */}
         {total > limit && (
           <div className="p-4 border-t flex items-center justify-between text-xs text-muted-foreground">
             <span>
               Showing {(page - 1) * limit + 1} to {Math.min(page * limit, total)} of {total}{' '}
-              applications
+              records
             </span>
             <div className="flex items-center space-x-1">
               <button
@@ -404,170 +298,6 @@ export const NetMeteringPage: React.FC = () => {
           </div>
         )}
       </div>
-
-      {/* Record / Update Bi-directional Net Meter (BM) Modal */}
-      {showMeterModal && selectedAppForMeter && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-          <div className="bg-card border rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-5 border-b">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-600">
-                  <Gauge className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-foreground">
-                    Record Bi-directional Meter (BM Number)
-                  </h3>
-                  <p className="text-[11px] text-muted-foreground">
-                    Consumer / BP: <strong className="font-mono text-foreground">{selectedAppForMeter.consumerNumber}</strong> • {selectedAppForMeter.discomName}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowMeterModal(false);
-                  setSelectedAppForMeter(null);
-                }}
-                className="text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 bg-muted/40 border-b text-[11px] text-muted-foreground space-y-1">
-              <div className="flex items-center text-foreground font-semibold">
-                <Zap className="w-3.5 h-3.5 text-solar-500 mr-1 shrink-0" />
-                <span>DISCOM Net-Metering Synchronization</span>
-              </div>
-              <p>
-                Bi-directional Net Meter (BM) is physically installed by DISCOM / utility line staff after solar plant installation is completed and field inspection passes. It records bidirectional grid power flow (Import &amp; Export kWh).
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveMeterInstallation} className="p-5 space-y-4 text-xs overflow-y-auto">
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground block">
-                  BM Number (Bi-directional / Net Meter Serial No.) <span className="text-destructive">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={meterForm.meterNumber}
-                  onChange={e => setMeterForm({ ...meterForm, meterNumber: e.target.value })}
-                  placeholder="e.g. L&T-BM-981240 or SECURE-BM-0198"
-                  className="w-full px-3 py-2 bg-background border rounded-lg font-mono font-bold text-foreground focus:ring-2 focus:ring-solar-500"
-                />
-                <span className="text-[10px] text-muted-foreground">
-                  Unique barcode or serial number stamped on newly installed physical net meter.
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground block">
-                  Meter Installation Date <span className="text-destructive">*</span>
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={meterForm.installationDate}
-                  onChange={e => setMeterForm({ ...meterForm, installationDate: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border rounded-lg text-foreground focus:ring-2 focus:ring-solar-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground block">
-                    Initial Import Reading (kWh)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={meterForm.initialImportReadingKwh}
-                    onChange={e =>
-                      setMeterForm({
-                        ...meterForm,
-                        initialImportReadingKwh: Number(e.target.value)
-                      })
-                    }
-                    className="w-full px-3 py-2 bg-background border rounded-lg font-mono text-foreground focus:ring-2 focus:ring-solar-500"
-                  />
-                  <span className="text-[10px] text-muted-foreground">Power drawn from grid at start</span>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground block">
-                    Initial Export Reading (kWh)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={meterForm.initialExportReadingKwh}
-                    onChange={e =>
-                      setMeterForm({
-                        ...meterForm,
-                        initialExportReadingKwh: Number(e.target.value)
-                      })
-                    }
-                    className="w-full px-3 py-2 bg-background border rounded-lg font-mono text-foreground focus:ring-2 focus:ring-solar-500"
-                  />
-                  <span className="text-[10px] text-muted-foreground">Solar power sent to grid (0.0)</span>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground block">
-                  DISCOM Testing Officer / Commissioning Engineer
-                </label>
-                <input
-                  type="text"
-                  value={meterForm.testedBy}
-                  onChange={e => setMeterForm({ ...meterForm, testedBy: e.target.value })}
-                  placeholder="e.g. Assistant Engineer (DISCOM)"
-                  className="w-full px-3 py-2 bg-background border rounded-lg text-foreground focus:ring-2 focus:ring-solar-500"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground block">
-                  Commissioning Remarks &amp; Meter Seal Details
-                </label>
-                <textarea
-                  rows={2}
-                  value={meterForm.notes}
-                  onChange={e => setMeterForm({ ...meterForm, notes: e.target.value })}
-                  placeholder="e.g. Polycarbonate meter seal #771239 applied by DISCOM AE."
-                  className="w-full px-3 py-2 bg-background border rounded-lg text-foreground focus:ring-2 focus:ring-solar-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMeterModal(false);
-                    setSelectedAppForMeter(null);
-                  }}
-                  className="px-4 py-2 border rounded-xl text-foreground hover:bg-muted font-medium cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingMeter}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  {submittingMeter ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
-                  <span>{submittingMeter ? 'Saving BM Meter...' : 'Save BM Meter Record'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

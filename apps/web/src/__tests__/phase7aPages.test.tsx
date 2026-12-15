@@ -205,10 +205,9 @@ describe('Phase 7A Frontend: Net Metering & Subsidy Tracking', () => {
     await waitFor(() => {
       expect(screen.getByText('Net Metering Applications')).toBeInTheDocument();
       expect(screen.getByText(/NMA-2026-00001/)).toBeInTheDocument();
-      expect(screen.getByText(/Tata Power Delhi Distribution/)).toBeInTheDocument();
       expect(screen.getByText(/TPDDL-99882233/)).toBeInTheDocument();
-      expect(screen.getByText('BM Meters Active')).toBeInTheDocument();
-      expect(screen.getByText(/Pending Upload|Uploaded/i)).toBeInTheDocument();
+      expect(screen.getByText('Files Uploaded')).toBeInTheDocument();
+      expect(screen.getAllByText(/Pending Upload|Uploaded/i).length).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -232,9 +231,9 @@ describe('Phase 7A Frontend: Net Metering & Subsidy Tracking', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Government Subsidy & DBT Registry/i)).toBeInTheDocument();
-      expect(screen.getByText(/MNRE-SANC-2026-7788/)).toBeInTheDocument();
+      expect(screen.getByText(/Government Subsidy Status/i)).toBeInTheDocument();
       expect(screen.getByText(/PMSG-DEL-2026-8812/)).toBeInTheDocument();
+      expect(screen.getAllByText(/Submitted/i).length).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -288,8 +287,8 @@ describe('Phase 7A Frontend: Net Metering & Subsidy Tracking', () => {
     await waitFor(() => {
       expect(screen.getByText('NMA-2026-00001')).toBeInTheDocument();
       expect(screen.getByText('Tata Power Delhi Distribution Limited')).toBeInTheDocument();
-      expect(screen.getAllByText(/MTR-BI-88331/).length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('Latest Electricity Bill')).toBeInTheDocument();
+      expect(screen.getAllByText(/Uploaded/i).length).toBeGreaterThanOrEqual(1);
     });
   });
 

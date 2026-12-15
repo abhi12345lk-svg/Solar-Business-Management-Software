@@ -22,6 +22,24 @@ import {
   Receipt
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import { CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
+
+function getLinkedProjectStageLabel(proj: any): { step: number; label: string; text: string } {
+  if (proj?.status === 'COMPLETED') {
+    return { step: 8, label: 'Completed', text: 'Stage 8/8: Completed' };
+  }
+  const floorByStage: Record<string, number> = {
+    STAGE_1_DESIGN_APPROVAL: 1,
+    STAGE_2_MATERIAL_DISPATCH: 3,
+    STAGE_3_SITE_INSTALLATION: 4,
+    STAGE_4_NET_METER_SYNC: 6,
+    STAGE_5_HANDOVER_COMMISSIONING: 8
+  };
+  const floor = floorByStage[proj?.currentStage] || 1;
+  const step = Math.min(8, Math.max(floor, proj?.workflowStep || 1));
+  const label = CANONICAL_SOLAR_WORKFLOW[step - 1]?.label || proj?.currentStage || 'Active';
+  return { step, label, text: `Stage ${step}/8: ${label}` };
+}
 
 interface OrderDetail {
   _id: string;
@@ -583,7 +601,9 @@ export const OrderDetailPage: React.FC = () => {
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>EPC Project {linkedProject.projectCode} active execution me hai. Material dispatch &amp; Net Metering tracker enabled.</span>
+                      <span>
+                        EPC Project {linkedProject.projectCode} ({getLinkedProjectStageLabel(linkedProject).text}) active execution me hai.
+                      </span>
                     </div>
                     <Link
                       to={`/projects/${linkedProject._id || linkedProject.id}`}
@@ -1118,7 +1138,7 @@ export const OrderDetailPage: React.FC = () => {
                 </div>
                 {linkedProject ? (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                    {linkedProject.currentStage || 'ACTIVE'}
+                    {getLinkedProjectStageLabel(linkedProject).text}
                   </span>
                 ) : (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-muted text-muted-foreground border border-border">

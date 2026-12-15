@@ -19,6 +19,7 @@ import {
   Plus
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
+import { CANONICAL_SOLAR_WORKFLOW } from '@ins-solar/shared';
 import {
   PageHeader,
   FilterBar,
@@ -34,6 +35,16 @@ interface OrderItem {
   reservationStatus: string;
   systemCapacityKwp: number;
   netTotalPaise: number;
+  allocatedAmountPaise?: number;
+  paymentPercent?: number;
+  paymentStatus?: 'PAID' | 'PARTIALLY_PAID' | 'UNPAID';
+  linkedProject?: {
+    _id: string;
+    projectCode: string;
+    currentStage: string;
+    workflowStep?: number;
+    status: string;
+  } | null;
   customerId?: {
     _id: string;
     legalName: string;
@@ -44,6 +55,24 @@ interface OrderItem {
     lastName: string;
   };
   createdAt: string;
+}
+
+function getOrderProjectStageText(proj?: OrderItem['linkedProject']): string | null {
+  if (!proj) return null;
+  if (proj.status === 'COMPLETED') {
+    return `${proj.projectCode} · 8/8 Completed`;
+  }
+  const stageFloorMap: Record<string, number> = {
+    STAGE_1_DESIGN_APPROVAL: 1,
+    STAGE_2_MATERIAL_DISPATCH: 3,
+    STAGE_3_SITE_INSTALLATION: 4,
+    STAGE_4_NET_METER_SYNC: 6,
+    STAGE_5_HANDOVER_COMMISSIONING: 8
+  };
+  const floor = stageFloorMap[proj.currentStage] || 1;
+  const step = Math.min(8, Math.max(floor, proj.workflowStep || 1));
+  const label = CANONICAL_SOLAR_WORKFLOW[step - 1]?.label || proj.currentStage;
+  return `${proj.projectCode} · Stage ${step}/8: ${label}`;
 }
 
 export const OrdersPage: React.FC = () => {
@@ -333,7 +362,22 @@ export const OrdersPage: React.FC = () => {
                         </p>
                       )}
                     </div>
-                    <div className="shrink-0">{getStatusBadge(order.status)}</div>
+                    <div className="shrink-0 flex flex-col items-end gap-1">
+                      {getStatusBadge(order.status)}
+                      {order.paymentStatus && (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            order.paymentStatus === 'PAID'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                              : order.paymentStatus === 'PARTIALLY_PAID'
+                                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                                : 'bg-muted text-muted-foreground border-border'
+                          }`}
+                        >
+                          {order.paymentPercent ?? 0}% Paid
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs bg-muted/30 p-2.5 rounded-lg border">
@@ -355,9 +399,19 @@ export const OrdersPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Stock:</span>
-                    <div>{getReservationBadge(order.reservationStatus)}</div>
+                  <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+                    <span className="text-muted-foreground">EPC / Stock:</span>
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      {order.linkedProject && (
+                        <Link
+                          to={`/projects/${order.linkedProject._id}`}
+                          className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20"
+                        >
+                          {getOrderProjectStageText(order.linkedProject)}
+                        </Link>
+                      )}
+                      {getReservationBadge(order.reservationStatus)}
+                    </div>
                   </div>
 
                   <div className="pt-2 flex items-center justify-between border-t border-border/50 text-xs gap-2">
@@ -391,8 +445,8 @@ export const OrdersPage: React.FC = () => {
                     <th className="px-6 py-3">Customer</th>
                     <th className="px-6 py-3">Capacity</th>
                     <th className="px-6 py-3 text-right">Net Agreed Total</th>
-                    <th className="px-6 py-3">Order Status</th>
-                    <th className="px-6 py-3">Stock Allocation</th>
+                    <th className="px-6 py-3">Order &amp; Payment</th>
+                    <th className="px-6 py-3">EPC Stage / Stock</th>
                     <th className="px-6 py-3">Date</th>
                     <th className="px-6 py-3 text-right">Action</th>
                   </tr>
@@ -425,8 +479,41 @@ export const OrdersPage: React.FC = () => {
                       <td className="px-6 py-4 text-right font-mono font-bold text-foreground whitespace-nowrap">
                         ₹{(order.netTotalPaise / 100).toLocaleString('en-IN')}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(order.status)}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{getReservationBadge(order.reservationStatus)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex flex-col items-start gap-1">
+                          {getStatusBadge(order.status)}
+                          {order.paymentStatus && (
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                order.paymentStatus === 'PAID'
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                  : order.paymentStatus === 'PARTIALLY_PAID'
+                                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                                    : 'bg-muted text-muted-foreground border-border'
+                              }`}
+                            >
+                              {order.paymentStatus === 'PAID'
+                                ? '100% Paid'
+                                : order.paymentStatus === 'PARTIALLY_PAID'
+                                  ? `${order.paymentPercent ?? 0}% Paid · Partial`
+                                  : 'Unpaid'}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex flex-col items-start gap-1">
+                          {order.linkedProject && (
+                            <Link
+                              to={`/projects/${order.linkedProject._id}`}
+                              className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20"
+                            >
+                              {getOrderProjectStageText(order.linkedProject)}
+                            </Link>
+                          )}
+                          {getReservationBadge(order.reservationStatus)}
+                        </div>
+                      </td>
                       <td className="px-6 py-4 text-xs text-muted-foreground whitespace-nowrap">
                         {new Date(order.orderDate || order.createdAt).toLocaleDateString('en-IN', {
                           day: '2-digit',

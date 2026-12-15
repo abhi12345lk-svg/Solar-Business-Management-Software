@@ -2055,6 +2055,7 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="space-y-4">
           <NetMeteringTab
             projectId={project._id}
+            customerId={(project.customerId as any)?._id || (project.customerId as any)?.id || (typeof project.customerId === 'string' ? project.customerId : undefined)}
             isTerminal={isTerminal || activeWorkflowStep > 6}
             defaultConsumerNumber={(project.customerId as any)?.bpNumber || (project.customerId as any)?.consumerNumber || ''}
             defaultCapacityKwp={project.systemCapacityKwp}
