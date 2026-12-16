@@ -908,13 +908,13 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
 
                   <div>
                     <label className="block text-[11px] font-bold text-foreground mb-1">
-                      Father's / Husband's / Guardian's Name
+                      Father Name
                     </label>
                     <input
                       type="text"
                       value={tplParentage}
                       onChange={e => setTplParentage(e.target.value)}
-                      placeholder="e.g. S/O LATE HARIKISHAN JAISWAL"
+                      placeholder="e.g. Ramesh Kumar Thakur"
                       className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground"
                     />
                   </div>
@@ -2550,7 +2550,14 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                           <div className="space-y-2 text-justify mb-4">
                             <p className="font-bold text-xs uppercase tracking-wider text-center">Between</p>
                             <p className="pl-4 border-l-2 border-slate-400">
-                              <strong>{tplConsumerNumber}</strong> Name of Consumer having address <strong>{tplConsumerName}</strong>, at <strong>{tplParentage}</strong> <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong> (hereinafter referred to as <strong>first Party i.e./consumer/ purchaser/owner of system</strong>).
+                              <strong>{tplConsumerName}</strong>
+                              {tplParentage ? (
+                                <>
+                                  , S/o <strong>{tplParentage}</strong>
+                                </>
+                              ) : null}{' '}
+                              (Consumer No: <strong>{tplConsumerNumber}</strong>), having address at{' '}
+                              <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong> (hereinafter referred to as <strong>first Party i.e./consumer/ purchaser/owner of system</strong>).
                             </p>
                             <p className="text-center font-bold text-xs uppercase tracking-wider my-0.5">And</p>
                             <p className="pl-4 border-l-2 border-slate-400">
