@@ -1096,6 +1096,7 @@ export const CustomersPage: React.FC = () => {
                 <tr className="bg-muted/40 border-b border-border text-muted-foreground font-semibold">
                   <th className="py-3 px-4">Customer ID</th>
                   <th className="py-3 px-4">{isInstaller ? 'Site / Customer' : 'Customer Name & Type'}</th>
+                  {!isInstaller && <th className="py-3 px-4 text-center">Document Vault</th>}
                   <th className="py-3 px-4">Contact Details</th>
                   <th className="py-3 px-4">Installation Site</th>
                   {isInstaller ? (
@@ -1104,10 +1105,7 @@ export const CustomersPage: React.FC = () => {
                       <th className="py-3 px-4 text-center">Action</th>
                     </>
                   ) : (
-                    <>
-                      <th className="py-3 px-4 text-center">Document Vault</th>
-                      <th className="py-3 px-4 text-center">Status</th>
-                    </>
+                    <th className="py-3 px-4 text-center">Status</th>
                   )}
                 </tr>
               </thead>
@@ -1132,13 +1130,9 @@ export const CustomersPage: React.FC = () => {
                     >
                       {/* Customer Code */}
                       <td className="py-3 px-4 font-mono font-bold text-foreground whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCustomer(customer)}
-                          className="hover:underline text-solar-600 text-left font-mono font-bold cursor-pointer"
-                        >
+                        <span className="text-solar-600 font-mono font-bold">
                           {customer.customerCode}
-                        </button>
+                        </span>
                         <div className="text-[10px] text-muted-foreground font-sans">
                           {new Date(customer.createdAt).toLocaleDateString()}
                         </div>
@@ -1151,16 +1145,12 @@ export const CustomersPage: React.FC = () => {
                             {initial}
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedCustomer(customer)}
-                                  className="font-bold text-foreground hover:text-solar-600 text-left flex items-center space-x-1.5 transition cursor-pointer"
-                            >
+                            <div className="font-bold text-foreground flex items-center space-x-1.5">
                               <span>{customer.name}</span>
                               {isCommercial && (
                                 <Building2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                               )}
-                            </button>
+                            </div>
                             {customer.companyName && (
                               <div className="text-[11px] text-muted-foreground font-medium">
                                 {customer.companyName}
@@ -1172,6 +1162,26 @@ export const CustomersPage: React.FC = () => {
                           </div>
                         </div>
                       </td>
+
+                      {/* Document Vault Column (Placed upfront for quick document uploads) */}
+                      {!isInstaller && (
+                        <td className="py-3 px-4 text-center whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => openCustomerVault(customer)}
+                            className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm cursor-pointer group/btn ${
+                              (customer.documentCount || 0) > 0
+                                ? 'bg-blue-500/10 text-blue-700 border-blue-500/30 hover:bg-blue-500/20 dark:text-blue-400'
+                                : 'bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground'
+                            }`}
+                            title={`Open ${customer.name}'s Document Vault`}
+                          >
+                            <FolderLock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover/btn:scale-110 transition-transform" />
+                            <span>Vault ({(customer.documentCount || 0)})</span>
+                            <span className="text-[10px] opacity-75 font-normal ml-0.5">+ Upload</span>
+                          </button>
+                        </td>
+                      )}
 
                       {/* Contact */}
                       <td className="py-3 px-4">
@@ -1266,24 +1276,6 @@ export const CustomersPage: React.FC = () => {
                         </>
                       ) : (
                         <>
-                          {/* Document Vault Column */}
-                          <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => openCustomerVault(customer)}
-                              className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition shadow-sm cursor-pointer group/btn ${
-                                (customer.documentCount || 0) > 0
-                                  ? 'bg-blue-500/10 text-blue-700 border-blue-500/30 hover:bg-blue-500/20 dark:text-blue-400'
-                                  : 'bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground'
-                              }`}
-                              title={`Open ${customer.name}'s Document Vault`}
-                            >
-                              <FolderLock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover/btn:scale-110 transition-transform" />
-                              <span>Vault ({(customer.documentCount || 0)})</span>
-                              <span className="text-[10px] opacity-75 font-normal ml-0.5">+ Upload</span>
-                            </button>
-                          </td>
-
                           {/* Clean Single Status Toggle Switch */}
                           <td className="py-3 px-4 text-center whitespace-nowrap">
                             <button

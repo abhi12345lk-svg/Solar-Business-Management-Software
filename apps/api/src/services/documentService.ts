@@ -126,7 +126,7 @@ export class DocumentService {
       category: input.category,
       accessClassification:
         input.accessClassification || DocumentAccessClassification.INTERNAL_ONLY,
-      reviewStatus: DocumentReviewStatus.PENDING_REVIEW,
+      reviewStatus: DocumentReviewStatus.ACCEPTED,
       storageKey,
       storageStatus,
       mimeType: input.mimeType,
@@ -313,7 +313,7 @@ export class DocumentService {
       safeDisplayName: input.safeDisplayName?.trim() || previousDoc.safeDisplayName,
       category: previousDoc.category,
       accessClassification: previousDoc.accessClassification,
-      reviewStatus: DocumentReviewStatus.PENDING_REVIEW,
+      reviewStatus: DocumentReviewStatus.ACCEPTED,
       storageKey,
       storageStatus:
         config.STORAGE_PROVIDER === 's3'

@@ -575,10 +575,14 @@ export const DocumentsPage: React.FC = () => {
 
   // Stats Counters
   const totalCount = documents.length;
-  const pendingCount = documents.filter(d => d.reviewStatus === 'PENDING_REVIEW').length;
-  const acceptedCount = documents.filter(d => d.reviewStatus === 'ACCEPTED').length;
-  const rejectedCount = documents.filter(
-    d => d.reviewStatus === 'REJECTED' || d.reviewStatus === 'RESUBMISSION_REQUIRED'
+  const uploadedCount = documents.filter(
+    d => d.reviewStatus === 'ACCEPTED' || d.reviewStatus === 'PENDING_REVIEW'
+  ).length;
+  const kycCount = documents.filter(d =>
+    ['ELECTRICITY_BILL', 'AADHAAR', 'PAN', 'PROPERTY_TAX', 'BANK_PASSBOOK'].includes(d.category)
+  ).length;
+  const siteDocsCount = documents.filter(d =>
+    ['SITE_PHOTO', 'INSTALLATION_PROOF', 'JCR', 'COMMISSIONING_REPORT', 'NET_METERING'].includes(d.category)
   ).length;
 
   return (
@@ -881,60 +885,56 @@ export const DocumentsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Pending Review */}
+          {/* Uploaded & Active */}
           <div
-            onClick={() => setReviewFilter(reviewFilter === 'PENDING_REVIEW' ? '' : 'PENDING_REVIEW')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
-              reviewFilter === 'PENDING_REVIEW'
-                ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/5'
-                : 'border-border hover:border-amber-300'
-            }`}
-            title="Click to filter Pending Review"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-black text-amber-600">{pendingCount}</div>
-              <div className="text-xs font-semibold text-amber-700 dark:text-amber-400 truncate">Pending Review / QA</div>
-            </div>
-          </div>
-
-          {/* Accepted & Verified */}
-          <div
-            onClick={() => setReviewFilter(reviewFilter === 'ACCEPTED' ? '' : 'ACCEPTED')}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
-              reviewFilter === 'ACCEPTED'
-                ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-500/5'
-                : 'border-border hover:border-emerald-300'
-            }`}
-            title="Click to filter Accepted & Verified"
+            onClick={() => setCategoryFilter('')}
+            className="p-3.5 sm:p-4 rounded-xl border border-border hover:border-emerald-300 bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition"
+            title="All uploaded documents are immediately active"
           >
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-black text-emerald-600">{acceptedCount}</div>
-              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">Accepted &amp; Verified</div>
+              <div className="text-xl sm:text-2xl font-black text-emerald-600">{uploadedCount}</div>
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">Uploaded &amp; Active</div>
             </div>
           </div>
 
-          {/* Rejected / Resubmission Required */}
+          {/* Customer KYC & Bills */}
           <div
-            onClick={() => setReviewFilter(reviewFilter === 'REJECTED' ? '' : 'REJECTED')}
+            onClick={() => setCategoryFilter(categoryFilter === 'ELECTRICITY_BILL' ? '' : 'ELECTRICITY_BILL')}
             className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
-              reviewFilter === 'REJECTED'
-                ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-500/5'
-                : 'border-border hover:border-rose-300'
+              categoryFilter === 'ELECTRICITY_BILL'
+                ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/5'
+                : 'border-border hover:border-amber-300'
             }`}
-            title="Click to filter Rejected Documents"
+            title="Click to filter Electricity Bills"
           >
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
-              <XCircle className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-black text-rose-600">{rejectedCount}</div>
-              <div className="text-xs font-semibold text-rose-700 dark:text-rose-400 truncate">Rejected / Resubmit</div>
+              <div className="text-xl sm:text-2xl font-black text-amber-600">{kycCount}</div>
+              <div className="text-xs font-semibold text-amber-700 dark:text-amber-400 truncate">Customer KYC &amp; Bills</div>
+            </div>
+          </div>
+
+          {/* Site & Project Docs */}
+          <div
+            onClick={() => setCategoryFilter(categoryFilter === 'SITE_PHOTO' ? '' : 'SITE_PHOTO')}
+            className={`p-3.5 sm:p-4 rounded-xl border bg-card shadow-sm flex items-center gap-3.5 cursor-pointer transition ${
+              categoryFilter === 'SITE_PHOTO'
+                ? 'border-sky-500 ring-2 ring-sky-500/20 bg-sky-500/5'
+                : 'border-border hover:border-sky-300'
+            }`}
+            title="Click to filter Site Photos"
+          >
+            <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xl sm:text-2xl font-black text-sky-600">{siteDocsCount}</div>
+              <div className="text-xs font-semibold text-sky-700 dark:text-sky-400 truncate">Site &amp; Project Docs</div>
             </div>
           </div>
         </div>
@@ -1022,37 +1022,23 @@ export const DocumentsPage: React.FC = () => {
             )}
           </div>
 
-          {/* Review Status Filter & Reset (Non-Installer Only) */}
-          {!isInstaller && (
+          {/* Reset Filters (Non-Installer Only) */}
+          {!isInstaller && (search || customerFilter || categoryFilter) && (
             <div className="lg:col-span-2 flex items-center gap-1.5">
-              <select
-                value={reviewFilter}
-                onChange={e => setReviewFilter(e.target.value)}
-                className="w-full border border-border rounded-lg px-2.5 py-1.5 text-xs bg-background text-foreground focus:ring-2 focus:ring-solar-500 focus:outline-none cursor-pointer font-medium"
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setCustomerFilter('');
+                  setCategoryFilter('');
+                  setReviewFilter('');
+                  setSearchParams({});
+                }}
+                className="px-3 py-1.5 text-xs text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-300 rounded-lg font-bold transition shrink-0 cursor-pointer"
+                title="Reset Filters"
               >
-                <option value="">All Statuses</option>
-                <option value="PENDING_REVIEW">⏳ Pending Review</option>
-                <option value="ACCEPTED">✅ Accepted</option>
-                <option value="REJECTED">❌ Rejected</option>
-                <option value="RESUBMISSION_REQUIRED">🔄 Resubmission</option>
-              </select>
-
-              {(search || customerFilter || categoryFilter || reviewFilter) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch('');
-                    setCustomerFilter('');
-                    setCategoryFilter('');
-                    setReviewFilter('');
-                    setSearchParams({});
-                  }}
-                  className="px-2 py-1.5 text-xs text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-300 rounded-lg font-bold transition shrink-0 cursor-pointer"
-                  title="Reset Filters"
-                >
-                  ✕
-                </button>
-              )}
+                ✕ Clear Filters
+              </button>
             </div>
           )}
         </div>
@@ -1130,8 +1116,9 @@ export const DocumentsPage: React.FC = () => {
               <tbody className="divide-y divide-border/60">
                 {documents.map(doc => {
                   const meta = getCategoryMeta(doc.category);
-                  const isPending = doc.reviewStatus === 'PENDING_REVIEW';
-                  const isAccepted = doc.reviewStatus === 'ACCEPTED';
+                  const isPending = false;
+                  const isAccepted =
+                    doc.reviewStatus === 'ACCEPTED' || doc.reviewStatus === 'PENDING_REVIEW';
                   const isRejected = doc.reviewStatus === 'REJECTED';
                   const isResubmission = doc.reviewStatus === 'RESUBMISSION_REQUIRED';
 
@@ -1454,29 +1441,7 @@ export const DocumentsPage: React.FC = () => {
                             <Download className="w-3.5 h-3.5" />
                           </button>
 
-                          {/* 3. Review Action (QA / Management only; Hidden for Field Installer) */}
-                          {!isInstaller && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedDoc(doc);
-                                setNextReviewStatus('ACCEPTED');
-                                setReviewNotes('');
-                                setRejectionReason('');
-                                setFormError(null);
-                                setReviewModalOpen(true);
-                              }}
-                              className={`inline-flex items-center space-x-1 px-2 py-1 text-xs font-semibold rounded-lg transition cursor-pointer border shrink-0 ${
-                                isPending
-                                  ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
-                                  : 'bg-muted/60 text-muted-foreground border-border hover:text-foreground hover:bg-muted'
-                              }`}
-                              title={isPending ? 'Pending QA Review - Click to Review' : 'Update Review Decision'}
-                            >
-                              <FileCheck2 className={`w-3.5 h-3.5 ${isPending ? 'text-amber-600' : 'text-muted-foreground'}`} />
-                              <span>Review</span>
-                            </button>
-                          )}
+                          {/* Review button removed: documents auto-complete upon upload */}
 
                           {/* 4. Delete Action */}
                           <button
