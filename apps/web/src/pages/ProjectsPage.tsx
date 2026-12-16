@@ -1254,7 +1254,42 @@ export function ProjectsPage() {
                 <select
                   required
                   value={formData.customerId}
-                  onChange={e => setFormData({ ...formData, customerId: e.target.value })}
+                  onChange={async e => {
+                    const cid = e.target.value;
+                    const cust = customersList.find(c => (c.id || c._id) === cid);
+                    const addr = cust?.installationAddress || cust?.billingAddress || cust?.siteAddress || {};
+                    const cap = cust?.proposedCapacityKw || formData.systemCapacityKwp || '';
+                    const custName = cust?.name || cust?.legalName || '';
+                    setFormData(prev => ({
+                      ...prev,
+                      customerId: cid,
+                      name: prev.name || (custName ? `${cap ? `${cap}kW ` : ''}Rooftop Solar System - ${custName}` : prev.name),
+                      systemCapacityKwp: prev.systemCapacityKwp || (cap ? String(cap) : prev.systemCapacityKwp),
+                      addressLine1: addr.addressLine1 || addr.street || prev.addressLine1,
+                      city: addr.city || prev.city,
+                      state: addr.state || prev.state,
+                      postalCode: addr.postalCode || addr.pincode || addr.pinCode || prev.postalCode
+                    }));
+                    if (cid) {
+                      try {
+                        const res = await apiClient<any>(`/surveys?customerId=${cid}&limit=5`);
+                        const list = Array.isArray(res) ? res : res?.data || res?.surveys || [];
+                        const srv = list.find((s: any) => s.proposedCapacityKw) || list[0];
+                        if (srv?.proposedCapacityKw) {
+                          setFormData(prev => ({
+                            ...prev,
+                            systemCapacityKwp: String(srv.proposedCapacityKw),
+                            name:
+                              prev.name && !prev.name.startsWith('Rooftop Solar System')
+                                ? prev.name
+                                : `${srv.proposedCapacityKw}kW Rooftop Solar System${custName ? ` - ${custName}` : ''}`
+                          }));
+                        }
+                      } catch {
+                        // ignore
+                      }
+                    }
+                  }}
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs"
                 >
                   <option value="">-- Select Customer --</option>

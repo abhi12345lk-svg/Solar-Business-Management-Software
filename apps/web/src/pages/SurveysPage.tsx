@@ -599,14 +599,8 @@ export const SurveysPage: React.FC = () => {
                         : srv.leadId;
                     return (
                       <tr key={srv.id} className="hover:bg-muted/40 transition-colors">
-                        <td className="py-3 px-3 font-mono font-bold">
-                          <button
-                            type="button"
-                            onClick={() => setActiveSurvey(srv)}
-                            className="text-solar-600 hover:text-solar-700 hover:underline cursor-pointer text-left"
-                          >
-                            {srv.surveyNumber}
-                          </button>
+                        <td className="py-3 px-3 font-mono font-bold text-foreground">
+                          {srv.surveyNumber}
                         </td>
                         <td className="py-3 px-3 font-medium text-foreground whitespace-nowrap">
                           {leadIdStr ? (
@@ -670,14 +664,6 @@ export const SurveysPage: React.FC = () => {
                                 </span>
                               )}
                             </button>
-                            <Link
-                              to={`/quotations?leadId=${(srv as any).leadId?._id || srv.leadId || ''}&customerId=${(srv as any).customerId?._id || (srv as any).customerId || ''}&capacity=${srv.proposedCapacityKw || 5}&action=new`}
-                              className="inline-flex items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-md border border-emerald-500/30 transition cursor-pointer"
-                              title="Proceed to Quotation Proposal"
-                            >
-                              <FileText className="w-3.5 h-3.5 mr-1" />
-                              <span>Quotation →</span>
-                            </Link>
                             <button
                               type="button"
                               onClick={async () => {
@@ -760,12 +746,25 @@ export const SurveysPage: React.FC = () => {
                             setCustomerId(cid);
                             setLeadId('');
                             const cust = availableCustomers.find(c => (c._id || c.id) === cid);
-                            if (cust?.siteAddress || cust?.address) {
-                              const addr = cust.siteAddress || cust.address;
-                              if (addr.addressLine1) setAddressLine1(addr.addressLine1);
+                            if (cust) {
+                              const addr =
+                                cust.installationAddress ||
+                                cust.billingAddress ||
+                                cust.siteAddress ||
+                                cust.address ||
+                                {};
+                              if (addr.addressLine1 || addr.street) setAddressLine1(addr.addressLine1 || addr.street);
                               if (addr.city) setCity(addr.city);
                               if (addr.state) setState(addr.state);
-                              if (addr.postalCode) setPostalCode(addr.postalCode);
+                              const pin = addr.postalCode || addr.pincode || addr.pinCode;
+                              if (pin) setPostalCode(pin);
+
+                              const linkedLead = cust.leadId
+                                ? availableLeads.find(l => l.id === cust.leadId)
+                                : undefined;
+                              const cap = cust.proposedCapacityKw ?? cust.estimatedCapacityKw ?? linkedLead?.estimatedCapacityKw;
+                              if (cap) setProposedCapacityKw(String(cap));
+                              if (cust.sanctionedLoadKw) setSanctionedLoadKw(String(cust.sanctionedLoadKw));
                             }
                           } else if (val.startsWith('LEAD:')) {
                             setCustomerId('');
@@ -1230,84 +1229,12 @@ export const SurveysPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 8-Photo Checklist */}
-              <div className="p-3.5 rounded-xl border bg-muted/20 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-foreground">
-                    Required Survey Photos Checklist
-                  </span>
-                  <span className="text-[11px] font-semibold text-muted-foreground">
-                    {
-                      [
-                        'ROOFTOP_STRUCTURE',
-                        'SHADOW_OBSTRUCTION',
-                        'INVERTER_WALL',
-                        'CABLE_ROUTING',
-                        'ELECTRICAL_PANEL',
-                        'METER_POINT',
-                        'EARTHING_POINT',
-                        'DOCUMENT_EVIDENCE'
-                      ].filter(cat => {
-                        const aliases: Record<string, string[]> = {
-                          ROOFTOP_STRUCTURE: ['ROOFTOP_STRUCTURE', 'ROOF'],
-                          INVERTER_WALL: ['INVERTER_WALL', 'INVERTER_LOCATION'],
-                          METER_POINT: ['METER_POINT', 'METER'],
-                          EARTHING_POINT: ['EARTHING_POINT', 'EARTHING'],
-                          DOCUMENT_EVIDENCE: ['DOCUMENT_EVIDENCE', 'DOCUMENT']
-                        };
-                        const valid = aliases[cat] || [cat];
-                        return activeSurvey.photos.some((p: any) => valid.includes(p.category));
-                      }).length
-                    }
-                    /8 Uploaded
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    { key: 'ROOFTOP_STRUCTURE', label: 'Rooftop & Structure' },
-                    { key: 'SHADOW_OBSTRUCTION', label: 'Obstacle & Shadow' },
-                    { key: 'INVERTER_WALL', label: 'Inverter & ACDB/DCDB' },
-                    { key: 'CABLE_ROUTING', label: 'Cable Routing' },
-                    { key: 'ELECTRICAL_PANEL', label: 'Distribution Board' },
-                    { key: 'METER_POINT', label: 'Energy Meter' },
-                    { key: 'EARTHING_POINT', label: 'Earthing Pit' },
-                    { key: 'DOCUMENT_EVIDENCE', label: 'Electricity Bill / Doc' }
-                  ].map(item => {
-                    const aliases: Record<string, string[]> = {
-                      ROOFTOP_STRUCTURE: ['ROOFTOP_STRUCTURE', 'ROOF'],
-                      INVERTER_WALL: ['INVERTER_WALL', 'INVERTER_LOCATION'],
-                      METER_POINT: ['METER_POINT', 'METER'],
-                      EARTHING_POINT: ['EARTHING_POINT', 'EARTHING'],
-                      DOCUMENT_EVIDENCE: ['DOCUMENT_EVIDENCE', 'DOCUMENT']
-                    };
-                    const validCats = aliases[item.key] || [item.key];
-                    const uploaded = activeSurvey.photos.some((p: any) => validCats.includes(p.category));
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => setPhotoCategory(item.key as any)}
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
-                          uploaded
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800'
-                            : 'bg-background text-muted-foreground border-border hover:border-solar-400'
-                        }`}
-                        title={uploaded ? 'Uploaded (click to select category)' : 'Pending (click to select for upload)'}
-                      >
-                        <span>{uploaded ? '✓' : '○'}</span>
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Evidence Photos Subdocuments */}
               <div className="space-y-3">
                 <h3 className="text-sm font-bold text-foreground flex items-center justify-between">
                   <span className="flex items-center space-x-1.5">
                     <Camera className="w-4 h-4 text-solar-500" />
-                    <span>Site Photos & Document Evidence ({activeSurvey.photos.length})</span>
+                    <span>Site Photos & Documents ({activeSurvey.photos.length})</span>
                   </span>
                   {activeSurvey.photos.length > 0 && (
                     <span className="text-[11px] text-muted-foreground font-normal">
@@ -1593,13 +1520,6 @@ export const SurveysPage: React.FC = () => {
               >
                 Close
               </button>
-              <Link
-                to={`/quotations?leadId=${(activeSurvey as any).leadId?._id || activeSurvey.leadId || ''}&customerId=${(activeSurvey as any).customerId?._id || (activeSurvey as any).customerId || ''}&capacity=${activeSurvey.proposedCapacityKw || 5}&action=new`}
-                className="px-3 py-2 bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold rounded-lg shadow-sm transition inline-flex items-center space-x-1.5 cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Create Quotation Proposal →</span>
-              </Link>
             </div>
           </div>
         </div>

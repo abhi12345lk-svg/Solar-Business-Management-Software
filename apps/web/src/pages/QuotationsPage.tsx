@@ -86,13 +86,50 @@ export const QuotationsPage: React.FC = () => {
   const [inverterQty, setInverterQty] = useState('1');
   const [inverterRateRs, setInverterRateRs] = useState('65000');
 
+  const [catalogProducts, setCatalogProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    apiClient<any>('/catalog/products?isActive=true&limit=100')
+      .then(res => {
+        const list = Array.isArray(res) ? res : res?.data || res?.products || [];
+        setCatalogProducts(list);
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     const cap = parseFloat(capacityKwp);
     if (!isNaN(cap) && cap > 0) {
       setPanelQty(String(Math.max(1, Math.round((cap * 1000) / 585))));
-      setInverterDesc(`${Math.ceil(cap)}kW On-Grid Solar Inverter`);
+      const targetKw = Math.ceil(cap);
+      const sysLabel = topology === 'OFF_GRID' ? 'Off-Grid' : topology === 'HYBRID' ? 'Hybrid' : 'On-Grid';
+
+      const panelProd = catalogProducts.find(
+        p => /panel|module/i.test(p.category || '') || /panel|module/i.test(p.name || '')
+      );
+      if (panelProd?.name) {
+        setPanelDesc(panelProd.name);
+      }
+
+      const invProd =
+        catalogProducts.find(
+          p =>
+            (/inverter/i.test(p.category || '') || /inverter/i.test(p.name || '')) &&
+            new RegExp(`${targetKw}\\s*kW`, 'i').test(p.name || '') &&
+            new RegExp(sysLabel, 'i').test(p.name || '')
+        ) ||
+        catalogProducts.find(
+          p =>
+            (/inverter/i.test(p.category || '') || /inverter/i.test(p.name || '')) &&
+            new RegExp(`${targetKw}\\s*kW`, 'i').test(p.name || '')
+        ) ||
+        catalogProducts.find(
+          p => /inverter/i.test(p.category || '') || /inverter/i.test(p.name || '')
+        );
+
+      setInverterDesc(invProd?.name || `${targetKw}kW ${sysLabel} Solar Inverter`);
     }
-  }, [capacityKwp]);
+  }, [capacityKwp, topology, catalogProducts]);
   const [additionalDiscountRs, setAdditionalDiscountRs] = useState('0');
   const [totalProjectCostRs, setTotalProjectCostRs] = useState('');
   const [validDays, setValidDays] = useState('15');
@@ -280,23 +317,35 @@ export const QuotationsPage: React.FC = () => {
     }
   };
 
-  const handleCustomerChange = (selectedCustId: string) => {
+  const handleCustomerChange = async (selectedCustId: string) => {
     setCustomerId(selectedCustId);
-    if (!selectedCustId || leadId) return;
+    if (!selectedCustId) return;
 
     const matchedCust = availableCustomers.find(c => (c._id || c.id) === selectedCustId);
-    if (!matchedCust) return;
-
     const matchedLead = availableLeads.find(
       l =>
         l.convertedCustomerId === selectedCustId ||
         l.customerId === selectedCustId ||
-        (l.prospectPhone &&
-          matchedCust.primaryPhone &&
-          l.prospectPhone === matchedCust.primaryPhone)
+        (matchedCust?.primaryPhone && l.prospectPhone === matchedCust.primaryPhone)
     );
-    if (matchedLead) {
+    if (matchedLead && !leadId) {
       setLeadId(matchedLead.id || matchedLead._id);
+    }
+
+    const immediateCap = matchedCust?.proposedCapacityKw || matchedLead?.estimatedCapacityKw;
+    if (immediateCap) {
+      handleCapacityChange(String(immediateCap));
+    }
+
+    try {
+      const res = await apiClient<any>(`/surveys?customerId=${selectedCustId}&limit=5`);
+      const list = Array.isArray(res) ? res : res?.data || res?.surveys || [];
+      const latestSurvey = list.find((s: any) => s.proposedCapacityKw) || list[0];
+      if (latestSurvey?.proposedCapacityKw) {
+        handleCapacityChange(String(latestSurvey.proposedCapacityKw));
+      }
+    } catch {
+      // Fallback to immediateCap already applied
     }
   };
 
@@ -1143,7 +1192,24 @@ export const QuotationsPage: React.FC = () => {
                       type="number"
                       min="0"
                       value={totalProjectCostRs}
-                      onChange={e => setTotalProjectCostRs(e.target.value)}
+                      onChange={e => {
+                        const val = e.target.value;
+                        setTotalProjectCostRs(val);
+                        const tot = Math.round(Number(val));
+                        if (tot > 0) {
+                          const basic = Math.round(tot / 1.089);
+                          const pQty = Math.max(1, Number(panelQty || 1));
+                          const iQty = Math.max(1, Number(inverterQty || 1));
+                          const basePRate = Number(panelRateRs || 0) > 0 ? Number(panelRateRs) : 14500;
+                          const baseIRate = Number(inverterRateRs || 0) > 0 ? Number(inverterRateRs) : 65000;
+                          const currentSub = pQty * basePRate + iQty * baseIRate;
+                          if (currentSub > 0) {
+                            const ratio = basic / currentSub;
+                            setPanelRateRs(String(Math.max(0, Math.round(basePRate * ratio))));
+                            setInverterRateRs(String(Math.max(0, Math.round(baseIRate * ratio))));
+                          }
+                        }
+                      }}
                       placeholder="e.g. 2500000"
                       className="w-36 px-2.5 py-1 text-xs bg-background border border-input rounded-md font-bold font-mono"
                     />

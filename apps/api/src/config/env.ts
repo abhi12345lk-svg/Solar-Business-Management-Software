@@ -30,7 +30,7 @@ const EnvSchema = z
       .optional()
       .transform(val => (val === undefined ? undefined : val === 'true')),
     COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
-    STORAGE_PROVIDER: z.enum(['simulated', 's3']).default('simulated'),
+    STORAGE_PROVIDER: z.enum(['simulated', 's3', 'cloudinary']).default('simulated'),
     TRUST_PROXY: z
       .string()
       .optional()
