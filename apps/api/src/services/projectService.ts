@@ -1404,6 +1404,17 @@ export class ProjectService {
     }
 
     const dbConnected = mongoose.connection.readyState === 1;
+    if (step >= 2 && dbConnected) {
+      const stage1DocsCount = await DocumentModel.countDocuments({
+        $or: [{ projectId: project._id }, { customerId: project.customerId }],
+        isArchived: { $ne: true }
+      });
+      if (stage1DocsCount === 0) {
+        throw AppError.businessRule(
+          'Stage 1 (Design & Approval) incomplete: Please upload at least 1 KYC, Electricity Bill, or Site Design document before moving to Stage 2 (1st Payment).'
+        );
+      }
+    }
     if (step >= 5) {
       await this.validateSiteInstallationPrerequisites(
         project,

@@ -341,15 +341,27 @@ export function ProjectsPage() {
     setFormData(prev => ({ ...prev, orderId }));
     const selectedOrder = ordersList.find(o => o._id === orderId);
     if (selectedOrder) {
+      const cid = selectedOrder.customerId?._id || selectedOrder.customerId || '';
+      const cust = customersList.find(c => (c.id || c._id) === cid);
+      const addr =
+        selectedOrder.siteAddress ||
+        cust?.installationAddress ||
+        cust?.billingAddress ||
+        cust?.siteAddress ||
+        {};
       setFormData(prev => ({
         ...prev,
         orderId,
-        customerId: selectedOrder.customerId?._id || selectedOrder.customerId || prev.customerId,
+        customerId: cid || prev.customerId,
         systemCapacityKwp: selectedOrder.systemCapacityKwp
           ? String(selectedOrder.systemCapacityKwp)
           : prev.systemCapacityKwp,
         systemTopology: selectedOrder.systemTopology || prev.systemTopology,
-        name: prev.name || `Solar Installation - ${selectedOrder.orderNumber}`
+        name: prev.name || `Solar Installation - ${selectedOrder.orderNumber}`,
+        addressLine1: addr.addressLine1 || addr.street || prev.addressLine1,
+        city: addr.city || prev.city,
+        state: addr.state || prev.state,
+        postalCode: addr.postalCode || addr.pincode || addr.pinCode || prev.postalCode
       }));
     }
   };
@@ -1196,7 +1208,7 @@ export function ProjectsPage() {
               <div>
                 <h3 className="font-bold text-foreground text-lg">Create New Project</h3>
                 <p className="text-xs text-muted-foreground">
-                  Initialize a new installation project with 5 standard milestone planning templates.
+                  Initialize a new installation project with 8-stage solar EPC workflow.
                 </p>
               </div>
               <button

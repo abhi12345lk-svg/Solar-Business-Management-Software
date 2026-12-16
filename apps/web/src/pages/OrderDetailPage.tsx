@@ -548,30 +548,28 @@ export const OrderDetailPage: React.FC = () => {
 
             {/* Smart Action Guidance Prompt */}
             {order.status !== 'CANCELLED' && (() => {
-              const advReqPaise = receivables?.advanceRequiredPaise ?? Math.round(order.netTotalPaise * 0.70);
-              const m1AmountRupees = Math.round(advReqPaise / 100);
-
               return (
                 <div className="pt-2 border-t border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-secondary/30 -mx-4 -mb-4 sm:-mx-5 sm:-mb-5 p-3 sm:px-5 rounded-b-2xl">
-                  {!(receivables?.advanceCleared ?? isAdvancePaid) ? (
+                  {order.status === 'CONFIRMED' || isProjectLaunched ? (
                     <>
                       <div className="flex items-center gap-2.5">
-                        <div className="w-2.5 h-2.5 rounded-full bg-solar-500 animate-pulse shrink-0" />
+                        <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                         <div className="text-xs">
-                          <span className="font-bold text-foreground block">Next Recommended Step (Accounts):</span>
+                          <span className="font-bold text-foreground block">Next Step (EPC Project Execution):</span>
                           <span className="text-muted-foreground text-[11px]">
-                            {isAdvancePaid
-                              ? `Partial Advance Received: ₹${Math.round((receivables?.advancePaidPaise ?? receivables?.advanceReceivedPaise ?? 0) / 100).toLocaleString('en-IN')} of ₹${m1AmountRupees.toLocaleString('en-IN')} (Remaining ₹${Math.max(0, m1AmountRupees - Math.round((receivables?.advancePaidPaise ?? receivables?.advanceReceivedPaise ?? 0) / 100)).toLocaleString('en-IN')} needed for 70% Dispatch Gate).`
-                              : `Awaiting Advance Payment (70%, ₹${m1AmountRupees.toLocaleString('en-IN')}) in Accounts & Finance before Material Dispatch.`}
+                            Order confirmed. Continue 8-stage execution (Design, 1st Payment, Dispatch, Installation, Net Metering &amp; Handover) in Project.
                           </span>
                         </div>
                       </div>
                       <Link
-                        to={`/payments?customerId=${order.customerId?._id || (order.customerId as any)?.id || ''}&orderId=${order._id || (order as any).id || ''}`}
-                        className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
+                        to={
+                          (order as any).projectId?._id || (order as any).projectId
+                            ? `/projects/${(order as any).projectId?._id || (order as any).projectId}`
+                            : '/projects'
+                        }
+                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>View in Accounts →</span>
+                        <span>Go to Project →</span>
                       </Link>
                     </>
                 ) : !isProjectLaunched ? (

@@ -1504,7 +1504,29 @@ export const PaymentsPage: React.FC = () => {
                         placeholder="e.g. 30000"
                         value={recordForm.amountRupees}
                         onChange={e => {
-                          setRecordForm(prev => ({ ...prev, amountRupees: e.target.value }));
+                          const val = e.target.value;
+                          const amt = Number(val || 0);
+                          const pct =
+                            effectiveContractRupees > 0
+                              ? Math.min(100, Math.round(((projectedPaid - enteredAmount + amt) / effectiveContractRupees) * 100))
+                              : 0;
+                          const autoNote =
+                            amt > 0
+                              ? pct >= 100
+                                ? `Final Handover Payment (100% — ${formatINR(amt * 100)}) - Full settlement`
+                                : `Advance Payment (${pct}% — ${formatINR(amt * 100)}) - Order milestone receipt`
+                              : '';
+                          setRecordForm(prev => ({
+                            ...prev,
+                            amountRupees: val,
+                            notes:
+                              !prev.notes ||
+                              prev.notes.startsWith('Stage ') ||
+                              prev.notes.startsWith('Advance Payment') ||
+                              prev.notes.startsWith('Final Handover')
+                                ? autoNote
+                                : prev.notes
+                          }));
                           setSelectedMilestoneStage('CUSTOM');
                         }}
                         className="w-full px-3 py-2 border rounded-xl bg-background font-mono font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500"
