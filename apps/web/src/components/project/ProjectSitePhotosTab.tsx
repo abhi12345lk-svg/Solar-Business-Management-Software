@@ -269,7 +269,12 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
             </div>
             <div>
               <span className="text-muted-foreground block text-[11px]">Inspection Status</span>
-              <span className="font-semibold text-foreground uppercase">{installation.status || 'ASSIGNED'}</span>
+              <span className="font-semibold text-foreground uppercase">
+                {sitePhotos.length > 0 &&
+                (!installation.status || installation.status === 'PENDING' || installation.status === 'ASSIGNED')
+                  ? 'UPLOADED / READY'
+                  : installation.status || 'ASSIGNED'}
+              </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-[11px]">Assigned Installer</span>

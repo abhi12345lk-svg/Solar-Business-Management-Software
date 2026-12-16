@@ -428,23 +428,12 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({
             </p>
             {report.outstandingReceivablesPaise > 0 && (
               customerId && orderId ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const roundedPaise = Math.round(report.outstandingReceivablesPaise);
-                    const rupees = roundedPaise / 100;
-                    setPaymentAmount(
-                      roundedPaise % 100 === 0
-                        ? String(rupees)
-                        : rupees.toFixed(2)
-                    );
-                    setPaymentError(null);
-                    setPaymentModalOpen(true);
-                  }}
+                <a
+                  href={`/payments?customerId=${customerId}&orderId=${orderId}`}
                   className="inline-flex items-center mt-1 px-2.5 py-1 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
                 >
-                  Complete Payment →
-                </button>
+                  Record Payment →
+                </a>
               ) : (
                 <a
                   href="/payments"
@@ -1067,10 +1056,10 @@ export const ProjectCostingTab: React.FC<ProjectCostingTabProps> = ({
                   onChange={e => setPaymentMethod(e.target.value)}
                   className="w-full rounded-lg border bg-background px-3 py-2 text-foreground"
                 >
-                  <option value="UPI">UPI</option>
-                  <option value="BANK_TRANSFER">Bank Transfer / NEFT / IMPS</option>
+                  <option value="HDFC_BANK">HDFC Bank</option>
+                  <option value="INDUSIND_BANK">IndusInd Bank</option>
                   <option value="CASH">Cash</option>
-                  <option value="CHEQUE">Cheque</option>
+                  <option value="OTHER">Other</option>
                 </select>
               </div>
               <div>

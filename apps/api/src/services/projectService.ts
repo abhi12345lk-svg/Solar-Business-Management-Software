@@ -784,10 +784,10 @@ export class ProjectService {
       const dbConnected = mongoose.connection.readyState === 1;
       if (dbConnected || (DocumentModel.findOne as any)?.mock) {
         const jcrDoc = await DocumentModel.findOne({
-          projectId: project._id,
+          $or: [{ projectId: project._id }, { customerId: project.customerId }],
           category: DocumentCategory.COMMISSIONING_REPORT,
-          reviewStatus: DocumentReviewStatus.ACCEPTED,
-          isArchived: false
+          reviewStatus: { $in: [DocumentReviewStatus.ACCEPTED, DocumentReviewStatus.PENDING_REVIEW] },
+          isArchived: { $ne: true }
         }).lean();
 
         if (!jcrDoc) {

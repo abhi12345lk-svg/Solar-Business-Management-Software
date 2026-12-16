@@ -652,7 +652,17 @@ export const PaymentsPage: React.FC = () => {
         const items = res?.items || res?.data?.items || (Array.isArray(res) ? res : []);
         const valid = items.filter((o: any) => o.status !== 'CANCELLED');
         setAllocateOrders(valid);
-        if (valid.length > 0) setAllocateOrderId(valid[0]._id);
+        if (valid.length > 0) {
+          const firstOrd = valid[0];
+          setAllocateOrderId(firstOrd._id);
+          const ordNet = Number(firstOrd.netTotalPaise || 0);
+          const ordPaid = Number(firstOrd.totalPaidPaise ?? firstOrd.allocatedAmountPaise ?? 0);
+          const ordRem = Math.max(0, ordNet - ordPaid);
+          const unalloc = Number(p.unallocatedAmountPaise || 0);
+          if (ordNet > 0 && ordRem > 0 && ordRem < unalloc) {
+            setAllocateAmountRupees((ordRem / 100).toFixed(2));
+          }
+        }
       } catch {
         setAllocateOrders([]);
       }
@@ -1091,7 +1101,7 @@ export const PaymentsPage: React.FC = () => {
                           )}
 
                           {/* Allocate verified unallocated amount to Sales Order */}
-                          {canAllocatePayment && isVerified && (payment.unallocatedAmountPaise || 0) > 0 && (
+                          {canAllocatePayment && isVerified && (payment.unallocatedAmountPaise || 0) >= 100 && (
                             <button
                               onClick={() => handleOpenAllocateModal(payment)}
                               className="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer"
@@ -1498,7 +1508,7 @@ export const PaymentsPage: React.FC = () => {
                       <input
                         type="number"
                         step="0.01"
-                        min="1"
+                        min="0.01"
                         max={remainingBalanceRupees}
                         required
                         placeholder="e.g. 30000"
@@ -2299,7 +2309,7 @@ export const PaymentsPage: React.FC = () => {
                 <input
                   type="number"
                   step="0.01"
-                  min="1"
+                  min="0.01"
                   required
                   value={allocateAmountRupees}
                   onChange={e => setAllocateAmountRupees(e.target.value)}

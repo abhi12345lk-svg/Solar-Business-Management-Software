@@ -2715,7 +2715,12 @@ export const ProjectDetailPage: React.FC = () => {
                   {employeesList.length === 0 ? (
                     <p className="text-xs text-muted-foreground p-1">No employee records loaded.</p>
                   ) : (
-                    employeesList.map((emp: any) => {
+                    employeesList
+                      .filter((emp: any) => {
+                        const role = String(emp.userId?.role || emp.role || emp.designation || '').toUpperCase();
+                        return !role.includes('SALES') && !role.includes('ACCOUNT') && !role.includes('CUSTOMER');
+                      })
+                      .map((emp: any) => {
                       const u = emp.userId || emp;
                       const uId = String(u._id || u.id || emp._id || emp.id || '');
                       const name = u.firstName ? `${u.firstName} ${u.lastName || ''}` : emp.fullName || 'Employee';
