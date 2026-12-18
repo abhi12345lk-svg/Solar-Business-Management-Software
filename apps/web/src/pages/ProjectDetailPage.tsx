@@ -371,7 +371,11 @@ export const ProjectDetailPage: React.FC = () => {
 
   const handleOpenAssignTeamModal = async () => {
     setAssignError(null);
-    setAssignPmId((project?.projectManagerId as any)?._id || '');
+    const defaultAdmin = employeesList.find((e: any) => /ADMIN/i.test(e.userId?.role || e.role || ''));
+    const defaultPmId = defaultAdmin
+      ? String(defaultAdmin.userId?._id || defaultAdmin.userId?.id || defaultAdmin._id || defaultAdmin.id || '')
+      : '';
+    setAssignPmId((project?.projectManagerId as any)?._id || defaultPmId);
     setAssignTeamIds((project?.teamMemberIds || []).map((m: any) => m._id || m));
     setEditPriority(project?.priority || 'MEDIUM');
     setEditTargetDate(

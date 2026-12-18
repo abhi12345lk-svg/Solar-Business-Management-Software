@@ -30,7 +30,6 @@ import {
   SolarTopology,
   DocumentCategory,
   DocumentReviewStatus,
-  ApplicationDocumentType,
   InstallationStatus,
   SurveyStatus,
   StockMovementType,
@@ -1161,27 +1160,7 @@ export class ProjectService {
 
         // 2. Solar PV Design module removed — sizing is handled directly in Quotation/Order BOM
 
-        // 3. Single Line Diagram (SLD) / Engineering drawing document verified
-        const hasEngineeringSldDoc = await DocumentModel.exists({
-          customerId: project.customerId,
-          category: DocumentCategory.ENGINEERING_DRAWING,
-          reviewStatus: { $nin: [DocumentReviewStatus.REJECTED, DocumentReviewStatus.RESUBMISSION_REQUIRED] },
-          isArchived: false
-        });
-        const hasNetMeteringSld = await NetMeteringApplication.exists({
-          projectId: project._id,
-          documents: {
-            $elemMatch: {
-              documentType: ApplicationDocumentType.SOLAR_SLD,
-              status: { $nin: ['REQUIRED', 'REJECTED', 'EXPIRED', 'RESUBMISSION_REQUIRED'] }
-            }
-          }
-        });
-        if (!hasEngineeringSldDoc && !hasNetMeteringSld) {
-          throw AppError.businessRule(
-            'Cannot advance to Stage 3 (Material Dispatch): Engineering Single Line Diagram (SLD) document must be uploaded and not rejected.'
-          );
-        }
+        // 3. SLD / Engineering Drawing is optional per user workflow
 
         // 4. Approved BOM / confirmed Sales Order exists
         if (!project.orderId) {
