@@ -166,7 +166,7 @@ export class QuotationService {
       subtotalPaise > 0 ? Number(((totalDiscountPaise / subtotalPaise) * 100).toFixed(2)) : 0;
 
     const overallTaxablePaise = computedLineItems.reduce((s, li) => s + li.taxableAmountPaise, 0);
-    const netTotalPaise = overallTaxablePaise + totalTaxAmountPaise;
+    const netTotalPaise = Math.round((overallTaxablePaise + totalTaxAmountPaise) / 100) * 100;
 
     return {
       lineItems: computedLineItems,
