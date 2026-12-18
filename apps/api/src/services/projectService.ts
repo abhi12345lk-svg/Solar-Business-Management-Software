@@ -1208,7 +1208,7 @@ export class ProjectService {
         ]);
         const allocatedPaise = allocAgg[0]?.total || 0;
         const requiredAdvancePaise = PaymentService.preDispatchMinimumPaise(order);
-        if (allocatedPaise < requiredAdvancePaise) {
+        if (allocatedPaise + 100 < requiredAdvancePaise) {
           const shortfallPaise = requiredAdvancePaise - allocatedPaise;
           throw AppError.businessRule(
             `Cannot advance to Material Dispatch: contract pre-dispatch payment of ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')} is required. Allocated so far: ₹${(allocatedPaise / 100).toLocaleString('en-IN')} (shortfall ₹${(shortfallPaise / 100).toLocaleString('en-IN')}).`
@@ -1432,6 +1432,9 @@ export class ProjectService {
     }
 
     project.workflowStep = step;
+    if (project.status === ProjectStatus.PLANNING && step >= 2) {
+      project.status = ProjectStatus.IN_PROGRESS;
+    }
     if (step >= 2) {
       const engMilestone = (project.milestones || []).find((m: any) =>
         /engineering|structural design/i.test(m.name || '')

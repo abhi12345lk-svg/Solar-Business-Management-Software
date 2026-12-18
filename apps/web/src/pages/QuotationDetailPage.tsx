@@ -324,8 +324,9 @@ export const QuotationDetailPage: React.FC = () => {
           notes: 'Proposal formally accepted and signed via workstation.'
         })
       });
-      setActionMessage('Quotation accepted successfully.');
+      setActionMessage('Quotation accepted successfully. Confirm Sales Order below.');
       fetchQuotation();
+      setShowConvertModal(true);
     } catch (err: any) {
       setActionError(err.message || 'Customer acceptance failed.');
     } finally {
@@ -578,7 +579,7 @@ export const QuotationDetailPage: React.FC = () => {
                 className="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
-                <span>Accept Proposal ✓</span>
+                <span>Accept &amp; Create Order →</span>
               </button>
             </>
           )}

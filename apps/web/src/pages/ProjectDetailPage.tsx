@@ -1480,8 +1480,7 @@ export const ProjectDetailPage: React.FC = () => {
                   { category: 'ELECTRICITY_BILL', label: 'Electricity Bill' },
                   { category: 'AADHAAR_CARD', label: 'Aadhaar Card' },
                   { category: 'PAN_CARD', label: 'PAN Card' },
-                  { category: 'SITE_PHOTOS', label: 'Site & Roof Photos' },
-                  { category: 'ENGINEERING_DRAWING', label: 'SLD / Design Drawing' }
+                  { category: 'SITE_PHOTOS', label: 'Site & Roof Photos' }
                 ].map((req) => {
                   const matching = stage1Docs.filter(
                     (d) =>
@@ -1503,11 +1502,39 @@ export const ProjectDetailPage: React.FC = () => {
                           : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800'
                       }`}
                     >
-                      {req.label}: {isAccepted ? '✓ Verified' : isPending ? '⏳ Pending Review' : 'Missing'}
+                      {req.label}: {isAccepted ? '✓ Available' : isPending ? '⏳ Under Review' : 'Pending Upload'}
                     </span>
                   );
                 })}
               </div>
+              {stage1Docs.length > 0 && (
+                <div className="mt-3 pt-2.5 border-t border-border/40">
+                  <span className="text-[10px] font-semibold uppercase text-muted-foreground block mb-1.5">
+                    Synced Documents &amp; Photos ({stage1Docs.length}) — Upload Once, Reused Everywhere
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {stage1Docs.slice(0, 6).map((doc: any) => (
+                      <div
+                        key={doc._id || doc.id}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-muted/30 border border-border/60 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-foreground truncate">{doc.title || doc.fileName}</div>
+                          <div className="text-[10px] text-muted-foreground truncate">
+                            {doc.category?.replace(/_/g, ' ')} · {doc.projectId ? 'Project' : doc.leadId ? 'Survey/Lead' : 'Customer Vault'}
+                          </div>
+                        </div>
+                        <Link
+                          to={`/documents?customerId=${(project.customerId as any)?._id || project.customerId || ''}&projectId=${id}`}
+                          className="text-solar-600 hover:underline font-semibold shrink-0"
+                        >
+                          View
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

@@ -30,6 +30,7 @@ import { AuditService } from './auditService.js';
 import { AppError } from '../errors/AppError.js';
 import { UserContext } from './leadService.js';
 import { getStorageAdapter } from './storage/index.js';
+import { DocumentModel } from '../models/DocumentModel.js';
 
 export class SurveyService {
   /**
@@ -570,6 +571,36 @@ export class SurveyService {
     survey.photos.push(...(newPhotos as any));
     survey.updatedBy = uploaderObjectId;
     await survey.save();
+
+    // Sync survey photos into centralized DocumentModel repository (single source of truth)
+    try {
+      for (const p of newPhotos) {
+        if (!p.storageKey) continue;
+        const existing = await DocumentModel.findOne({ storageKey: p.storageKey, isArchived: { $ne: true } }).lean();
+        if (!existing) {
+          const docCount = await DocumentModel.countDocuments();
+          const docNum = `DOC-${new Date().getFullYear()}-${String(docCount + 1).padStart(5, '0')}`;
+          await DocumentModel.create({
+            documentNumber: docNum,
+            title: `Survey Photo (${p.category || 'SITE'}) - ${p.fileName}`,
+            category: 'SITE_PHOTOS',
+            fileName: p.fileName,
+            mimeType: p.mimeType || 'image/jpeg',
+            fileSizeBytes: p.fileSizeBytes || 0,
+            storageKey: p.storageKey,
+            customerId: survey.customerId,
+            leadId: survey.leadId,
+            reviewStatus: 'ACCEPTED',
+            visibility: 'CUSTOMER_VISIBLE',
+            uploadedBy: uploaderObjectId,
+            createdBy: uploaderObjectId,
+            updatedBy: uploaderObjectId
+          });
+        }
+      }
+    } catch {
+      // Non-blocking sync fallback
+    }
 
     await AuditService.recordEvent({
       actorId: user.userId,

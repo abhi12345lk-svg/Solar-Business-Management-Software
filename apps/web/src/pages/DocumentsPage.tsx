@@ -701,8 +701,7 @@ export const DocumentsPage: React.FC = () => {
               { category: 'ELECTRICITY_BILL', label: '1. Electricity Bill' },
               { category: 'AADHAAR_CARD', label: '2. Aadhaar Card (KYC)' },
               { category: 'PAN_CARD', label: '3. PAN Card' },
-              { category: 'SITE_PHOTOS', label: '4. Site & Roof Photos' },
-              { category: 'ENGINEERING_DRAWING', label: '5. SLD / Design Drawing' }
+              { category: 'SITE_PHOTOS', label: '4. Site & Roof Photos' }
             ].map((req) => {
               const matchingDocs = documents.filter(
                 (d) =>

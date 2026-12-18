@@ -112,7 +112,7 @@ export class MaterialDispatchService {
       const minRequiredPaise = PaymentService.preDispatchMinimumPaise(order);
       const allocatedPaise = receivables.allocatedAmountPaise || 0;
 
-      if (allocatedPaise < minRequiredPaise) {
+      if (allocatedPaise + 100 < minRequiredPaise) {
         if (!input.overridePaymentBlock) {
           const shortFallRs = ((minRequiredPaise - allocatedPaise) / 100).toLocaleString('en-IN');
           const advanceRs = (minRequiredPaise / 100).toLocaleString('en-IN');

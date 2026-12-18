@@ -301,8 +301,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
   for (const project of projects) {
     const step = projectExecutionStep(project);
     if (step >= 1 && step <= 8) {
-      const index = step - 1;
-      executionCounts[index] = (executionCounts[index] ?? 0) + 1;
+      for (let i = 0; i < step; i++) {
+        executionCounts[i] = (executionCounts[i] ?? 0) + 1;
+      }
     }
   }
   const inventorySkuCount = new Set(
@@ -354,9 +355,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             <Link to="/leads" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                {openLeads.length}
+                {leads.length}
               </div>
-              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Active Leads</div>
+              <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Total Leads</div>
             </Link>
             <Link to="/leads" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
               <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
