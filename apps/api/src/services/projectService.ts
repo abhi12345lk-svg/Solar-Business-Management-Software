@@ -789,11 +789,7 @@ export class ProjectService {
           isArchived: { $ne: true }
         }).lean();
 
-        if (!jcrDoc) {
-          throw AppError.businessRule(
-            'Cannot complete project handover: Accepted Joint Commissioning Report (JCR) linked to this project is required.'
-          );
-        }
+        // JCR is optional per user workflow
 
         // Verify commissioning generation reading and customer handover sign-off
         const nma =
@@ -838,7 +834,7 @@ export class ProjectService {
           isCommissioned: true,
           commissionedAt: commDate,
           generationReadingKwh: effectiveGenReading,
-          jcrDocumentId: jcrDoc._id,
+          jcrDocumentId: jcrDoc?._id,
           customerHandoverSignedOff: true,
           customerSignOffName:
             input.commissioningDetails?.customerSignOffName?.trim() ||

@@ -37,7 +37,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
 }) => {
   const [installation, setInstallation] = useState<any | null>(null);
   const [vaultPhotos, setVaultPhotos] = useState<any[]>([]);
-  const [jcrDocs, setJcrDocs] = useState<any[]>([]);
+  const [, setJcrDocs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string; category: string } | null>(null);
@@ -104,52 +104,6 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      {/* Step 5 JCR / Commissioning Report Gate */}
-      {(() => {
-        const isAccepted = jcrDocs.some((d: any) => d.reviewStatus === 'ACCEPTED');
-        const isPending = !isAccepted && jcrDocs.length > 0;
-        return (
-          <div className={`border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isAccepted
-              ? 'bg-emerald-50/60 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-              : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-          }`}>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                {isAccepted ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                )}
-                <span>Joint Commissioning Report (JCR / COMMISSIONING_REPORT)</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                  isAccepted
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : isPending
-                    ? 'bg-sky-100 text-sky-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {isAccepted ? '✓ Accepted' : isPending ? '⏳ Pending Review' : 'Missing (Required)'}
-                </span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {isAccepted
-                  ? 'JCR document is verified and accepted. Ready for Net Metering & Final Handover.'
-                  : 'Upload & Accept the Joint Commissioning Report (JCR) in Document Vault before moving to Net Metering.'}
-              </p>
-            </div>
-            <Link
-              to={`/documents?customerId=${customerId}&projectId=${projectId}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-solar-600 hover:bg-solar-700 text-white text-xs font-bold shadow-sm transition-colors shrink-0 self-start sm:self-auto"
-            >
-              <span>{isAccepted ? 'View in Document Vault' : 'Upload / Accept JCR →'}</span>
-              <ExternalLink className="w-3 h-3 opacity-80" />
-            </Link>
-          </div>
-        );
-      })()}
-
       {/* Header */}
       <div className="bg-card border border-border/70 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

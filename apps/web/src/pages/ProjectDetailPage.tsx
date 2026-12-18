@@ -315,7 +315,7 @@ export const ProjectDetailPage: React.FC = () => {
   // Stage transition modal
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [finalPaymentOutstandingPaise, setFinalPaymentOutstandingPaise] = useState<number | null>(null);
-  const [step5HasAcceptedJcr, setStep5HasAcceptedJcr] = useState<boolean>(false);
+  const [, setStep5HasAcceptedJcr] = useState<boolean>(false);
   const [targetStage, setTargetStage] = useState<string>('');
   const [stageNotes, setStageNotes] = useState<string>('');
   const [stageSubmitting, setStageSubmitting] = useState(false);
@@ -371,7 +371,9 @@ export const ProjectDetailPage: React.FC = () => {
 
   const handleOpenAssignTeamModal = async () => {
     setAssignError(null);
-    const defaultAdmin = employeesList.find((e: any) => /ADMIN/i.test(e.userId?.role || e.role || ''));
+    const defaultAdmin = employeesList.find((e: any) =>
+      /ADMIN|SUPERADMIN/i.test(String(e.userId?.role || e.role || e.designation || e.userId?.firstName || ''))
+    );
     const defaultPmId = defaultAdmin
       ? String(defaultAdmin.userId?._id || defaultAdmin.userId?.id || defaultAdmin._id || defaultAdmin.id || '')
       : '';
@@ -2062,11 +2064,6 @@ export const ProjectDetailPage: React.FC = () => {
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
                 <Lock className="w-3.5 h-3.5" /> Step 5 Completed &amp; Locked
               </span>
-            ) : !step5HasAcceptedJcr ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                Upload &amp; Accept JCR above before moving to Net Metering
-              </span>
             ) : !isTerminal && (
               <button
                 type="button"
@@ -2228,7 +2225,7 @@ export const ProjectDetailPage: React.FC = () => {
                     type="text"
                     value={customerSignOffName}
                     onChange={e => setCustomerSignOffName(e.target.value)}
-                    placeholder="Name of person signing JCR / handover"
+                    placeholder="Name of person signing handover"
                     className="w-full text-sm rounded-lg border bg-background px-3 py-1.5 text-foreground"
                   />
                 </div>
@@ -2239,7 +2236,7 @@ export const ProjectDetailPage: React.FC = () => {
                     onChange={e => setCustomerHandoverSignedOff(e.target.checked)}
                     className="rounded border-border"
                   />
-                  <span>Customer Handover &amp; Joint Commissioning Report (JCR) Signed Off</span>
+                  <span>Customer Handover Signed Off</span>
                 </label>
               </div>
             )}
