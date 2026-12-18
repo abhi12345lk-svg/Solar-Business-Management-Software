@@ -759,14 +759,22 @@ export const SurveysPage: React.FC = () => {
                               const pin = addr.postalCode || addr.pincode || addr.pinCode;
                               if (pin) setPostalCode(pin);
 
-                              const linkedLead = cust.leadId
-                                ? availableLeads.find(l => l.id === cust.leadId)
+                              const rawLeadId =
+                                typeof cust.leadId === 'object'
+                                  ? cust.leadId?._id || cust.leadId?.id
+                                  : cust.leadId;
+                              const linkedLead = rawLeadId
+                                ? availableLeads.find(l => l.id === rawLeadId)
                                 : undefined;
-                              const cap = cust.proposedCapacityKw ?? cust.estimatedCapacityKw ?? linkedLead?.estimatedCapacityKw;
+                              const cap =
+                                cust.proposedCapacityKw ??
+                                cust.estimatedCapacityKw ??
+                                (typeof cust.leadId === 'object' ? cust.leadId?.estimatedCapacityKw : undefined) ??
+                                linkedLead?.estimatedCapacityKw;
                               if (cap) {
                                 setProposedCapacityKw(String(cap));
-                              } else if (cust.leadId) {
-                                apiClient<any>(`/leads/${cust.leadId}`)
+                              } else if (rawLeadId) {
+                                apiClient<any>(`/leads/${rawLeadId}`)
                                   .then(res => {
                                     const l = res?.data || res;
                                     if (l?.estimatedCapacityKw) {
