@@ -763,7 +763,18 @@ export const SurveysPage: React.FC = () => {
                                 ? availableLeads.find(l => l.id === cust.leadId)
                                 : undefined;
                               const cap = cust.proposedCapacityKw ?? cust.estimatedCapacityKw ?? linkedLead?.estimatedCapacityKw;
-                              if (cap) setProposedCapacityKw(String(cap));
+                              if (cap) {
+                                setProposedCapacityKw(String(cap));
+                              } else if (cust.leadId) {
+                                apiClient<any>(`/leads/${cust.leadId}`)
+                                  .then(res => {
+                                    const l = res?.data || res;
+                                    if (l?.estimatedCapacityKw) {
+                                      setProposedCapacityKw(String(l.estimatedCapacityKw));
+                                    }
+                                  })
+                                  .catch(() => {});
+                              }
                               if (cust.sanctionedLoadKw) setSanctionedLoadKw(String(cust.sanctionedLoadKw));
                             }
                           } else if (val.startsWith('LEAD:')) {
