@@ -1531,7 +1531,11 @@ export const ProjectDetailPage: React.FC = () => {
                           </div>
                         </div>
                         <Link
-                          to={`/documents?customerId=${(project.customerId as any)?._id || project.customerId || ''}&projectId=${id}`}
+                          to={`/documents?customerId=${
+                            typeof project.customerId === 'object' && project.customerId !== null
+                              ? (project.customerId as any)._id || (project.customerId as any).id || ''
+                              : project.customerId || ''
+                          }&projectId=${id}`}
                           className="text-solar-600 hover:underline font-semibold shrink-0"
                         >
                           View

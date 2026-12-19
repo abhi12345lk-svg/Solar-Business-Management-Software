@@ -773,6 +773,9 @@ export const SurveysPage: React.FC = () => {
                                 linkedLead?.estimatedCapacityKw;
                               if (cap) {
                                 setProposedCapacityKw(String(cap));
+                                if (!cust.sanctionedLoadKw) {
+                                  setSanctionedLoadKw(String(cap));
+                                }
                               } else {
                                 const queryUrl = rawLeadId
                                   ? `/leads/${rawLeadId}`
@@ -787,6 +790,9 @@ export const SurveysPage: React.FC = () => {
                                         : res?.items?.[0] || res?.data?.items?.[0] || res;
                                     if (l?.estimatedCapacityKw) {
                                       setProposedCapacityKw(String(l.estimatedCapacityKw));
+                                      if (!cust.sanctionedLoadKw) {
+                                        setSanctionedLoadKw(String(l.estimatedCapacityKw));
+                                      }
                                     }
                                   })
                                   .catch(() => {});
