@@ -494,6 +494,17 @@ export class LeadService {
       : undefined;
     await lead.save();
 
+    if (lead.convertedCustomerId && (input.estimatedCapacityKw !== undefined || input.bpNumber !== undefined)) {
+      const custUpdates: Record<string, any> = {};
+      if (input.estimatedCapacityKw !== undefined) {
+        custUpdates.proposedCapacityKw = lead.estimatedCapacityKw;
+      }
+      if (input.bpNumber !== undefined) {
+        custUpdates.bpNumber = lead.bpNumber;
+      }
+      await Customer.findByIdAndUpdate(lead.convertedCustomerId, { $set: custUpdates });
+    }
+
     await AuditService.recordEvent({
       actorId: user.userId,
       actorType: ActorType.EMPLOYEE,
