@@ -1200,8 +1200,8 @@ export const QuotationsPage: React.FC = () => {
                           const basic = Math.round(tot / 1.089);
                           const pQty = Math.max(1, Number(panelQty || 1));
                           const iQty = Math.max(1, Number(inverterQty || 1));
-                          const basePRate = Number(panelRateRs || 0) > 0 ? Number(panelRateRs) : 14500;
-                          const baseIRate = Number(inverterRateRs || 0) > 0 ? Number(inverterRateRs) : 65000;
+                          const basePRate = 14500;
+                          const baseIRate = 65000;
                           const currentSub = pQty * basePRate + iQty * baseIRate;
                           if (currentSub > 0) {
                             const ratio = basic / currentSub;
