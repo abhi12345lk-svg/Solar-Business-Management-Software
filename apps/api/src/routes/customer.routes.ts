@@ -133,6 +133,7 @@ customerRouter.post('/', requirePermission('customer:create'), async (req: Reque
       gstin,
       pan,
       bpNumber,
+      proposedCapacityKw,
       billingAddress,
       installationAddress,
       notes,
@@ -175,6 +176,10 @@ customerRouter.post('/', requirePermission('customer:create'), async (req: Reque
       gstin: gstin ? gstin.trim() : undefined,
       pan: pan ? pan.trim() : undefined,
       bpNumber: bpNumber ? String(bpNumber).trim().toUpperCase() : undefined,
+      proposedCapacityKw:
+        proposedCapacityKw !== undefined && proposedCapacityKw !== null && proposedCapacityKw !== '' && !isNaN(Number(proposedCapacityKw))
+          ? Number(proposedCapacityKw)
+          : undefined,
       billingAddress: billingAddress || {
         type: 'BILLING',
         addressLine1: name.trim(),

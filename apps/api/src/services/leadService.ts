@@ -853,6 +853,7 @@ export class LeadService {
             gstin: input.gstin,
             pan: input.pan,
             bpNumber: input.bpNumber?.trim().toUpperCase() || lead.bpNumber || undefined,
+            proposedCapacityKw: lead.estimatedCapacityKw || undefined,
             billingAddress,
             installationAddress,
             notes: input.notes || `Converted from Lead ${lead.leadCode}`

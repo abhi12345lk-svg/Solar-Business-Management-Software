@@ -39,6 +39,7 @@ export interface ICustomerDocument extends Document {
   gstin?: string;
   pan?: string;
   bpNumber?: string;
+  proposedCapacityKw?: number;
   billingAddress?: IAddressSubdocument;
   installationAddress?: IAddressSubdocument;
   contactPerson?: IContactPersonSubdocument;
@@ -197,6 +198,10 @@ const CustomerSchema = new Schema<ICustomerDocument>(
       uppercase: true,
       sparse: true,
       index: true
+    },
+    proposedCapacityKw: {
+      type: Number,
+      min: 0
     },
     billingAddress: {
       type: AddressSubSchema

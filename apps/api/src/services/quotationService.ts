@@ -111,7 +111,7 @@ export class QuotationService {
     const computedLineItems: IQuotationLineItem[] = baseLines.map((b, idx) => {
       const { item, discountPaise, preAddlTaxable } = b;
       const taxableAmountPaise = Math.max(0, preAddlTaxable - (apportionedAddlDiscounts[idx] || 0));
-      const gstRateBasisPoints = item.gstRateBasisPoints ?? 1800; // Default 18%
+      const gstRateBasisPoints = item.gstRateBasisPoints ?? 890; // Default 8.9%
 
       let lineCgstBps = 0;
       let lineCgstPaise = 0;
@@ -121,16 +121,18 @@ export class QuotationService {
       let lineIgstPaise = 0;
       let lineTaxPaise = 0;
 
+      const roundedLineTaxPaise = Math.round(calculateTaxPaise(taxableAmountPaise, gstRateBasisPoints) / 100) * 100;
+
       if (isInterState) {
         lineIgstBps = gstRateBasisPoints;
-        lineIgstPaise = calculateTaxPaise(taxableAmountPaise, lineIgstBps);
+        lineIgstPaise = roundedLineTaxPaise;
         lineTaxPaise = lineIgstPaise;
         igstAmountPaise += lineIgstPaise;
       } else {
         lineCgstBps = Math.floor(gstRateBasisPoints / 2);
         lineSgstBps = gstRateBasisPoints - lineCgstBps;
-        lineCgstPaise = calculateTaxPaise(taxableAmountPaise, lineCgstBps);
-        lineSgstPaise = calculateTaxPaise(taxableAmountPaise, lineSgstBps);
+        lineCgstPaise = Math.round(roundedLineTaxPaise / 2 / 100) * 100;
+        lineSgstPaise = roundedLineTaxPaise - lineCgstPaise;
         lineTaxPaise = lineCgstPaise + lineSgstPaise;
         cgstAmountPaise += lineCgstPaise;
         sgstAmountPaise += lineSgstPaise;

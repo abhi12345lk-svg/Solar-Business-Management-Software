@@ -206,6 +206,7 @@ export const CustomersPage: React.FC = () => {
   const [gstin, setGstin] = useState('');
   const [pan, setPan] = useState('');
   const [bpNumber, setBpNumber] = useState('');
+  const [proposedCapacityKw, setProposedCapacityKw] = useState('');
   const [notes, setNotes] = useState('');
 
   const fetchCustomers = async () => {
@@ -832,6 +833,7 @@ export const CustomersPage: React.FC = () => {
         gstin: gstin.trim() || undefined,
         pan: pan.trim() || undefined,
         bpNumber: bpNumber.trim().toUpperCase() || undefined,
+        proposedCapacityKw: proposedCapacityKw.trim() ? Number(proposedCapacityKw) : undefined,
         billingAddress: {
           type: 'BILLING',
           addressLine1: street.trim() || name.trim(),
@@ -868,6 +870,7 @@ export const CustomersPage: React.FC = () => {
       setGstin('');
       setPan('');
       setBpNumber('');
+      setProposedCapacityKw('');
       setNotes('');
       fetchCustomers();
     } catch (err: any) {
@@ -1823,18 +1826,34 @@ export const CustomersPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* BP / Bijli Bill Number */}
-              <div>
-                <label className="block text-xs font-medium text-foreground mb-1">
-                  BP / Bijli Bill Number (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. 1002345678 (Consumer / BP No.)"
-                  value={bpNumber}
-                  onChange={e => setBpNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500 uppercase"
-                />
+              {/* BP / Bijli Bill Number & Capacity (kWp) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-foreground mb-1">
+                    BP / Bijli Bill Number (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 1002345678 (Consumer / BP No.)"
+                    value={bpNumber}
+                    onChange={e => setBpNumber(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500 uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-foreground mb-1">
+                    Capacity (kWp) (Optional)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="e.g. 5 or 8"
+                    value={proposedCapacityKw}
+                    onChange={e => setProposedCapacityKw(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-background border rounded-lg focus:outline-none focus:ring-2 focus:ring-solar-500"
+                  />
+                </div>
               </div>
 
               {/* Notes */}

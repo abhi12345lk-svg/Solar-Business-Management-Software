@@ -411,7 +411,7 @@ export const QuotationsPage: React.FC = () => {
                 unit: 'Nos',
                 unitRatePaise: Math.round(Number(panelRateRs || 0) * 100),
                 discountPaise: 0,
-                gstRateBasisPoints: 1200 // 12% GST standard on solar hardware
+                gstRateBasisPoints: 890 // 8.9% GST standard
               },
               {
                 itemType: QuotationItemType.INVERTER,
@@ -420,7 +420,7 @@ export const QuotationsPage: React.FC = () => {
                 unit: 'Nos',
                 unitRatePaise: Math.round(Number(inverterRateRs || 0) * 100),
                 discountPaise: 0,
-                gstRateBasisPoints: 1800 // 18% GST standard on inverters
+                gstRateBasisPoints: 890 // 8.9% GST standard
               }
             ];
 
@@ -873,8 +873,8 @@ export const QuotationsPage: React.FC = () => {
         const moduleSubtotal = (Number(panelQty) || 0) * (Number(panelRateRs) || 0);
         const inverterSubtotal = (Number(inverterQty) || 0) * (Number(inverterRateRs) || 0);
         const grossSubtotal = moduleSubtotal + inverterSubtotal;
-        const moduleGst = Math.round(moduleSubtotal * 0.12);
-        const inverterGst = Math.round(inverterSubtotal * 0.18);
+        const moduleGst = Math.round(moduleSubtotal * 0.089);
+        const inverterGst = Math.round(inverterSubtotal * 0.089);
         const totalTax = moduleGst + inverterGst;
         const discountVal = Number(additionalDiscountRs) || 0;
         const netEstimatedTotal = Math.max(0, grossSubtotal + totalTax - discountVal);
@@ -1132,7 +1132,7 @@ export const QuotationsPage: React.FC = () => {
                           />
                         </td>
                         <td className="py-2 px-3 text-center">
-                          <span className="text-[11px] font-semibold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded">12%</span>
+                          <span className="text-[11px] font-semibold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded">8.9%</span>
                         </td>
                         <td className="py-2 px-3 text-right font-mono font-bold text-foreground">
                           ₹{moduleSubtotal.toLocaleString('en-IN')}
@@ -1172,7 +1172,7 @@ export const QuotationsPage: React.FC = () => {
                           />
                         </td>
                         <td className="py-2 px-3 text-center">
-                          <span className="text-[11px] font-semibold text-purple-600 bg-purple-500/10 px-2 py-0.5 rounded">18%</span>
+                          <span className="text-[11px] font-semibold text-purple-600 bg-purple-500/10 px-2 py-0.5 rounded">8.9%</span>
                         </td>
                         <td className="py-2 px-3 text-right font-mono font-bold text-foreground">
                           ₹{inverterSubtotal.toLocaleString('en-IN')}
