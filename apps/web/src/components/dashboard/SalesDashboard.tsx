@@ -1,42 +1,40 @@
 /**
- * Rarebox Solar ERP — Sales Panel Dashboard (Commercial & CRM Workspace)
- * Strictly mapped to the actual operational modules of the Sales Panel:
- * 1. Lead Management (/leads)
- * 2. Customer Directory (/customers)
- * 3. Quotation Proposals (/quotations)
- * 4. Confirmed Sales Orders (/orders)
+ * Rarebox Solar ERP — Sales Panel Dashboard
+ * Matches the Admin Dashboard's clean sky-blue flow layout, scoped to
+ * Sales Pipeline, Project Delivery & Liaison, and Sales-accessible Ops modules.
  */
 
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import {
-  Users,
-  UserCheck,
-  FileSpreadsheet,
-  ShoppingCart,
-  TrendingUp,
-  ArrowRight,
-  Plus,
-  Compass
-} from 'lucide-react';
 import { apiClient } from '../../lib/api.js';
-import { DashboardKpiCard } from './DashboardKpiCard.js';
-import {
-  DateFilterRange,
-  isWithinDateRange,
-  formatShortDate,
-  formatPaiseToInr
-} from './dashboardUtils.js';
+import { DateFilterRange } from './dashboardUtils.js';
 
 interface SalesDashboardProps {
   dateRange: DateFilterRange;
 }
 
-export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => {
-  // 1. Fetch Leads
+const FlowTile: React.FC<{ to: string; value: number | string; label: string }> = ({
+  to,
+  value,
+  label
+}) => (
+  <Link
+    to={to}
+    className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition"
+  >
+    <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
+      {value}
+    </div>
+    <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">
+      {label}
+    </div>
+  </Link>
+);
+
+export const SalesDashboard: React.FC<SalesDashboardProps> = () => {
   const { data: leads = [] } = useQuery<any[]>({
-    queryKey: ['salesLeads'],
+    queryKey: ['salesDashLeads'],
     queryFn: async () => {
       try {
         const res = await apiClient<any>('/leads?limit=100');
@@ -47,9 +45,8 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     }
   });
 
-  // 2. Fetch Customers
   const { data: customers = [] } = useQuery<any[]>({
-    queryKey: ['salesCustomers'],
+    queryKey: ['salesDashCustomers'],
     queryFn: async () => {
       try {
         const res = await apiClient<any>('/customers?limit=100');
@@ -60,9 +57,20 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     }
   });
 
-  // 3. Fetch Quotations
+  const { data: surveys = [] } = useQuery<any[]>({
+    queryKey: ['salesDashSurveys'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/surveys?limit=100');
+        return Array.isArray(res) ? res : res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
   const { data: quotations = [] } = useQuery<any[]>({
-    queryKey: ['salesQuotations'],
+    queryKey: ['salesDashQuotations'],
     queryFn: async () => {
       try {
         const res = await apiClient<any>('/quotations?limit=100');
@@ -73,9 +81,8 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     }
   });
 
-  // 4. Fetch Sales Orders
   const { data: orders = [] } = useQuery<any[]>({
-    queryKey: ['salesOrders'],
+    queryKey: ['salesDashOrders'],
     queryFn: async () => {
       try {
         const res = await apiClient<any>('/orders?limit=100');
@@ -86,453 +93,113 @@ export const SalesDashboard: React.FC<SalesDashboardProps> = ({ dateRange }) => 
     }
   });
 
-  // Date Filtering
-  const filteredLeads = useMemo(
-    () => leads.filter(l => isWithinDateRange(l.createdAt, dateRange)),
-    [leads, dateRange]
+  const { data: projects = [] } = useQuery<any[]>({
+    queryKey: ['salesDashProjects'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/projects?limit=100');
+        return Array.isArray(res) ? res : res?.projects || res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: documentsTotal = 0 } = useQuery<number>({
+    queryKey: ['salesDashDocumentsTotal'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/documents?limit=1');
+        return Number(res?.total ?? (Array.isArray(res?.items) ? res.items.length : 0));
+      } catch {
+        return 0;
+      }
+    }
+  });
+
+  const { data: payments = [] } = useQuery<any[]>({
+    queryKey: ['salesDashPayments'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/payments?limit=100');
+        return Array.isArray(res) ? res : res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: subsidies = [] } = useQuery<any[]>({
+    queryKey: ['salesDashSubsidies'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/subsidies?limit=100');
+        return Array.isArray(res) ? res : res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const { data: employees = [] } = useQuery<any[]>({
+    queryKey: ['salesDashEmployees'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/employees?limit=100');
+        return Array.isArray(res) ? res : res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
+  const convertedLeads = useMemo(
+    () => leads.filter(l => l.status === 'CONVERTED' || l.status === 'WON').length,
+    [leads]
   );
-
-  const filteredCustomers = useMemo(
-    () => customers.filter(c => isWithinDateRange(c.createdAt, dateRange)),
-    [customers, dateRange]
-  );
-
-  const filteredQuotations = useMemo(
-    () => quotations.filter(q => isWithinDateRange(q.createdAt, dateRange)),
-    [quotations, dateRange]
-  );
-
-  const filteredOrders = useMemo(
-    () => orders.filter(o => isWithinDateRange(o.orderDate || o.createdAt, dateRange)),
-    [orders, dateRange]
-  );
-
-  // Key KPI Calculations
-  const totalLeads = filteredLeads.length;
-  const newLeads = filteredLeads.filter(l => (l.status || '').toUpperCase() === 'NEW').length;
-
-  const totalQuotes = filteredQuotations.length;
-  const awaitingQuotes = filteredQuotations.filter(q =>
-    ['SENT', 'DRAFT', 'UNDER_REVIEW'].includes((q.status || '').toUpperCase())
-  ).length;
-  const acceptedQuotes = filteredQuotations.filter(
-    q => (q.status || '').toUpperCase() === 'ACCEPTED'
-  ).length;
-
-  const totalOrders = filteredOrders.length;
-  const confirmedOrders = filteredOrders.filter(
-    o => (o.status || '').toUpperCase() === 'CONFIRMED'
-  ).length;
-
-  const bookedOrders = filteredOrders.filter(o =>
-    ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes((o.status || '').toUpperCase())
-  );
-  const totalBookedPaise = bookedOrders.reduce((sum, o) => {
-    return (
-      sum +
-      (o.netTotalPaise ||
-        o.totalAmountPaise ||
-        (o.grandTotal ? Math.round(o.grandTotal * 100) : 0) ||
-        0)
-    );
-  }, 0);
-
-  const totalCustomers = filteredCustomers.length;
-
-  // Conversion rate: Accepted quotes vs total quotes (or Orders vs Leads)
-  const quoteConversionRate =
-    totalQuotes > 0
-      ? Math.round((acceptedQuotes / totalQuotes) * 100)
-      : totalLeads > 0
-        ? Math.round((totalOrders / totalLeads) * 100)
-        : 0;
-
-  // 6-Stage CRM Lead Conversion Funnel
-  const pipelineStages = [
-    { key: 'NEW', label: 'New', color: 'bg-blue-500' },
-    { key: 'CONTACTED', label: 'Contacted', color: 'bg-sky-500' },
-    { key: 'SURVEY_SCHEDULED', label: 'Survey', color: 'bg-indigo-500' },
-    { key: 'QUOTED', label: 'Quoted', color: 'bg-purple-500' },
-    { key: 'NEGOTIATION', label: 'Negotiation', color: 'bg-amber-500' },
-    { key: 'CONVERTED', label: 'Converted', color: 'bg-emerald-500' }
-  ];
-
-  const stageCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    pipelineStages.forEach(stg => (counts[stg.key] = 0));
-    filteredLeads.forEach(l => {
-      const status = (l.status || 'NEW').toUpperCase();
-      if (status === 'FOLLOW_UP') counts['CONTACTED'] = (counts['CONTACTED'] ?? 0) + 1;
-      else if (status === 'PAYMENT_PENDING') counts['NEGOTIATION'] = (counts['NEGOTIATION'] ?? 0) + 1;
-      else if (counts[status] !== undefined) counts[status] += 1;
-    });
-    return counts;
-  }, [filteredLeads]);
 
   return (
-    <div className="space-y-6">
-      {/* =========================================================================
-          PART 1: SALES QUICK ACTION LAUNCHPAD (Strictly Sales Modules)
-         ========================================================================= */}
-      <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-card border shadow-sm">
-        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-2 shrink-0">
-          Sales Actions:
-        </span>
-        <Link
-          to="/leads"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-solar-500 hover:bg-solar-600 text-slate-950 text-xs font-bold shadow-sm transition-all"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>New Lead</span>
-        </Link>
-        <Link
-          to="/quotations"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground border text-xs font-semibold transition-all"
-        >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-purple-500" />
-          <span>Create Quotation</span>
-        </Link>
-        <Link
-          to="/customers"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground border text-xs font-semibold transition-all"
-        >
-          <UserCheck className="w-3.5 h-3.5 text-blue-500" />
-          <span>Customer Directory</span>
-        </Link>
-        <Link
-          to="/orders"
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 text-foreground border text-xs font-semibold transition-all"
-        >
-          <ShoppingCart className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Confirmed Orders</span>
-        </Link>
-      </div>
-
-      {/* =========================================================================
-          PART 2: CORE SALES & CRM KPIS (5 Core Sales Performance Cards)
-         ========================================================================= */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-blue-500" />
-            Commercial &amp; Sales Pipeline Performance
-          </h2>
-          <span className="text-[11px] text-muted-foreground font-mono">
-            Range: {dateRange} &bull; Conversion Rate: {quoteConversionRate}%
-          </span>
+    <div className="space-y-4">
+      {/* Section 1: Sales & Commercial Pipeline */}
+      <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+        <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
+          1. Sales &amp; Commercial Pipeline
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
-          {/* 1. Total Leads */}
-          <DashboardKpiCard
-            title="Total Inbound Leads"
-            value={totalLeads}
-            subtitle={`${newLeads} new / uncontacted`}
-            icon={Users}
-            to="/leads"
-            color="blue"
-            badge={newLeads > 0 ? `${newLeads} New` : undefined}
-          />
-
-          {/* 2. Customer Directory */}
-          <DashboardKpiCard
-            title="Registered Clients"
-            value={totalCustomers}
-            subtitle="Customer directory accounts"
-            icon={UserCheck}
-            to="/customers"
-            color="sky"
-          />
-
-          {/* 3. Quotation Proposals */}
-          <DashboardKpiCard
-            title="Active Quotations"
-            value={totalQuotes}
-            subtitle={`${awaitingQuotes} awaiting decision`}
-            icon={FileSpreadsheet}
-            to="/quotations"
-            color="purple"
-            badge={awaitingQuotes > 0 ? `${awaitingQuotes} Pending` : undefined}
-          />
-
-          {/* 4. Confirmed Orders */}
-          <DashboardKpiCard
-            title="Confirmed Orders"
-            value={confirmedOrders || totalOrders}
-            subtitle={`Booked: ${formatPaiseToInr(totalBookedPaise, { compact: true })}`}
-            icon={ShoppingCart}
-            to="/orders"
-            color="emerald"
-          />
-
-          {/* 5. Conversion Rate */}
-          <DashboardKpiCard
-            title="Conversion Rate"
-            value={`${quoteConversionRate}%`}
-            subtitle={`${acceptedQuotes} won / signed deals`}
-            icon={TrendingUp}
-            to="/orders"
-            color="teal"
-          />
-        </div>
-      </div>
-
-      {/* =========================================================================
-          PART 3: 6-STAGE CRM LEAD CONVERSION FUNNEL
-         ========================================================================= */}
-      <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
-          <div>
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Compass className="w-4 h-4 text-blue-600" />
-              CRM Lead Conversion Pipeline
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Commercial progression of prospective clients from initial inquiry to signed contract.
-            </p>
-          </div>
-          <Link
-            to="/leads"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center self-start sm:self-auto shrink-0"
-          >
-            <span>Open All Leads</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </Link>
-        </div>
-
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {pipelineStages.map((stg, idx) => {
-            const count = stageCounts[stg.key] || 0;
-            return (
-              <Link
-                key={stg.key}
-                to={`/leads?status=${stg.key}`}
-                className="p-3 rounded-xl border bg-secondary/30 hover:bg-secondary/60 transition-all text-left group"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground">
-                    0{idx + 1}
-                  </span>
-                  <span className="text-xs font-black text-foreground">{count}</span>
-                </div>
-                <div className="text-xs font-bold mt-1 text-foreground group-hover:text-solar-600 truncate">
-                  {stg.label}
-                </div>
-                <div className="w-full bg-secondary rounded-full h-1.5 mt-2.5 overflow-hidden">
-                  <div
-                    className={`${stg.color} h-1.5 rounded-full transition-all`}
-                    style={{
-                      width: `${totalLeads > 0 ? Math.min(100, Math.max(8, Math.round((count / totalLeads) * 100))) : 0}%`
-                    }}
-                  />
-                </div>
-              </Link>
-            );
-          })}
+          <FlowTile to="/leads" value={leads.length} label="Total Leads" />
+          <FlowTile to="/leads?status=CONVERTED" value={convertedLeads} label="Converted Leads" />
+          <FlowTile to="/customers" value={customers.length} label="Total Customers" />
+          <FlowTile to="/surveys" value={surveys.length} label="Site Surveys" />
+          <FlowTile to="/quotations" value={quotations.length} label="Quotations" />
+          <FlowTile to="/orders" value={orders.length} label="Sales Orders" />
         </div>
       </div>
 
-      {/* =========================================================================
-          PART 4: TWO OPERATIONAL SECTIONS: PROPOSALS & CONFIRMED ORDERS
-         ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column: Recent Quotations & Proposals */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
-            <div>
-              <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-purple-600" />
-                Recent Quotations &amp; Proposals
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Formal customer solar proposals with capacity sizing and pricing.
-              </p>
-            </div>
-            <Link
-              to="/quotations"
-              className="text-xs font-semibold text-purple-600 hover:text-purple-700 inline-flex items-center shrink-0"
-            >
-              <span>View All Quotes</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Link>
+      {/* Section 2: Delivery, Liaison & Accounts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
+            2. Projects &amp; Liaison
           </div>
-
-          {filteredQuotations.length === 0 ? (
-            <div className="text-center py-10 text-xs text-muted-foreground space-y-2">
-              <FileSpreadsheet className="w-8 h-8 text-muted-foreground/40 mx-auto" />
-              <p>No quotation proposals created yet.</p>
-              <Link
-                to="/quotations"
-                className="inline-flex items-center space-x-1 text-xs font-bold text-purple-600 hover:underline"
-              >
-                <span>+ Create First Quotation</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {filteredQuotations.slice(0, 5).map((q: any) => {
-                const custName =
-                  q.customerId?.legalName ||
-                  q.customerId?.name ||
-                  q.customerId?.companyName ||
-                  q.customerName ||
-                  'Direct Client';
-                const quoteCode = q.fullQuotationCode || q.quotationNumber || 'QUOTE';
-                const status = (q.status || 'DRAFT').toUpperCase();
-                const totalPaise =
-                  q.netTotalPaise ||
-                  q.grandTotalPaise ||
-                  (q.grandTotal ? Math.round(q.grandTotal * 100) : 0) ||
-                  0;
-
-                const statusColor =
-                  status === 'ACCEPTED'
-                    ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
-                    : status === 'SENT'
-                      ? 'bg-blue-500/10 text-blue-700 border-blue-500/20'
-                      : status === 'REJECTED'
-                        ? 'bg-rose-500/10 text-rose-700 border-rose-500/20'
-                        : 'bg-amber-500/10 text-amber-700 border-amber-500/20';
-
-                return (
-                  <div
-                    key={q._id || q.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border bg-secondary/20 hover:bg-secondary/40 transition-colors gap-2.5"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-mono font-bold text-xs text-purple-700 dark:text-purple-400">
-                          {quoteCode}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.2 rounded text-[10px] font-bold border ${statusColor}`}
-                        >
-                          {status}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-foreground truncate">
-                        {custName}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground flex items-center gap-2">
-                        {q.systemCapacityKwp && (
-                          <span className="font-bold text-foreground">
-                            {q.systemCapacityKwp} kWp
-                          </span>
-                        )}
-                        <span>&bull;</span>
-                        <span>{formatShortDate(q.createdAt)}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center shrink-0">
-                      <div className="text-xs font-black font-mono text-foreground">
-                        {formatPaiseToInr(totalPaise)}
-                      </div>
-                      <Link
-                        to={`/quotations/${q._id || q.id}`}
-                        className="text-[11px] font-bold text-purple-600 hover:text-purple-700 hover:underline inline-flex items-center mt-0.5"
-                      >
-                        <span>Details</span>
-                        <ArrowRight className="w-3 h-3 ml-0.5" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <FlowTile to="/projects" value={projects.length} label="Projects" />
+            <FlowTile to="/documents" value={documentsTotal} label="Documents" />
+            <FlowTile to="/subsidies" value={subsidies.length} label="Subsidies" />
+            <FlowTile to="/create-document" value="6" label="Templates" />
+          </div>
         </div>
 
-        {/* Right Column: Confirmed Sales Orders */}
-        <div className="bg-card border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
-            <div>
-              <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <ShoppingCart className="w-4 h-4 text-emerald-600" />
-                Confirmed Sales Orders
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Customer-accepted proposals converted into confirmed project sales orders.
-              </p>
-            </div>
-            <Link
-              to="/orders"
-              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 inline-flex items-center shrink-0"
-            >
-              <span>View All Orders</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Link>
+        <div className="rounded-xl border border-dashed border-sky-300/80 dark:border-sky-800/60 bg-card/60 p-3.5 space-y-3">
+          <div className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm">
+            3. Collections &amp; Team
           </div>
-
-          {filteredOrders.length === 0 ? (
-            <div className="text-center py-10 text-xs text-muted-foreground space-y-2">
-              <ShoppingCart className="w-8 h-8 text-muted-foreground/40 mx-auto" />
-              <p>No confirmed sales orders yet.</p>
-              <Link
-                to="/orders"
-                className="inline-flex items-center space-x-1 text-xs font-bold text-emerald-600 hover:underline"
-              >
-                <span>+ View Orders Workspace</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {filteredOrders.slice(0, 5).map((order: any) => {
-                const custName =
-                  order.customerId?.legalName ||
-                  order.customerId?.name ||
-                  order.customerName ||
-                  'Customer';
-                const orderNum = order.orderNumber || 'SO-2026';
-                const totalPaise =
-                  order.netTotalPaise ||
-                  order.totalAmountPaise ||
-                  (order.grandTotal ? Math.round(order.grandTotal * 100) : 0) ||
-                  0;
-
-                return (
-                  <div
-                    key={order._id || order.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border bg-secondary/20 hover:bg-secondary/40 transition-colors gap-2.5"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-mono font-bold text-xs text-emerald-700 dark:text-emerald-400">
-                          {orderNum}
-                        </span>
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
-                          {order.status || 'CONFIRMED'}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-foreground truncate">
-                        {custName}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground flex items-center gap-2">
-                        <span>{formatShortDate(order.orderDate || order.createdAt)}</span>
-                        <span>&bull;</span>
-                        <span className="font-mono font-bold text-foreground">
-                          {formatPaiseToInr(totalPaise)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                      <Link
-                        to={`/orders/${order._id || order.id}`}
-                        className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-foreground border text-xs font-semibold transition-colors"
-                      >
-                        <span>Order Details</span>
-                        <ArrowRight className="w-3 h-3 ml-1" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <FlowTile to="/deal-accounts" value={orders.length} label="Deal Accounts" />
+            <FlowTile to="/payments" value={payments.length} label="Payments" />
+            <FlowTile to="/employees" value={employees.length} label="Employees" />
+          </div>
         </div>
       </div>
     </div>
   );
 };
-

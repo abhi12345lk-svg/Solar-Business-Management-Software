@@ -5,6 +5,8 @@ import {
   employeeFilterSchema
 } from '@ins-solar/shared';
 import { EmployeeService } from '../services/employeeService.js';
+import { EmployeeProfile } from '../models/EmployeeProfile.js';
+import { User } from '../models/User.js';
 import { requireAuth, requireEmployee, requirePermission } from '../middleware/authorize.js';
 import { sendSuccess } from '../utils/responseEnvelope.js';
 import { AppError } from '../errors/AppError.js';
@@ -30,6 +32,32 @@ employeeRouter.get(
 
       const result = await EmployeeService.listEmployees(parseResult.data);
       return sendSuccess(req, res, result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * GET /api/v1/employees/available-users
+ * List active users who do not yet have a linked EmployeeProfile.
+ */
+employeeRouter.get(
+  '/available-users',
+  requirePermission('employee:manage'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const linkedProfiles = await EmployeeProfile.find({}, { userId: 1 }).lean();
+      const linkedUserIds = linkedProfiles.map(p => p.userId).filter(Boolean);
+
+      const users = await User.find(
+        { _id: { $nin: linkedUserIds } },
+        { firstName: 1, lastName: 1, email: 1, phone: 1, role: 1, department: 1, isActive: 1 }
+      )
+        .sort({ firstName: 1, lastName: 1 })
+        .lean();
+
+      return sendSuccess(req, res, { items: users });
     } catch (err) {
       return next(err);
     }

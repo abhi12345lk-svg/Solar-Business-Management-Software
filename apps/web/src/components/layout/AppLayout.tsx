@@ -27,9 +27,7 @@ import {
   FolderLock,
   Camera,
   PackageCheck,
-  Compass,
-  CheckSquare,
-  UsersRound
+  Compass
 } from 'lucide-react';
 import { ErrorBoundary } from '../common/ErrorBoundary.js';
 import { LoadingSpinner } from '../common/LoadingSpinner.js';
@@ -99,32 +97,12 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
   {
     title: 'Organization',
     items: [
-      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:manage' },
-      { to: '/teams', label: 'Teams', icon: UsersRound, permission: 'team:read' },
-      { to: '/tasks', label: 'Tasks', icon: CheckSquare, permission: 'task:read' }
+      { to: '/employees', label: 'Employees', icon: Users, permission: 'employee:read' }
     ]
   }
 ];
 
-const SALES_PANEL_SECTIONS: NavSection[] = [
-  {
-    title: 'Overview',
-    items: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: 'Sales Pipeline',
-    items: [
-      { to: '/leads', label: 'Leads', icon: Users, permission: 'lead:read' },
-      { to: '/customers', label: 'Customers', icon: UserCheck, permission: 'customer:read' },
-      { to: '/surveys', label: 'Site Surveys', icon: Compass, permission: 'survey:read' },
-      { to: '/quotations', label: 'Quotations', icon: FileSpreadsheet, permission: 'quote:read' },
-      { to: '/orders', label: 'Orders', icon: ShoppingCart, permission: 'order:read' },
-      { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project:read' }
-    ]
-  }
-];
+const SALES_PANEL_SECTIONS: NavSection[] = ADMIN_PANEL_SECTIONS;
 
 const ACCOUNTS_PANEL_SECTIONS: NavSection[] = [
   {

@@ -74,6 +74,19 @@ export const EmployeesPage: React.FC = () => {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
   const [targetEmployee, setTargetEmployee] = useState<EmployeeItem | null>(null);
+  const [availableUsers, setAvailableUsers] = useState<
+    Array<{
+      _id: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      phone?: string;
+      role: string;
+      department?: string;
+      isActive?: boolean;
+    }>
+  >([]);
+  const [loadingAvailableUsers, setLoadingAvailableUsers] = useState(false);
 
   // Form State for Profile Creation
   const [userIdInput, setUserIdInput] = useState('');
@@ -110,6 +123,24 @@ export const EmployeesPage: React.FC = () => {
   useEffect(() => {
     fetchEmployees();
   }, [search, selectedDept, selectedAvailability, selectedStatus]);
+
+  const fetchAvailableUsers = async () => {
+    try {
+      setLoadingAvailableUsers(true);
+      const res = await apiClient<any>('/employees/available-users');
+      setAvailableUsers(Array.isArray(res) ? res : res?.items || []);
+    } catch {
+      setAvailableUsers([]);
+    } finally {
+      setLoadingAvailableUsers(false);
+    }
+  };
+
+  useEffect(() => {
+    if (createModalOpen) {
+      fetchAvailableUsers();
+    }
+  }, [createModalOpen]);
 
   const handleCreateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -468,15 +499,32 @@ export const EmployeesPage: React.FC = () => {
         )}
 
         <form onSubmit={handleCreateProfile} className="space-y-3.5">
-          <FormField label="User ID" required>
-            <input
-              type="text"
-              placeholder="Enter User ID"
+          <FormField label="Select User" required>
+            <select
               value={userIdInput}
               onChange={e => setUserIdInput(e.target.value)}
-              className={ERP_INPUT_CLASS}
+              className={`w-full ${ERP_SELECT_CLASS}`}
               required
-            />
+              disabled={loadingAvailableUsers}
+            >
+              <option value="">
+                {loadingAvailableUsers
+                  ? 'Loading available users...'
+                  : availableUsers.length === 0
+                    ? 'No unlinked users available'
+                    : '-- Select an existing user --'}
+              </option>
+              {availableUsers.map(u => (
+                <option key={u._id} value={u._id}>
+                  {`${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email} — {u.email} ({u.role})
+                </option>
+              ))}
+            </select>
+            {!loadingAvailableUsers && availableUsers.length === 0 && (
+              <p className="text-[11px] text-amber-600 mt-1">
+                All existing user accounts are already linked to employee profiles.
+              </p>
+            )}
           </FormField>
 
           <FormField label="Designation / Role" required>
@@ -561,14 +609,21 @@ export const EmployeesPage: React.FC = () => {
         )}
 
         <form onSubmit={handleDeactivate} className="space-y-3.5">
-          <FormField label="Reassign Active Tasks/Visits To (Optional User ID)">
-            <input
-              type="text"
-              placeholder="e.g. Replacement colleague User ID"
+          <FormField label="Reassign Active Tasks/Visits To (Optional)">
+            <select
               value={reassignUserId}
               onChange={e => setReassignUserId(e.target.value)}
-              className={ERP_INPUT_CLASS}
-            />
+              className={`w-full ${ERP_SELECT_CLASS}`}
+            >
+              <option value="">-- Leave unassigned / Do not reassign --</option>
+              {employees
+                .filter(emp => emp.isActive && emp._id !== targetEmployee?._id && emp.userId?._id)
+                .map(emp => (
+                  <option key={emp._id} value={emp.userId!._id}>
+                    {`${emp.userId!.firstName || ''} ${emp.userId!.lastName || ''}`.trim() || emp.userId!.email} — {emp.designation} ({emp.department})
+                  </option>
+                ))}
+            </select>
           </FormField>
 
           <FormField label="Reason for Deactivation" required>
