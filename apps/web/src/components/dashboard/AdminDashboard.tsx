@@ -125,7 +125,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     queryFn: async () => {
       try {
         const res = await apiClient<any>('/subsidies?limit=100');
-        return Array.isArray(res) ? res : res?.data || res?.items || [];
+        return Array.isArray(res) ? res : res?.applications || res?.data?.applications || res?.data || res?.items || [];
       } catch {
         return [];
       }
