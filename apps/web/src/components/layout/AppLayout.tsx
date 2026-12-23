@@ -12,6 +12,7 @@ import {
   Boxes,
   Building2,
   FileText,
+  FilePlus2,
   Receipt,
   FolderKanban,
   Zap,
@@ -70,6 +71,7 @@ const ADMIN_PANEL_SECTIONS: NavSection[] = [
     items: [
       { to: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project:read' },
       { to: '/site-photos', label: 'Site Photos', icon: Camera, permission: 'installation:read' },
+      { to: '/create-document', label: 'Create Document', icon: FilePlus2, permission: 'document:upload' },
       { to: '/documents', label: 'Documents', icon: FolderLock, permission: 'document:read' },
       { to: '/net-metering', label: 'Net Metering', icon: Zap, permission: 'net_metering:read' },
       { to: '/subsidies', label: 'Subsidies', icon: Landmark, permission: 'subsidy:read' }

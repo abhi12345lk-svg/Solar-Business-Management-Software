@@ -27,35 +27,174 @@ import { RAREBOX_STAMP_BASE64 } from '../assets/rareboxStampBase64.js';
 import { RAREBOX_LOGO_BASE64, RAREBOX_WATERMARK_BASE64 } from '../assets/rareboxAssetsBase64.js';
 
 
-const RareboxLetterhead: React.FC = () => (
-  <div className="relative z-10 w-full mb-3 pb-2 border-b-2 border-red-600">
-    <div className="flex items-center justify-between gap-2 sm:gap-4">
+const RareboxLetterhead: React.FC<{ bleedPx?: number }> = ({ bleedPx = 0 }) => (
+  <div className="relative z-10 w-full mb-2.5">
+    <div className="flex items-center gap-4 pb-1.5">
       <img
         src={RAREBOX_LOGO_BASE64}
         alt="Rarebox Solar Logo"
-        className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain shrink-0"
+        className="w-[108px] h-[108px] object-contain shrink-0"
       />
-      <div className="text-center flex-1 min-w-0">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-black tracking-wider text-[#d01e1e] leading-none mb-1 whitespace-nowrap">
-          RAREBOX <span className="text-[#002060]">LLP</span>
+      <div
+        className="text-center flex-1 min-w-0 pr-8"
+        style={{ fontFamily: '"Times New Roman", Times, serif' }}
+      >
+        <h1 className="text-[44px] leading-none font-normal tracking-wide mb-2 whitespace-nowrap">
+          <span className="text-[#e00000]">RAREBOX</span>{' '}
+          <span className="text-[#004b93]">LLP</span>
         </h1>
-        <p className="text-[10px] sm:text-[11.5px] md:text-[12px] font-serif text-slate-800 tracking-wide font-medium">
+        <p className="text-[13px] font-bold text-slate-900 leading-snug">
           Mahadev Ghat Road, Ashwani Nagar, Raipur (C.G.)
         </p>
-        <p className="text-[10px] sm:text-[11.5px] md:text-[12px] font-serif text-slate-800 tracking-wide font-medium">
-          GSTIN: 22ABEFR6253M1ZZ &nbsp;&nbsp; Mo. No. 9630131550
+        <p className="text-[13px] font-bold text-slate-900 leading-snug">
+          GSTIN: 22ABEFR6253M1ZZ Mo. No. 9630131550
         </p>
       </div>
+    </div>
+    <div
+      style={{
+        height: '1px',
+        backgroundColor: '#4f81bd',
+        marginLeft: bleedPx ? `-${bleedPx}px` : undefined,
+        marginRight: bleedPx ? `-${bleedPx}px` : undefined
+      }}
+    />
+  </div>
+);
+
+const CspdclLogo: React.FC = () => (
+  <div className="border border-slate-400 bg-white px-2.5 py-1.5 flex flex-col items-center justify-center shrink-0 w-[148px]">
+    <svg viewBox="0 0 180 42" width="128" height="28" className="w-[128px] h-[28px]" aria-label="CSPDCL Logo">
+      <text
+        x="2"
+        y="34"
+        fill="#0f2b5c"
+        fontFamily="Arial, Helvetica, sans-serif"
+        fontWeight="900"
+        fontSize="36"
+        letterSpacing="1"
+      >
+        C
+      </text>
+      <polygon points="44,3 31,23 41,23 35,40 53,18 42,18" fill="#d9251c" />
+      <text
+        x="55"
+        y="34"
+        fill="#0f2b5c"
+        fontFamily="Arial, Helvetica, sans-serif"
+        fontWeight="900"
+        fontSize="36"
+        letterSpacing="2"
+      >
+        PDCL
+      </text>
+    </svg>
+    <span className="text-[6.2px] font-bold text-[#c02626] tracking-tight leading-none whitespace-nowrap mt-0.5">
+      छत्तीसगढ़ स्टेट पॉवर डिस्ट्रीब्यूशन कंपनी लिमिटेड
+    </span>
+  </div>
+);
+
+const HollowCheckIcon: React.FC = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    className="w-[17px] h-[17px] mx-auto block"
+    fill="none"
+    stroke="#111827"
+    strokeWidth="1.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-label="Yes"
+  >
+    <path d="M4 13l4.5 4.5L20 6l-2-2-9.5 9.5L6 11l-2 2z" />
+  </svg>
+);
+
+const WcrGridRow: React.FC<{
+  index: string;
+  label: string;
+  value: React.ReactNode;
+  valueBold?: boolean;
+  valueUnderline?: boolean;
+  centerValue?: boolean;
+}> = ({ index, label, value, valueBold, valueUnderline, centerValue }) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '42px 54% 1fr',
+      width: '100%',
+      boxSizing: 'border-box'
+    }}
+  >
+    <div
+      style={{
+        borderRight: '1px solid #000',
+        borderBottom: '1px solid #000',
+        padding: '2px 8px 3px 4px',
+        minHeight: '26px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        fontSize: '14px',
+        lineHeight: '1.15',
+        boxSizing: 'border-box'
+      }}
+    >
+      {index}
+    </div>
+    <div
+      style={{
+        borderRight: '1px solid #000',
+        borderBottom: '1px solid #000',
+        padding: '2px 8px 3px 9px',
+        minHeight: '26px',
+        display: 'flex',
+        alignItems: 'center',
+        fontSize: '14px',
+        lineHeight: '1.15',
+        boxSizing: 'border-box'
+      }}
+    >
+      <span>{label}</span>
+    </div>
+    <div
+      style={{
+        borderRight: '1px solid #000',
+        borderBottom: '1px solid #000',
+        padding: '2px 9px 3px 9px',
+        minHeight: '26px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: centerValue ? 'center' : 'flex-start',
+        fontSize: '14px',
+        lineHeight: '1.15',
+        boxSizing: 'border-box',
+        wordBreak: 'break-word'
+      }}
+      className={valueBold ? 'font-bold' : ''}
+    >
+      {valueUnderline ? (
+        <span style={{ borderBottom: '1.2px solid #000', paddingBottom: '0.5px', lineHeight: '1.12' }}>
+          {value}
+        </span>
+      ) : (
+        <span>{value}</span>
+      )}
     </div>
   </div>
 );
 
-const RareboxWatermark: React.FC = () => (
-  <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.08] z-0 select-none">
+const RareboxWatermark: React.FC<{ offsetTopPx?: number }> = ({ offsetTopPx = 0 }) => (
+  <div
+    className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.14] z-0 select-none"
+    style={offsetTopPx ? { paddingTop: `${offsetTopPx}px` } : undefined}
+  >
     <img
       src={RAREBOX_WATERMARK_BASE64}
       alt="Watermark"
-      className="w-[440px] h-[440px] object-contain"
+      className="w-[460px] h-[460px] object-contain"
     />
   </div>
 );
@@ -118,22 +257,10 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
     docTitle: 'SOLAR AGGREMENT',
     scheme: 'PM – Surya Ghar Muft Bijli Yojana',
     category: 'SIGNED_CONTRACT',
-    desc: 'Annexure 2 – Consumer & Vendor 5-year execution & comprehensive maintenance agreement (2 Pages).',
+    desc: 'Annexure 2 – Consumer & Vendor 5-year execution & comprehensive maintenance agreement (3 Pages).',
     badge: 'SOLAR AGGREMENT',
     pdfFilePrefix: 'SOLAR_AGGREMENT',
-    totalPages: 2
-  },
-  {
-    id: 'DCR_CERTIFICATE',
-    aliases: ['DCR_Certificate'],
-    name: 'DCR',
-    docTitle: 'DCR',
-    scheme: 'PM Surya Ghar: Muft Bijli Yojana',
-    category: 'SIGNED_CONTRACT',
-    desc: 'DCR (Domestic Content Requirement) Certificate & Solar PV Module Warranty Certificate (5 Pages).',
-    badge: 'DCR CERTIFICATE',
-    pdfFilePrefix: 'DCR_CERTIFICATE',
-    totalPages: 5
+    totalPages: 3
   },
   {
     id: 'WORK_COMPLETION_REPORT',
@@ -178,10 +305,10 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
     docTitle: 'Power_Purchase_Agreement',
     scheme: 'CSERC Regulations 2019',
     category: 'SIGNED_CONTRACT',
-    desc: 'Statutory Power Purchase Agreement with CSPDCL for RTS Plants with Witnesses (2 Pages).',
+    desc: 'Statutory Power Purchase Agreement with CSPDCL for RTS Plants with Witnesses (4 Pages).',
     badge: 'Power_Purchase_Agreement',
     pdfFilePrefix: 'Power_Purchase_Agreement',
-    totalPages: 2
+    totalPages: 4
   },
   {
     id: 'ANNEXURE_A_DCR',
@@ -253,14 +380,6 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
   const [tplParentage, setTplParentage] = useState('');
   const [tplApplicationNo, setTplApplicationNo] = useState('NP-CGSPD26-11760274 / 06-05-2026');
   const [tplConsumerNumber, setTplConsumerNumber] = useState('1001750390');
-  const [tplDcrNumber, setTplDcrNumber] = useState('1246-4583-9759-2564 (B2C) Revision : 01');
-  const [tplDcrIssueDate, setTplDcrIssueDate] = useState('30-Nov-2026');
-  const [tplInvoiceNumber, setTplInvoiceNumber] = useState('RBPMSGY26-27/266');
-  const [tplInvoiceDate, setTplInvoiceDate] = useState('01-Dec-2026');
-  const [tplPrintedBy, setTplPrintedBy] = useState('Sameer Sahu');
-  const [tplPanelSerials, setTplPanelSerials] = useState(
-    'WS09269076859877, WS09269076860138, WS09269076860180, WS09269076860249, WS09269076860306, WS09269076860317'
-  );
   const [tplMobile, setTplMobile] = useState('9826178156');
   const [tplAddress, setTplAddress] = useState('SHANTI VIHAR COLONY, DANGANIA');
   const [tplDistrict, setTplDistrict] = useState('Raipur');
@@ -437,15 +556,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
         setTplPinCode(addr.postalCode);
       }
     }
-    const todayStr = new Date()
-      .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-      .replace(/ /g, '-');
-    setTplDcrIssueDate(todayStr);
-    setTplInvoiceDate(todayStr);
     setTplApplicationNo((selectedCustomer as any).bpNumber || selectedCustomer.customerCode || '');
-    setTplDcrNumber(`DCR-${selectedCustomer.customerCode || '2026'}`);
-    setTplInvoiceNumber(`INV-${selectedCustomer.customerCode || '2026'}`);
-    setTplPrintedBy(tplVendorName || 'Authorized Signatory');
   }, [selectedCustomer]);
 
   // Reset details to default clean values
@@ -478,7 +589,9 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       const filename = `${currentTemplate.pdfFilePrefix}_${cleanName || 'Consumer'}.pdf`;
       const { objectUrl } = await generatePdfFromElement(documentPrintRef.current, {
         filename,
-        fitSinglePage: isSinglePageTemplate
+        fitSinglePage: isSinglePageTemplate,
+        hideFooterStamp: true,
+        foreignObjectRendering: true
       });
       setPdfPreviewUrl(objectUrl);
       setPdfPreviewModalOpen(true);
@@ -497,7 +610,9 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       const cleanName = tplConsumerName.trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
       const filename = `${currentTemplate.pdfFilePrefix}_${cleanName || 'Document'}.pdf`;
       await downloadElementAsPdf(documentPrintRef.current, filename, {
-        fitSinglePage: isSinglePageTemplate
+        fitSinglePage: isSinglePageTemplate,
+        hideFooterStamp: true,
+        foreignObjectRendering: true
       });
     } catch (err: any) {
       alert('Failed to generate PDF download: ' + (err?.message || 'Error'));
@@ -525,7 +640,9 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       // 1. Generate PDF Blob
       const { blob } = await generatePdfFromElement(documentPrintRef.current, {
         filename,
-        fitSinglePage: isSinglePageTemplate
+        fitSinglePage: isSinglePageTemplate,
+        hideFooterStamp: true,
+        foreignObjectRendering: true
       });
 
       const custId = selectedCustomer._id || selectedCustomer.id;
@@ -809,81 +926,6 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
               </div>
 
               {/* ----------------------------------------------------- */}
-              {/* 0. DCR CERTIFICATE & WARRANTY FIELDS                  */}
-              {/* ----------------------------------------------------- */}
-              {selectedTemplateId === 'DCR_CERTIFICATE' && (
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-1.5 text-xs font-bold text-solar-600 uppercase tracking-wider">
-                    <User className="w-3.5 h-3.5" />
-                    <span>Customer &amp; DCR Details</span>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">Consumer Full Name</label>
-                      <input type="text" value={tplConsumerName} onChange={e => setTplConsumerName(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground font-semibold" />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">Site / Installation Address</label>
-                      <textarea rows={2} value={tplAddress} onChange={e => setTplAddress(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">State</label>
-                        <input type="text" value={tplState} onChange={e => setTplState(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Pin Code</label>
-                        <input type="text" value={tplPinCode} onChange={e => setTplPinCode(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">Application Number</label>
-                      <input type="text" value={tplApplicationNo} onChange={e => setTplApplicationNo(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
-                      <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
-                        <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
-                        <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
-                        <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
-                        <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Module Manufacturer</label>
-                        <input type="text" value={tplDcrModuleMake} onChange={e => setTplDcrModuleMake(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-foreground mb-1">Module Wattage (Wp)</label>
-                        <input type="text" value={tplWcrModuleWattage} onChange={e => setTplWcrModuleWattage(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
-                      <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ----------------------------------------------------- */}
               {/* 1. SOLAR AGREEMENT FIELDS                             */}
               {/* ----------------------------------------------------- */}
               {isSolarAgreement && (
@@ -932,38 +974,6 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                         className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold"
                       />
                     </div>
-                    {(selectedTemplateId as string) === 'DCR_CERTIFICATE' && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
-                          <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
-                            <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
-                            <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
-                            <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
-                            <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
-                          <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                        </div>
-                      </>
-                    )}
                     <div>
                       <label className="block text-[11px] font-bold text-foreground mb-1">
                         System Capacity (kWp)
@@ -1188,38 +1198,6 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                         className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold"
                       />
                     </div>
-                    {(selectedTemplateId as string) === 'DCR_CERTIFICATE' && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] font-bold text-foreground mb-1">DCR Certificate Number</label>
-                          <input type="text" value={tplDcrNumber} onChange={e => setTplDcrNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground font-semibold" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">DCR Issue Date</label>
-                            <input type="text" value={tplDcrIssueDate} onChange={e => setTplDcrIssueDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Printed By</label>
-                            <input type="text" value={tplPrintedBy} onChange={e => setTplPrintedBy(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice / PO Ref</label>
-                            <input type="text" value={tplInvoiceNumber} onChange={e => setTplInvoiceNumber(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-bold text-foreground mb-1">Invoice Date</label>
-                            <input type="text" value={tplInvoiceDate} onChange={e => setTplInvoiceDate(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 text-foreground" />
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-foreground mb-1">Panel Serial Numbers (comma separated)</label>
-                          <textarea rows={2} value={tplPanelSerials} onChange={e => setTplPanelSerials(e.target.value)} className="w-full px-3 py-2 text-xs bg-background border border-border rounded-xl focus:ring-2 focus:ring-solar-500 font-mono text-foreground" />
-                        </div>
-                      </>
-                    )}
                     <div>
                       <label className="block text-[11px] font-bold text-foreground mb-1">
                         Installed Capacity (KW)
@@ -2059,557 +2037,107 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                   )}
 
                   {/* ===================================================== */}
-                  {/* TEMPLATE: DCR CERTIFICATE & WARRANTY (5 PAGES)        */}
+                  {/* TEMPLATE 1: SOLAR AGREEMENT / ANNEXURE 2 (3 PAGES)    */}
+                  {/* Matches original Annexure 2 PDF page-for-page         */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'DCR_CERTIFICATE' && (() => {
-                    const serialList = tplPanelSerials
-                      .split(/[\n,]+/)
-                      .map(s => s.trim())
-                      .filter(Boolean);
-                    const totalQty = serialList.length || Number(tplDcrModuleCount) || 6;
-                    const totalKw = ((totalQty * (Number(tplWcrModuleWattage) || 585)) / 1000).toFixed(2);
+                  {isSolarAgreement && (() => {
                     const pOffset = frontPageImage ? 1 : 0;
-
+                    const totalSheetCount = 3 + pOffset;
+                    const pageStyle: React.CSSProperties = {
+                      width: '794px',
+                      minHeight: '1123px',
+                      boxSizing: 'border-box',
+                      fontFamily: '"Times New Roman", Times, serif',
+                      fontSize: '13.5px',
+                      lineHeight: '1.46',
+                      color: '#000000'
+                    };
                     return (
-                      <>
-                        {/* PAGE 1: DCR CERTIFICATE */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
-                          <span className="flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-solar-600" />
-                            <span>DCR CERTIFICATE — Page 1 of 5</span>
-                          </span>
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                            A4 Sheet {1 + pOffset}
-                          </span>
-                        </div>
-                        <div
-                          data-pdf-page={String(1 + pOffset)}
-                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
-                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
-                        >
-                          <div className="space-y-3">
-                            <div className="flex items-center justify-between border-b-2 border-slate-800 pb-2">
-                              <div>
-                                <div className="font-bold text-sm">NISE • Ministry of New and Renewable Energy (MNRE)</div>
-                                <div className="text-[11px] text-slate-600">Government of India</div>
-                              </div>
-                              <div className="text-right text-[11px]">
-                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
-                                <div><strong>Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
-                              </div>
-                            </div>
-
-                            <div className="text-center border-b border-slate-400 pb-2">
-                              <h2 className="text-base font-bold">DCR (Domestic Content Requirement) Certificate</h2>
-                              <p className="text-xs font-semibold">Subsidy Scheme : PM Surya Ghar: Muft Bijli Yojana</p>
-                            </div>
-
-                            <div className="text-center font-semibold text-xs">To whomsoever it may concern</div>
-
-                            <div className="space-y-0.5 text-[11.5px]">
-                              <div><strong>To</strong></div>
-                              <div className="font-bold">{tplConsumerName},</div>
-                              <div>{tplAddress}</div>
-                              <div><strong>State :</strong> {tplState} &nbsp; <strong>Pin Code :</strong> {tplPinCode}</div>
-                              <div><strong>PAN :</strong> {(selectedCustomer as any)?.pan || '—'}, <strong>GST Number :</strong> {(selectedCustomer as any)?.gstin || '—'}</div>
-                              <div><strong>Application Number #</strong> {tplApplicationNo}</div>
-                            </div>
-
-                            <p className="text-justify">
-                              We, <strong>{tplVendorName}</strong>, Company Registered as Reseller of Solar-Panels having our registered unit at :{' '}
-                              {'Mahadev Ghat Road Ashwani Nagar Raipur (C.G.) State : Chhattisgarh Pin Code : 492001'} hereby certify and declare the following:
-                            </p>
-                            <p className="text-justify">
-                              The Solar Cells / Solar Module supplied against the Purchase Order # <strong>{tplInvoiceNumber}</strong> for Project / Customer: are detailed below.
-                            </p>
-                            <p className="text-justify">
-                              <strong>Solar Cell Manufactured By :</strong> {tplDcrModuleMake || 'Waaree Energies Limited'} — Address : NEW SURVEY NO. 1934, Plot -3, 4 and 6, TA- Chikhli, Dist. Navsari, Gujarat, 396530
-                            </p>
-                            <p className="text-justify">
-                              <strong>Solar Module Manufactured By :</strong> {tplDcrModuleMake || 'Waaree Energies Limited'} — Address : Survey No. 1934, 1939, 1941, 1942, NH-48, Degam, Chikhali, Navasari, Gujarat - 396530, India
-                            </p>
-                            <p className="text-justify">
-                              We hereby certify that the above-mentioned Solar Cells and Solar Modules have been manufactured in <strong>India</strong> and that <strong>no imported semi-finished cells, blue cells, or equivalent imported components</strong> have been used in their manufacturing process.
-                            </p>
-                            <p className="text-justify">
-                              The supplied Solar Cells and Solar Modules fully comply with the <strong>Domestic Content Requirement (DCR)</strong> prescribed by the <strong>Ministry of New and Renewable Energy (MNRE)</strong> and satisfy the applicable requirements under:
-                            </p>
-                            <ul className="list-disc pl-6 space-y-0.5 font-semibold">
-                              <li>CPSU Scheme – Phase II</li>
-                              <li>PM Surya Ghar: Muft Bijli Yojana</li>
-                              <li>PM-KUSUM Scheme</li>
-                              <li>Any other applicable DCR guidelines issued by MNRE and implemented by Solar Energy Corporation of India Limited (SECI).</li>
-                            </ul>
-                            <p className="text-justify">
-                              We undertake to maintain all supporting records, documents, manufacturing declarations, and related evidence substantiating the authenticity of this certificate. Such documents shall be produced before <strong>MNRE, SECI</strong>, or any authorized inspection committee whenever requested.
-                            </p>
-                            <p className="text-justify">
-                              We further undertake that neither we nor the manufacturer shall obstruct or restrict any inspection, verification, audit, or site visit conducted by <strong>MNRE, SECI</strong>, or their duly authorized representatives in connection with the
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1">
-                            <div className="flex justify-between">
-                              <span>Printed on : {tplInvoiceDate}</span>
-                              <span className="font-bold">1/5</span>
-                              <span>Printed By : {tplPrintedBy}</span>
-                            </div>
-                            <div className="text-center text-blue-800 font-semibold">
-                              Please visit us @ https://solardcrportal.nise.res.in/verifydcr and key in the DCR certificate number in the search box to verify the details and content of this DCR transaction
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* PAGE 2: DCR CERTIFICATE (CONTD.) */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
-                          <span className="flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-solar-600" />
-                            <span>DCR CERTIFICATE — Page 2 of 5</span>
-                          </span>
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                            A4 Sheet {2 + pOffset}
-                          </span>
-                        </div>
-                        <div
-                          data-pdf-page={String(2 + pOffset)}
-                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
-                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
-                        >
-                          <div className="space-y-4">
-                            <div className="flex items-center justify-between border-b-2 border-slate-800 pb-2 text-[11px]">
-                              <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
-                              <div><strong>Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
-                            </div>
-
-                            <div className="text-center border-b border-slate-400 pb-2">
-                              <h2 className="text-base font-bold">DCR (Domestic Content Requirement) Certificate</h2>
-                              <p className="text-xs font-semibold">Subsidy Scheme : PM Surya Ghar: Muft Bijli Yojana</p>
-                            </div>
-
-                            <p className="text-justify">
-                              manufacturing facilities, installations, or supplies covered under this certificate. We declare that the information furnished in this certificate is true, complete, and correct to the best of our knowledge and belief. We understand that any false declaration or misrepresentation may result in appropriate action under the applicable laws, contractual obligations, and the guidelines issued by MNRE and SECI.
-                            </p>
-
-                            <table className="w-full border-collapse border border-slate-800 text-center text-[11px]">
-                              <thead>
-                                <tr className="bg-slate-100 font-bold">
-                                  <th className="border border-slate-800 px-2 py-1.5">Invoice / E-Way Ref</th>
-                                  <th className="border border-slate-800 px-2 py-1.5">Date</th>
-                                  <th className="border border-slate-800 px-2 py-1.5">KW (Kilowatt)</th>
-                                  <th className="border border-slate-800 px-2 py-1.5">Quantity</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td className="border border-slate-800 px-2 py-1.5">{tplInvoiceNumber}</td>
-                                  <td className="border border-slate-800 px-2 py-1.5">{tplInvoiceDate}</td>
-                                  <td className="border border-slate-800 px-2 py-1.5">{totalKw}</td>
-                                  <td className="border border-slate-800 px-2 py-1.5">{totalQty}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-
-                            <table className="w-full border-collapse border border-slate-800 text-left text-[11px]">
-                              <thead>
-                                <tr className="bg-slate-100 font-bold">
-                                  <th className="border border-slate-800 px-2 py-1.5">Item Description</th>
-                                  <th className="border border-slate-800 px-2 py-1.5 text-center w-20">Quantity</th>
-                                  <th className="border border-slate-800 px-2 py-1.5 text-center w-20">KW</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td className="border border-slate-800 px-2 py-1.5">
-                                    BiN-08-{tplWcrModuleWattage || '585'}(DCR) (Wp : {tplWcrModuleWattage || '585'}, Efficiency : 22.65, Cell Technology : TopCon)<br />
-                                    M10 TOPCon-16BB G-G Module {tplWcrModuleWattage || '585'}Wp DCR
-                                  </td>
-                                  <td className="border border-slate-800 px-2 py-1.5 text-center">{totalQty}</td>
-                                  <td className="border border-slate-800 px-2 py-1.5 text-center">{totalKw}</td>
-                                </tr>
-                                <tr>
-                                  <td colSpan={3} className="border border-slate-800 px-2 py-1.5">
-                                    21-Aug-26 — Wafer to Cell Conversion - {tplDcrModuleMake || 'Waaree Energies Limited'}<br />
-                                    Cell Model : WSC-N-M10R-16BB Mono TOPCon Solar Cell, Cell Technology : TopCon, Wp : 8.37
-                                  </td>
-                                </tr>
-                                <tr>
-                                  <td colSpan={3} className="border border-slate-800 px-2 py-1.5">
-                                    07-Sep-26 — Solar Cells to Solar Panels Conversion - {tplDcrModuleMake || 'Waaree Energies Limited'}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-
-                            <div className="space-y-1.5">
-                              <div className="text-center font-bold text-xs">Panel Sr Numbers</div>
-                              <div className="grid grid-cols-3 border-t border-l border-slate-800 text-center text-[11px]">
-                                {serialList.map((sr, i) => (
-                                  <div key={i} className="border-r border-b border-slate-800 px-2 py-1 font-mono">
-                                    {sr} ({tplWcrModuleWattage || '585'} Wp)
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1">
-                            <div className="flex justify-between">
-                              <span>Printed on : {tplInvoiceDate}</span>
-                              <span className="font-bold">2/5</span>
-                              <span>Printed By : {tplPrintedBy}</span>
-                            </div>
-                            <div className="text-center text-blue-800 font-semibold">
-                              Please visit us @ https://solardcrportal.nise.res.in/verifydcr and key in the DCR certificate number in the search box to verify the details and content of this DCR transaction
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* PAGE 3: WARRANTY CERTIFICATE (SEC A & B) */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
-                          <span className="flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-solar-600" />
-                            <span>WARRANTY CERTIFICATE — Page 3 of 5</span>
-                          </span>
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                            A4 Sheet {3 + pOffset}
-                          </span>
-                        </div>
-                        <div
-                          data-pdf-page={String(3 + pOffset)}
-                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
-                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px]"
-                        >
-                          <div className="space-y-4">
-                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
-                            <div className="flex justify-between items-start border-b border-slate-400 pb-2 text-[11.5px]">
-                              <div className="space-y-0.5">
-                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
-                                <div><strong>Issue Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
-                                <div><strong>Applicable Scheme:</strong> <span className="text-red-700 font-bold">PM Surya Ghar: Muft Bijli Yojana</span></div>
-                              </div>
-                              <div className="text-right font-bold text-green-700 text-lg">{tplDcrModuleMake || 'WAAREE'}</div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section A - Manufacturer Details</div>
-                              <table className="w-full border-collapse border border-slate-800 text-[11px]">
-                                <tbody>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold w-48">Manufacturer Name</td><td className="border border-slate-800 px-2 py-1">{tplDcrModuleMake || 'Waaree Energies Limited'}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Address</td><td className="border border-slate-800 px-2 py-1">Survey No. 1934, 1939, 1941, 1942, NH-48, Degam, Chikhali, Navasari, Gujarat - 396530, India</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">BIS Ref</td><td className="border border-slate-800 px-2 py-1">R-72005533</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">GST Number</td><td className="border border-slate-800 px-2 py-1">24AAACA4043J2Z1</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Care Number</td><td className="border border-slate-800 px-2 py-1">18002121321</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Care E-mail</td><td className="border border-slate-800 px-2 py-1">cs@waaree.com</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Warranty Online Portal URL</td><td className="border border-slate-800 px-2 py-1">https://customerservice.waaree.online/solar/home.php</td></tr>
-                                </tbody>
-                              </table>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section B - Customer &amp; Installation Details (As Per DCR Portal)</div>
-                              <table className="w-full border-collapse border border-slate-800 text-[11px]">
-                                <tbody>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold w-48">Customer Name</td><td className="border border-slate-800 px-2 py-1">{tplConsumerName}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Customer Mobile</td><td className="border border-slate-800 px-2 py-1">{selectedCustomer?.primaryPhone || '8462900220'}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Installation / Project Site Address</td><td className="border border-slate-800 px-2 py-1">{tplAddress}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Application Number</td><td className="border border-slate-800 px-2 py-1">{tplApplicationNo}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Name</td><td className="border border-slate-800 px-2 py-1">{tplVendorName}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Mobile</td><td className="border border-slate-800 px-2 py-1">{tplVendorPhone}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Vendor Address</td><td className="border border-slate-800 px-2 py-1">{'Mahadev Ghat Road Ashwani Nagar Raipur (C.G.) State : Chhattisgarh Pin Code : 492001'}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Invoice Number</td><td className="border border-slate-800 px-2 py-1">{tplInvoiceNumber}</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Invoice Date</td><td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td></tr>
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-
-                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
-                            <div className="flex justify-between">
-                              <span></span>
-                              <span className="font-bold">3/5</span>
-                              <span>Printed By : {tplPrintedBy}</span>
-                            </div>
-                            <div className="font-bold">Validity of Digital Certificate</div>
-                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
-                          </div>
-                        </div>
-
-                        {/* PAGE 4: WARRANTY CERTIFICATE (SEC C, D, E) */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
-                          <span className="flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-solar-600" />
-                            <span>WARRANTY CERTIFICATE — Page 4 of 5</span>
-                          </span>
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                            A4 Sheet {4 + pOffset}
-                          </span>
-                        </div>
-                        <div
-                          data-pdf-page={String(4 + pOffset)}
-                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
-                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11px]"
-                        >
-                          <div className="space-y-3">
-                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
-
-                            <div className="space-y-1">
-                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section C - Module Details (Individual Serial No. Level)</div>
-                              <table className="w-full border-collapse border border-slate-800 text-center">
-                                <thead>
-                                  <tr className="bg-slate-100 font-bold">
-                                    <th className="border border-slate-800 px-2 py-1">Module Serial Number</th>
-                                    <th className="border border-slate-800 px-2 py-1">Model / Type</th>
-                                    <th className="border border-slate-800 px-2 py-1">Nameplate Wattage (Wp)</th>
-                                    <th className="border border-slate-800 px-2 py-1">Technology</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {serialList.map((sr, i) => (
-                                    <tr key={i}>
-                                      <td className="border border-slate-800 px-2 py-1 font-mono">{sr}</td>
-                                      <td className="border border-slate-800 px-2 py-1">BiN-08-{tplWcrModuleWattage || '585'}(DCR)</td>
-                                      <td className="border border-slate-800 px-2 py-1">{tplWcrModuleWattage || '585'}</td>
-                                      <td className="border border-slate-800 px-2 py-1">TopCon</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section D - Warranty Terms</div>
-                              <table className="w-full border-collapse border border-slate-800 text-center">
-                                <thead>
-                                  <tr className="bg-slate-100 font-bold">
-                                    <th className="border border-slate-800 px-2 py-1">Warranty Type</th>
-                                    <th className="border border-slate-800 px-2 py-1">Manufacturer Offered Period</th>
-                                    <th className="border border-slate-800 px-2 py-1">Commencement Date</th>
-                                    <th className="border border-slate-800 px-2 py-1">Expiry Date</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr>
-                                    <td className="border border-slate-800 px-2 py-1 font-bold text-left">Product / Workmanship Warranty</td>
-                                    <td className="border border-slate-800 px-2 py-1">10 years</td>
-                                    <td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td>
-                                    <td className="border border-slate-800 px-2 py-1">01-Dec-2036</td>
-                                  </tr>
-                                  <tr>
-                                    <td className="border border-slate-800 px-2 py-1 font-bold text-left">Power Output / Performance Warranty</td>
-                                    <td className="border border-slate-800 px-2 py-1">30 years</td>
-                                    <td className="border border-slate-800 px-2 py-1">{tplInvoiceDate}</td>
-                                    <td className="border border-slate-800 px-2 py-1">01-Dec-2056</td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                              <table className="w-full border-collapse border border-slate-800 text-center mt-1">
-                                <thead>
-                                  <tr className="bg-slate-100 font-bold">
-                                    <th className="border border-slate-800 px-2 py-1">Year-1 Power Output Guarantee (%)</th>
-                                    <th className="border border-slate-800 px-2 py-1">Annual Degradation Limit (% / yr)</th>
-                                    <th className="border border-slate-800 px-2 py-1">End-of-Life (Yr 25) Output Guarantee (%)</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr>
-                                    <td className="border border-slate-800 px-2 py-1">≥ 99% of nameplate</td>
-                                    <td className="border border-slate-800 px-2 py-1">≤ 0.4% /yr</td>
-                                    <td className="border border-slate-800 px-2 py-1">≥ 87.4% of nameplate</td>
-                                  </tr>
-                                </tbody>
-                              </table>
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section E - Complaint Handling Timelines (SOP 6)</div>
-                              <table className="w-full border-collapse border border-slate-800">
-                                <thead>
-                                  <tr className="bg-slate-100 font-bold text-center">
-                                    <th className="border border-slate-800 px-2 py-1">Stage</th>
-                                    <th className="border border-slate-800 px-2 py-1">Manufacturer Committed Timeline</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Complaint acknowledgement</td><td className="border border-slate-800 px-2 py-1">Within 48 hours</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Technical inspection / site visit by manufacturer</td><td className="border border-slate-800 px-2 py-1">Within 7 days</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">RCA / Technical assessment completion</td><td className="border border-slate-800 px-2 py-1">Within 10 days</td></tr>
-                                  <tr><td className="border border-slate-800 px-2 py-1 font-bold">Repair or replacement (standard)</td><td className="border border-slate-800 px-2 py-1">Within 30 days</td></tr>
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-
-                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
-                            <div className="flex justify-between">
-                              <span></span>
-                              <span className="font-bold">4/5</span>
-                              <span>Printed By : {tplPrintedBy}</span>
-                            </div>
-                            <div className="font-bold">Validity of Digital Certificate</div>
-                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
-                          </div>
-                        </div>
-
-                        {/* PAGE 5: WARRANTY CERTIFICATE (SEC F) */}
-                        <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
-                          <span className="flex items-center gap-1.5">
-                            <FileText className="w-4 h-4 text-solar-600" />
-                            <span>WARRANTY CERTIFICATE — Page 5 of 5</span>
-                          </span>
-                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                            A4 Sheet {5 + pOffset}
-                          </span>
-                        </div>
-                        <div
-                          data-pdf-page={String(5 + pOffset)}
-                          style={{ width: '794px', minHeight: '1123px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Times, serif' }}
-                          className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 relative flex flex-col justify-between shrink-0 mx-auto text-[11.5px] leading-relaxed"
-                        >
-                          <div className="space-y-4">
-                            <h2 className="text-center text-base font-bold underline">Solar PV Module Warranty Certificate</h2>
-                            <div className="flex justify-between items-start border-b border-slate-400 pb-2 text-[11.5px]">
-                              <div className="space-y-0.5">
-                                <div><strong>DCR Certificate Number:</strong> <span className="text-red-700 font-bold">{tplDcrNumber}</span></div>
-                                <div><strong>Issue Date:</strong> <span className="text-red-700 font-bold">{tplDcrIssueDate}</span></div>
-                                <div><strong>Applicable Scheme:</strong> <span className="text-red-700 font-bold">PM Surya Ghar: Muft Bijli Yojana</span></div>
-                              </div>
-                              <div className="text-right font-bold text-green-700 text-lg">{tplDcrModuleMake || 'WAAREE'}</div>
-                            </div>
-
-                            <div className="bg-slate-200 px-2 py-1 font-bold text-xs">Section F - Declaration</div>
-                            <p className="text-justify">
-                              This LIMITED WARRANTY STATEMENT applies to &ldquo;ELITE&rdquo; series &ldquo;N-type TOPCon&rdquo; Solar Photovoltaic Module(s) supplied by {tplDcrModuleMake || 'Waaree Energies Limited'}. The manufacturer warrants that the Module(s) shall be free from defects in material and workmanship that have an effect on the Module(s) functionality under normal application, installation, use and service.
-                            </p>
-                            <p className="text-justify">
-                              The manufacturer hereby declares that the solar PV modules covered under this certificate conform to applicable standards/guidelines, and that warranty obligations shall be discharged strictly in accordance with the MNRE Standard Operating Procedure for Warranty Management and Claims Settlement of Solar PV Modules under Distributed Renewable Energy Schemes (F. No. 318/84/2024-GCRT Part 3, dated 06.05.2026). Continuity of warranty obligations shall be maintained through any company restructuring, merger, insolvency, or dissolution.
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-slate-400 text-[10.5px] space-y-1 text-center">
-                            <div className="flex justify-between">
-                              <span></span>
-                              <span className="font-bold">5/5</span>
-                              <span>Printed By : {tplPrintedBy}</span>
-                            </div>
-                            <div className="font-bold">Validity of Digital Certificate</div>
-                            <div>This warranty certificate, issued digitally and authenticated through the DCR Portal shall be legally valid and enforceable.</div>
-                          </div>
-                        </div>
-                      </>
-                    );
-                  })()}
-
-                  {/* ===================================================== */}
-                  {/* TEMPLATE 1: SOLAR AGREEMENT (2 PAGES)                 */}
-                  {/* ===================================================== */}
-                  {isSolarAgreement && (
                     <>
-
                       {/* PAGE 1 HEADER BADGE */}
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>
-                            SOLAR AGREEMENT — Page {frontPageImage ? '2 of 3' : '1 of 2'}
-                          </span>
+                          <span>SOLAR AGREEMENT — Page {1 + pOffset} of {totalSheetCount}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                          A4 Sheet {frontPageImage ? '2' : '1'}
+                          A4 Sheet {1 + pOffset}
                         </span>
                       </div>
 
                       {/* PAGE 1 CONTENT SHEET */}
                       <div
-                        data-pdf-page={frontPageImage ? '2' : '1'}
-                        style={{
-                          width: '794px',
-                          minHeight: '1123px',
-                          boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
-                        }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        data-pdf-page={String(1 + pOffset)}
+                        style={pageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[68px] pt-[56px] pb-[44px] relative flex flex-col justify-between shrink-0 mx-auto"
                       >
-                        <div className="space-y-4">
-                          {/* Document Header */}
-                          <div className="text-center space-y-1 mb-5 border-b-2 border-slate-900 pb-3">
-                            <h2 className="text-lg font-bold tracking-tight uppercase">Annexure 2</h2>
-                            <h3 className="text-sm font-bold leading-snug">
-                              Agreement between Consumer &amp; Vendor for installation of grid connected rooftop solar (RTS) project under PM – Surya Ghar Muft Bijli Yojana
-                            </h3>
-                            <p className="text-[11px] text-slate-600 pt-1">
-                              This agreement is executed on <strong>{tplAgreementDate}</strong> for design, supply, installation, commissioning and 5-year comprehensive maintenance of RTS project/system along with warranty under PM Surya Ghar Muft Bijli Yojana
-                            </p>
-                            {tplConsumerNumber && (
-                              <p className="text-[11px] font-mono font-semibold pt-0.5 text-slate-700">
-                                Consumer Application / BP No: <span className="underline font-bold">{tplConsumerNumber}</span>
-                              </p>
-                            )}
-                          </div>
+                        <div className="space-y-2.5 text-justify">
+                          <h2 className="text-center font-bold text-[19px] text-black pb-1">
+                            Annexure 2
+                          </h2>
+                          <p>
+                            Agreement between Consumer &amp; Vendor for installation of grid connected rooftop solar (RTS) project under PM – Surya Ghar Muft Bijli Yojana This agreement is executed on{' '}
+                            <span className="inline-block border-b border-black min-w-[140px] text-center">
+                              {tplAgreementDate || ''}
+                            </span>{' '}
+                            for design, supply, installation, commissioning and 5-year comprehensive maintenance of RTS project/system along with warranty under PM Surya Ghar Muft Bijli Yojana
+                          </p>
 
-                          {/* Between Parties */}
-                          <div className="space-y-2 text-justify mb-4">
-                            <p className="font-bold text-xs uppercase tracking-wider text-center">Between</p>
-                            <p className="pl-4 border-l-2 border-slate-400">
-                              <strong>{tplConsumerName}</strong>
-                              {tplParentage ? (
-                                <>
-                                  , S/o <strong>{tplParentage}</strong>
-                                </>
-                              ) : null}{' '}
-                              (Consumer No: <strong>{tplConsumerNumber}</strong>), having address at{' '}
-                              <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong> (hereinafter referred to as <strong>first Party i.e./consumer/ purchaser/owner of system</strong>).
-                            </p>
-                            <p className="text-center font-bold text-xs uppercase tracking-wider my-0.5">And</p>
-                            <p className="pl-4 border-l-2 border-slate-400">
-                              <strong>{tplVendorName}</strong>, having registered office at <strong>{tplVendorOffice}</strong> (hereinafter referred to as <strong>second Party i.e. Vendor/ contractor/System Integrator</strong>).
-                            </p>
-                          </div>
+                          <p className="text-center font-bold text-[17px] py-0.5">Between</p>
 
-                          {/* Whereas */}
-                          <div className="space-y-2 text-justify mb-4">
-                            <p>
-                              <strong>Whereas</strong> First Party wishes to install a Grid Connected Rooftop Solar Plant on the rooftop of the residential building of the Consumer under <strong>PM Surya Ghar Muft Bijli Yojana</strong>.
-                            </p>
-                            <p>
-                              <strong>And whereas</strong> Second Party has verified availability of appropriate roof and found it feasible to install a Grid Connected Roof Top Solar plant and that the second party is willing to design, supply, install, test, commission and carry out Operation &amp; Maintenance of the Rooftop Solar plant for 5-year period on this day, the First Party and Second Party agree to the following:
-                            </p>
-                          </div>
+                          <p>
+                            <strong className="underline">{tplConsumerNumber}</strong>{' '}
+                            Name of Consumer having address{' '}
+                            <strong className="underline">
+                              {tplConsumerName}
+                              {tplParentage ? `, at ${tplParentage}` : ''} {tplAddress}, District: {tplDistrict}, State: {tplState}.
+                            </strong>{' '}
+                            hereinafter referred to as first Party i.e./consumer/ consumer/purchaser/owner of system).
+                          </p>
 
-                          {/* First Party Undertakings (1 to 6) */}
-                          <div className="space-y-1 mb-4">
-                            <h4 className="font-bold text-xs uppercase border-b border-slate-300 pb-0.5">
-                              The First Party hereby undertakes to perform the following activities:
-                            </h4>
-                            <ol className="list-decimal pl-5 space-y-1 text-justify text-[11px]">
-                              <li>Submission of online application at National Portal for installation of RTS project/system, Submission of application for net-metering and system inspection and upload of the relevant documents on the National Portal of the scheme.</li>
-                              <li>Provide secure storage of the material of the RTS plant delivered at the premises till handover of the system.</li>
-                              <li>Provide access to the Roof Top during installation of the plant, operation &amp; maintenance, testing of the plant and equipment and for meter reading from solar meter, inverter etc.</li>
-                              <li>Provide electricity during plant installation and water for cleaning of the panels.</li>
-                              <li>Report any malfunctioning of the plant to the Vendor during the warranty period.</li>
-                              <li>Pay the amount as per the payment schedule as mutually agreed with the vendor, including any additional amount to the second party for any additional work / customization required depending upon the building condition.</li>
-                            </ol>
-                          </div>
+                          <p className="text-center font-bold text-[17px] py-0.5">And</p>
 
-                          {/* Second Party Undertakings (Points 1 to 6 on Page 1) */}
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-xs uppercase border-b border-slate-300 pb-0.5">
-                              The Second Party hereby undertakes to perform the following activities:
-                            </h4>
-                            <ol className="list-decimal pl-5 space-y-1.5 text-justify text-[11px]">
-                              <li><strong>Compliance:</strong> The Vendor must follow all the standards and safety guidelines prescribed under state regulations and technical standards prescribed by MNRE for RTS projects, failing which the vendor is liable for blacklisting from participation in the govt. project/ scheme and other penal actions in accordance with the law. The responsibility of supply, installation and commissioning of the rooftop solar project/system in complete compliance with MNRE scheme guidelines lies with the Vendor.</li>
-                              <li><strong>Site Survey:</strong> Site visit, survey and development of detailed project report for installation of RTS system. This also includes feasibility study of roof, strength of roof and shadow free area. If any additional work or customization is involved for the plant installation as per site condition and requirement of the consumer building, the Vendor shall prepare an estimate and can raise separate invoice including GST in addition to the amount towards standard plant cost. The consumer shall pay the amount for such additional work directly to the Vendor.</li>
-                              <li><strong>Design &amp; Engineering:</strong> Design of plant along with drawings and selection of components as per standard provided by the DISCOM/SERC/MNRE for best performance and safety of the plant.</li>
-                              <li><strong>Module and Inverter:</strong> The solar modules, including the solar cells, should be manufactured in India. Both the solar modules and inverters shall conform to the relevant standards and specifications prescribed by MNRE. Any other requirement, viz. star labelling (solar modules), quality control orders and standards &amp; labelling (inverters) etc., shall also be complied.</li>
-                              <li><strong>Procurement &amp; Supply:</strong> Procurement of complete system as per BIS/IS/IEC standard (whatever applicable) &amp; safety guidelines for installation of rooftop solar plants. The supplied materials should comply with all MNRE standards for release of subsidy.</li>
-                              <li><strong>Installation &amp; Civil work:</strong> Complete civil work, structure work and electrical work (including drawings) following all the safety and relevant BIS standards.</li>
-                            </ol>
-                          </div>
+                          <p>
+                            <strong>{tplVendorName}</strong>, having registered office at{' '}
+                            <strong>{tplVendorOffice}</strong> (hereinafter referred to as second Party i.e. Vendor/ contractor/System Integrator).
+                          </p>
+
+                          <p className="text-center font-bold text-[17px] py-0.5">Whereas</p>
+
+                          <p>
+                            First Party wishes to install a Grid Connected Rooftop Solar Plant on the rooftop of the residential building of the Consumer under PM Surya Ghar Muft Bijli Yojana.
+                          </p>
+
+                          <p className="text-center font-bold text-[17px] py-0.5">And whereas</p>
+
+                          <p>
+                            Second Party has verified availability of appropriate roof and found it feasible to install a Grid Connected Roof Top Solar plant and that the second party is willing to design, supply, install, test, commission and carry out Operation &amp; Maintenance of the Rooftop Solar plant for 5year period on this day, the First Party and Second Party agree to the following:
+                          </p>
+
+                          <p className="font-bold underline pt-1">
+                            The First Party here by under takes to perform the following activities:
+                          </p>
+                          <ol className="list-decimal pl-10 space-y-1 text-justify">
+                            <li>Submission of online application at National Portal for installation of RTS project/system, Submission of application for net-metering and system inspection and upload of the relevant documents on the National Portal of the scheme</li>
+                            <li>Provide secure storage of the material of the RTS plant delivered at the premises till handover of the system.</li>
+                            <li>Provide access to the Roof Top during installation of the plant, operation &amp; maintenance, testing of the plant and equipment and for meter reading from solar meter, inverter etc.</li>
+                            <li>Provide electricity during plant installation and water for cleaning of the panels.</li>
+                            <li>Report any malfunctioning of the plant to the Vendor during the warranty period.</li>
+                            <li>Pay the amount as per the payment schedule as mutually agreed with the vendor, including any additional amount to the second party for any additional work /customization required depending upon the building condition</li>
+                          </ol>
+
+                          <p className="font-bold underline pt-1">
+                            The Second Party hereby under takes to perform the following activities:
+                          </p>
+                          <ol className="list-decimal pl-10 space-y-1 text-justify">
+                            <li>The Vendor must follow all the standards and safety guidelines prescribed under state regulations and technical standards prescribed by MNRE for RTS projects, failing which the vendor is liable for blacklisting from participation in the govt. project/ scheme and other penal actions in accordance with the law. The responsibility of supply, installation and commissioning of the rooftop solar project/system in complete compliance with MNRE scheme guidelines lies with the Vendor.</li>
+                            <li><strong>Site Survey:</strong> Site visit, survey and development of detailed project report for installation of RTS</li>
+                          </ol>
                         </div>
 
-                        {/* Page 1 Footer */}
-                        <div className="pt-3 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-serif">
-                          <span>PM Surya Ghar Muft Bijli Yojana • Official Model RTS Agreement</span>
-                          <span className="font-bold">Page 1 of 2 (Continued on Next Page →)</span>
+                        <div className="pt-5 flex items-center text-[15px] text-black">
+                          <span className="flex-1 text-center pl-6">Guide lines for PM-Surya Ghar: Muft Bijli Yojana</span>
+                          <span className="w-6 text-right text-[13px]">1</span>
                         </div>
                       </div>
 
@@ -2617,152 +2145,137 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>
-                            SOLAR AGREEMENT — Page {frontPageImage ? '3 of 3' : '2 of 2'} (Next Page)
-                          </span>
+                          <span>SOLAR AGREEMENT — Page {2 + pOffset} of {totalSheetCount}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                          A4 Sheet {frontPageImage ? '3' : '2'}
+                          A4 Sheet {2 + pOffset}
                         </span>
                       </div>
 
                       {/* PAGE 2 CONTENT SHEET */}
                       <div
-                        data-pdf-page={frontPageImage ? '3' : '2'}
-                        style={{
-                          width: '794px',
-                          minHeight: '1123px',
-                          boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
-                        }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        data-pdf-page={String(2 + pOffset)}
+                        style={pageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[68px] pt-[56px] pb-[44px] relative flex flex-col justify-between shrink-0 mx-auto"
                       >
-                        <div className="space-y-3.5">
-                          {/* Mini Header */}
-                          <div className="flex justify-between items-center border-b border-slate-300 pb-1.5 mb-2 text-[11px] font-semibold text-slate-700">
-                            <span>SOLAR AGREEMENT • Annexure 2 (Contd.)</span>
-                            <span>Consumer BP No: <strong>{tplConsumerNumber}</strong></span>
-                          </div>
-
-                          {/* Second Party Undertakings (Points 7 to 18 on Page 2) */}
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-xs uppercase border-b border-slate-300 pb-0.5">
-                              The Second Party Undertakings (Continued from Page 1):
-                            </h4>
-                            <ol start={7} className="list-decimal pl-5 space-y-1 text-justify text-[11px]">
-                              <li><strong>Documentation (Technical Catalogues/Warranty Certificates/BIS certificates/other test reports etc):</strong> All such documents shall be provided to the consumer for online uploading and submission of technical specifications, IEC/BIS report, Sr. Nos, Warranty card of Solar Panel &amp; Inverter, Layout &amp; Electrical SLD, Structure Design and Drawing, Cable and other detailed documents.</li>
-                              <li><strong>Project completion report (PCR):</strong> Assisting the consumer in filling and uploading of signed documents (Consumer &amp; Vendor) on the national portal.</li>
-                              <li><strong>Warranty:</strong> System warranty certificates should be provided to the consumer. The complete system should be warranted for 5 years from the date of commissioning by DISCOM. Individual component warranty documents provided by the manufacturer shall be provided to the consumer and all possible assistance should be extended to the consumer for claiming the warranty from the manufacturer.</li>
-                              <li><strong>NET Meter &amp; Grid Connectivity:</strong> Net meter supply/procurement, testing and approvals shall be in the scope of vendor. Grid connection of the plant shall be in the scope of the vendor.</li>
-                              <li><strong>Testing and Commissioning:</strong> The vendor shall be present at the time of testing and commissioning by the DISCOM.</li>
-                              <li><strong>Operation &amp; Maintenance:</strong> Five (5) years Comprehensive Operation and Maintenance including overhauling, wear and tear and regular checking of healthiness of system at proper interval shall be in the scope of vendor. The vendor shall also educate the consumer on best practices for cleaning of the modules and system maintenance.</li>
-                              <li><strong>Insurance:</strong> Any insurance cost pertaining to material transfer/storage before commissioning of the system shall be in the scope of the vendor.</li>
-                              <li><strong>Applicable Standard:</strong> The system must meet the technical standards and specifications notified by MNRE. The vendor is solely responsible to supply component and service which meets the technical standards and specification prescribed by MNRE and State DISCOMs.</li>
-                              <li><strong>Project/system cost &amp; payment terms:</strong> The cost of the plant and payment schedule should be mutually discussed and decided between the vendor and consumer. The consumer may opt for milestone-based payment to the vendor and the same shall be included in the agreement.</li>
-                              <li><strong>Dispute:</strong> In-case of any dispute between consumer and vendor (in supply/installation/ maintenance of system or payment terms), both parties must settle the same mutually or as per law. MNRE/DISCOM shall not be liable for, and would not be a party to any dispute arising between vendor and consumer.</li>
-                              <li><strong>Subsidy / Project Related Documents:</strong> Vendor must provide all the documents to consumer and help in uploading the same to National Portal for smooth release of subsidy.</li>
-                              <li><strong>Performance of Plant:</strong> The Performance Ratio (PR) of Plant must be 75% at the time of commissioning of the project by DISCOM or its authorized agency. Vendor must provide (returnable basis) radiation sensor with valid calibration certificate of any NABL / International laboratory at the time of commissioning / testing of the plant. Vendor must maintain the PR of the plant till warranty of project i.e. 5 years from the date of commissioning.</li>
-                            </ol>
-                          </div>
-
-                          {/* Payment Terms Table */}
-                          <div className="space-y-1 pt-1">
-                            <h4 className="font-bold text-xs uppercase border-b border-slate-300 pb-0.5">
-                              Mutually Agreed Terms of Payment:
-                            </h4>
-                            <p className="text-[11px] text-slate-700">Applicant shall pay the total cost to the Vendor as under:</p>
-                            <table className="w-full border-collapse border border-slate-400 text-left my-1 text-[11px]">
-                              <thead>
-                                <tr className="bg-slate-100">
-                                  <th className="border border-slate-400 px-3 py-1 font-bold w-14 text-center">S.No.</th>
-                                  <th className="border border-slate-400 px-3 py-1 font-bold w-28 text-center">Milestone (%)</th>
-                                  <th className="border border-slate-400 px-3 py-1 font-bold">Payment Description</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td className="border border-slate-400 px-3 py-1 font-mono text-center">1</td>
-                                  <td className="border border-slate-400 px-3 py-1 font-bold text-center">{tplAdvancePercent}</td>
-                                  <td className="border border-slate-400 px-3 py-1">{tplAdvanceDesc}</td>
-                                </tr>
-                                <tr>
-                                  <td className="border border-slate-400 px-3 py-1 font-mono text-center">2</td>
-                                  <td className="border border-slate-400 px-3 py-1 font-bold text-center">{tplMilestonePercent}</td>
-                                  <td className="border border-slate-400 px-3 py-1">{tplMilestoneDesc}</td>
-                                </tr>
-                                <tr>
-                                  <td className="border border-slate-400 px-3 py-1 font-mono text-center">3</td>
-                                  <td className="border border-slate-400 px-3 py-1 font-bold text-center">{tplFinalPercent}</td>
-                                  <td className="border border-slate-400 px-3 py-1">{tplFinalDesc}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-
-                          {/* Signatures & Seal */}
-                          <div className="pt-3 border-t-2 border-slate-300 grid grid-cols-2 gap-8">
-                            {/* First Party (Consumer) */}
-                            <div className="space-y-3">
-                              <div>
-                                <p className="font-bold text-xs uppercase">Signature of First Party (Consumer)</p>
-                                <p className="text-[11px] text-slate-600">Consumer / Purchaser / Owner</p>
-                              </div>
-                              <div className="border-b border-slate-400 w-44 h-7"></div>
-                              <div className="text-[11px] space-y-0.5">
-                                <p><strong>Name:</strong> {tplConsumerName}</p>
-                                <p><strong>Address:</strong> {tplParentage} {tplAddress}</p>
-                                <p><strong>District:</strong> {tplDistrict}, <strong>State:</strong> {tplState}</p>
-                              </div>
-                            </div>
-
-                            {/* Second Party (Vendor) with Official Stamp */}
-                            <div className="space-y-1">
-                              <p className="font-bold text-xs uppercase">Signature of Second Party (Vendor)</p>
-                              <p className="text-[11px] text-slate-600">For {tplVendorName}</p>
-
-                              <div className="py-0.5">
-                                <img
-                                  src={RAREBOX_STAMP_BASE64}
-                                  alt="Rarebox LLP Stamp & Signature"
-                                  className="w-28 h-28 object-contain filter contrast-125"
-                                />
-                              </div>
-
-                              <div className="text-[11px] space-y-0.5">
-                                <p><strong>Name:</strong> {tplVendorSignatory}</p>
-                                <p><strong>Address:</strong> Ashwini Nagar, Raipur</p>
-                                <p><strong>District:</strong> Raipur, <strong>State:</strong> Chhattisgarh</p>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Disclaimer */}
-                          <div className="pt-2 border-t border-slate-300 text-[10px] text-slate-500 text-center leading-tight">
-                            <p>
-                              <strong>Disclaimer:</strong> This agreement is between vendor and consumer and any dispute related to the same shall not involve any third party including MNRE and Distribution Utilities.
-                            </p>
-                          </div>
+                        <div className="space-y-1.5 text-justify">
+                          <p className="pl-10">
+                            system. This also includes feasibility study of roof, strength of roof and shadow free area. If any additional work or customization is involved for the plant installation as per site condition and requirement of the consumer building, the Vendor shall prepare an estimate and can raise separate invoice including GST in addition to the amount towards standard plant cost. The consumer shall pay the amount for such additional work directly to the Vendor.
+                          </p>
+                          <ol start={3} className="list-decimal pl-10 space-y-1 text-justify">
+                            <li><strong>Design &amp; Engineering:</strong> Design of plant along with drawings and selection of components as per standard provided by the DISCOM/SERC/MNRE for best performance and safety of the plant.</li>
+                            <li><strong>Module and Inverter:</strong> The solar modules, including the solar cells, should be manufactured in India. Both the solar modules and inverters shall conform to the relevant standards and specifications prescribed by MNRE. Any other requirement, viz. star labelling (solar modules), quality control orders and standards &amp; labelling (inverters) etc., shall also be complied.</li>
+                            <li><strong>Procurement &amp; Supply:</strong> Procurement of complete system as per BIS/IS/IEC standard (whatever applicable) &amp; safety guidelines for installation of rooftop solar plants. The supplied materials should comply with all MNRE standards for release of subsidy.</li>
+                            <li><strong>Installation &amp; Civil work:</strong> Complete civil work, structure work and electrical work (including drawings) following all the safety and relevant BIS standards.</li>
+                            <li><strong>Documentation (Technical Catalogues/Warranty Certificates/BIS certificates/other test reports etc):</strong> All such documents shall be provided to the consumer for online uploading and submission of technical specifications, IEC/BIS report, Sr. Nos, Warranty card of Solar Panel &amp; Inverter, Layout &amp; Electrical SLD, Structure Design and Drawing, Cable and other detailed documents.</li>
+                            <li><strong>Project completion report (PCR):</strong> Assisting the consumer in filling and uploading of signed documents (Consumer &amp; Vendor) on the national portal.</li>
+                            <li><strong>Warranty:</strong> System warranty certificates should be provided to the consumer. The complete system should be warranted for 5 years from the date of commissioning by DISCOM. Individual component warranty documents provided by the manufacturer shall be provided to the consumer and all possible assistance should be extended to the consumer for claiming the warranty from the manufacturer.</li>
+                            <li><strong>NET Meter &amp; Grid Connectivity:</strong> Net meter supply/procurement, testing and approvals shall be in the scope of vendor. Grid connection of the plant shall be in the scope of the vendor.</li>
+                            <li><strong>Testing and Commissioning:</strong> The vendor shall be present at the time of testing and commissioning by the DISCOM.</li>
+                            <li><strong>Operation &amp; Maintenance:</strong> Five (5) years Comprehensive Operation and Maintenance including overhauling, wear and tear and regular checking of healthiness of system at proper interval shall be in the scope of vendor. The vendor shall also educate the consumer on best practices for cleaning of the modules and system maintenance.</li>
+                            <li><strong>Insurance:</strong> Any insurance cost pertaining to material transfer/storage before commissioning of the system shall be in the scope of the vendor.</li>
+                            <li><strong>Applicable Standard:</strong> The system must meet the technical standards and specifications notified by MNRE. The vendor is solely responsible to supply component and service which meets the technical standards and specification prescribed by MNRE and State DISCOMs.</li>
+                            <li><strong>Project/system cost &amp; payment terms:</strong> The cost of the plant and payment schedule should be mutually discussed and decided between the vendor and consumer. The consumer may opt for milestone-based payment to the vendor and the same shall be included in the agreement.</li>
+                            <li><strong>Dispute:</strong> In-case of any dispute between consumer and vendor (in supply/installation/ maintenance of system or payment terms), both parties must settle the same mutually or as per law. MNRE/DISCOM shall not be liable for, and would not be a party to any dispute arising</li>
+                          </ol>
                         </div>
 
-                        {/* Page 2 Footer */}
-                        <div className="pt-3 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-serif">
-                          <span>PM Surya Ghar Muft Bijli Yojana • Official Model RTS Agreement</span>
-                          <span className="font-bold">Page 2 of 2 (Fully Executed)</span>
+                        <div className="pt-5 flex items-center text-[15px] text-black">
+                          <span className="flex-1 text-center pl-6">Guide lines for PM-Surya Ghar: Muft Bijli Yojana</span>
+                          <span className="w-6 text-right text-[13px]">2</span>
+                        </div>
+                      </div>
+
+                      {/* PAGE 3 HEADER BADGE */}
+                      <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-solar-600" />
+                          <span>SOLAR AGREEMENT — Page {3 + pOffset} of {totalSheetCount}</span>
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                          A4 Sheet {3 + pOffset}
+                        </span>
+                      </div>
+
+                      {/* PAGE 3 CONTENT SHEET */}
+                      <div
+                        data-pdf-page={String(3 + pOffset)}
+                        style={pageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[68px] pt-[56px] pb-[44px] relative flex flex-col justify-between shrink-0 mx-auto"
+                      >
+                        <div className="space-y-4">
+                          <div className="space-y-1.5 text-justify">
+                            <p className="pl-10">between vendor and consumer.</p>
+                            <ol start={17} className="list-decimal pl-10 space-y-1.5 text-justify">
+                              <li><strong>Subsidy / Project Related Documents:</strong> Vendor must provide all the documents to consumer and help in uploading the same to National Portal for smooth release of subsidy.</li>
+                              <li><strong>Performance of Plant:</strong> The Performance Ratio (PR) of Plant must be 75% at the time of commissioning of the project by DISCOM or its authorized agency. Vendor must provide (returnable basis) radiation sensor with valid calibration certificate of any NABL / International laboratory at the time of commissioning / testing of the plant. Vendor must maintain the PR of the plant till warranty of project i.e. 5 years from the date of commissioning.</li>
+                              <li><strong>Mutually Agreed Terms of Payment …</strong></li>
+                            </ol>
+
+                            <div className="pt-2 space-y-1 pl-4">
+                              <p>Applicant shall pay the total cost to the Vendor as under:</p>
+                              <p className="pl-4">i. &nbsp;{tplAdvancePercent} {tplAdvanceDesc}</p>
+                              <p className="pl-4">ii. {tplMilestonePercent} {tplMilestoneDesc}</p>
+                              <p className="pl-4">iii. {tplFinalPercent} {tplFinalDesc}</p>
+                            </div>
+                          </div>
+
+                          {/* Signatures & Seal (Exact Side-by-Side Layout Matching Original PDF) */}
+                          <div className="pt-14 grid grid-cols-2 gap-10 items-start">
+                            <div className="pt-[102px] space-y-0.5 text-[14px] leading-snug">
+                              <p className="font-bold">Signature of First Party</p>
+                              <p>Name: <strong className="uppercase">{tplConsumerName}</strong></p>
+                              <p>
+                                Address:{' '}
+                                <strong className="underline uppercase">
+                                  {tplParentage ? `${tplParentage} ` : ''}
+                                  {tplAddress}
+                                </strong>
+                              </p>
+                              <p>District: {tplDistrict}</p>
+                              <p>State: {tplState}.</p>
+                            </div>
+
+                            <div className="pl-10 space-y-0.5 text-[14px] leading-snug">
+                              <img
+                                src={RAREBOX_STAMP_BASE64}
+                                alt="Rarebox LLP Stamp & Signature"
+                                className="w-[100px] h-[100px] object-contain filter contrast-125 mb-1 ml-2"
+                              />
+                              <p className="font-bold">Signature of Second Party</p>
+                              <p>Name: {tplVendorSignatory}</p>
+                              <p>Address: Ashwini Nagar, Raipur</p>
+                              <p>District: Raipur</p>
+                              <p>State: Chhattisgarh</p>
+                            </div>
+                          </div>
+
+                          <p className="pt-16 text-[14.5px] leading-snug text-black">
+                            Disclaimer: This agreement is between vendor and consumer and any dispute related to the same shall not involve any third party including MNRE and Distribution Utilities
+                          </p>
+                        </div>
+
+                        <div className="pt-5 flex items-center text-[15px] text-black">
+                          <span className="flex-1 text-center pl-6">Guide lines for PM-Surya Ghar: Muft Bijli Yojana</span>
+                          <span className="w-6 text-right text-[13px]">3</span>
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
 
                   {/* ===================================================== */}
-                  {/* TEMPLATE 2: APPLICATION FOR GRID CONNECTIVITY (1 PAGE) */}
-                  {/* Matches COVER_LETTER.docx exactly                     */}
+                  {/* TEMPLATE 2: COVER LETTER (1 PAGE)                     */}
+                  {/* Matches original COVER LETTER PDF pixel-for-pixel     */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'GRID_CONNECTIVITY_APP' && (
+                  {selectedTemplateId === 'GRID_CONNECTIVITY_APP' && (() => {
+                    const pOffset = frontPageImage ? 1 : 0;
+                    return (
                     <>
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>COVER LETTER — Page 1 of 1</span>
+                          <span>COVER LETTER — Page {1 + pOffset} of {1 + pOffset}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
                           1 Page A4 Formatted
@@ -2770,111 +2283,123 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       </div>
 
                       <div
-                        data-pdf-page="1"
+                        data-pdf-page={String(1 + pOffset)}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
                           boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
+                          fontFamily: '"Times New Roman", Times, serif',
+                          color: '#000000'
                         }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[54px] pt-[18px] pb-[48px] relative flex flex-col justify-start shrink-0 mx-auto"
                       >
                         <RareboxWatermark />
 
-                        <div className="space-y-4 relative z-10">
-                          {/* Official Rarebox Letterhead */}
-                          <RareboxLetterhead />
+                        <div className="relative z-10">
+                          <RareboxLetterhead bleedPx={54} />
 
-                          {/* Shaded Date Box at top right */}
-                          <div className="flex justify-end text-[13px] font-serif mb-2">
-                            <div className="border border-slate-300 bg-slate-100/90 px-3 py-1 font-semibold text-slate-900 rounded-xs">
-                              Date: &nbsp;{tplAgreementDate}
-                            </div>
+                          {/* Date top-right (plain matching original PDF) */}
+                          <div className="flex justify-end text-[15px] mt-1 mb-6">
+                            <span>
+                              Date{' '}
+                              <span className="inline-block min-w-[100px] text-center">
+                                {tplAgreementDate || '………………'}
+                              </span>
+                            </span>
                           </div>
 
                           {/* Addressed To CSPDCL */}
-                          <div className="space-y-1 text-[13px] font-serif">
-                            <p className="font-bold">To,</p>
-                            <p className="pl-6 font-bold text-slate-900">Sub Division AE</p>
-                            <p className="pl-6 font-bold text-slate-800">C S P D C L</p>
-                            <p className="pl-6 font-bold text-slate-900">
+                          <div className="text-[15.5px] leading-[1.4] mb-6 pl-4">
+                            <p>To,</p>
+                            <p className="pl-12 mt-4">Sub Division AE</p>
+                            <p className="pl-12">C S P D C L</p>
+                            <p className="pl-12 font-bold underline">
                               Sub Division AE {tplDiscomSubDivAE.startsWith('Sub. Div.') ? tplDiscomSubDivAE : `Sub. Div. ${tplDiscomSubDivAE}`}
                             </p>
                           </div>
 
                           {/* Subject Line */}
-                          <div className="my-3 font-serif font-bold text-[13.5px]">
-                            <p>
-                              Subject: Application for Grid Connectivity Rooftop{' '}
-                              <strong>{tplCapacityKwp} KW</strong> SP Solar Power plant.
-                            </p>
-                          </div>
+                          <p className="text-[15.5px] font-bold mb-6 pl-4">
+                            Subject: Application for Grid Connectivity Rooftop {tplCapacityKwp} KW SP Solar Power plant.
+                          </p>
 
                           {/* Body Text */}
-                          <div className="space-y-3 font-serif text-[13px] leading-relaxed text-justify">
-                            <p className="font-bold">Respected Sir,</p>
-                            <p>
-                              We would like to inform you that installed <strong>{tplCapacityKwp} KW</strong> Grid Connected Solar Power Plant at home building Roof Top to <strong>{tplConsumerName}</strong>, at <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong>. Details of Roof Top SPV to be installed in as under:
+                          <div className="text-[15.5px] leading-[2.0] pl-4 pr-2">
+                            <p className="mb-1">Respected Sir,</p>
+                            <p className="text-justify" style={{ textIndent: '64px' }}>
+                              We would like to inform you that installed{' '}
+                              <strong className="underline">{tplCapacityKwp} KW</strong> Grid Connected Solar Power Plant at home building Roof Top to{' '}
+                              <strong className="underline">{tplConsumerName}</strong>, at{' '}
+                              <strong className="underline">{tplAddress}, District: {tplDistrict}</strong>, State: {tplState}. Details of Roof Top SPV to be installed in as under:
                             </p>
 
-                            <div className="my-3 pl-6 space-y-1.5 text-[13px]">
+                            <div className="mt-7 mb-7 text-[15px] leading-[1.35]">
                               <p>
-                                <span className="font-bold">Name-</span> &nbsp;&nbsp;
-                                <strong>{tplConsumerName}</strong>
+                                Name- &nbsp;<strong>{tplConsumerName}</strong>
                               </p>
                               <p>
-                                <span className="font-bold">Address –</span> &nbsp;
-                                <strong>{tplAddress}</strong>
+                                Address – <strong>{tplAddress}</strong>
+                              </p>
+                              <p className="underline">
+                                District: {tplDistrict}, State: {tplState}.
                               </p>
                               <p>
-                                <span className="font-bold">District:</span> &nbsp;
-                                <span>{tplDistrict}, State: {tplState}.</span>
+                                <strong className="underline">MOB – {tplMobile}</strong>
                               </p>
                               <p>
-                                <span className="font-bold">MOB –</span> &nbsp;
-                                <strong>{tplMobile}</strong>
-                              </p>
-                              <p>
-                                <span className="font-bold">BP-</span> &nbsp;&nbsp;
-                                <strong>{tplConsumerNumber}</strong>
+                                <strong className="underline">BP- {tplConsumerNumber}</strong>
                               </p>
                             </div>
 
-                            <p>
+                            <p className="text-justify">
                               We are submitting all required documents, certificates, etc related to our SPV. We request you to permit us to connect to the Grid (LV Connection).
                             </p>
 
-                            <p className="pt-2 font-bold">Thanking You,</p>
+                            <p className="text-center mt-8">Thanking You,</p>
                           </div>
-                        </div>
 
-                        {/* Authorized Signatory with Official Rarebox Stamp */}
-                        <div className="flex justify-between items-end mt-8 pt-4 relative z-10">
-                          <div></div>
-                          <div className="flex flex-col items-center text-center">
-                            <img
-                              src={RAREBOX_STAMP_BASE64}
-                              alt="Rarebox LLP Stamp & Signature"
-                              className="w-36 h-24 object-contain mb-1 filter contrast-125"
-                            />
-                            <p className="font-serif font-bold text-[12.5px] text-slate-900">For, RAREBOX LLP</p>
-                            <p className="font-serif text-[11.5px] text-slate-700">Authorized Signatory</p>
+                          {/* Authorized Signatory with Official Rarebox Stamp */}
+                          <div className="flex justify-end mt-6 pr-6">
+                            <div className="flex flex-col items-start text-[15px] leading-[1.6]">
+                              <img
+                                src={RAREBOX_STAMP_BASE64}
+                                alt="Rarebox LLP Stamp & Signature"
+                                className="w-[128px] h-[128px] object-contain filter contrast-125 -ml-2"
+                              />
+                              <p className="font-bold">For, RAREBOX LLP</p>
+                              <p>Authorized Signatory</p>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
 
                   {/* ===================================================== */}
                   {/* TEMPLATE 3: ANNEXURE - A DCR UNDERTAKING (1 PAGE)     */}
-                  {/* Matches Declaration_for_DCR-Annexure A.docx exactly   */}
+                  {/* Matches original Declaration_for_DCR-Annexure A PDF   */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'ANNEXURE_A_DCR' && (
+                  {selectedTemplateId === 'ANNEXURE_A_DCR' && (() => {
+                    const pOffset = frontPageImage ? 1 : 0;
+                    const useThreePerRow = tplDcrSerials.length > 6;
+                    const serialRows = useThreePerRow
+                      ? Array.from({ length: Math.ceil(tplDcrSerials.length / 3) }).map((_, r) => [
+                          tplDcrSerials[r * 3] || '',
+                          tplDcrSerials[r * 3 + 1] || '',
+                          tplDcrSerials[r * 3 + 2] || ''
+                        ])
+                      : Array.from({ length: Math.max(3, Math.ceil(tplDcrSerials.length / 2)) }).map((_, r) => [
+                          tplDcrSerials[r * 2] || '',
+                          tplDcrSerials[r * 2 + 1] || '',
+                          ''
+                        ]);
+                    return (
                     <>
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>ANNEXURE - A — Page 1 of 1</span>
+                          <span>ANNEXURE - A — Page {1 + pOffset} of {1 + pOffset}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
                           1 Page A4 Formatted
@@ -2882,124 +2407,143 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       </div>
 
                       <div
-                        data-pdf-page="1"
+                        data-pdf-page={String(1 + pOffset)}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
                           boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
+                          fontFamily: '"Times New Roman", Times, serif',
+                          color: '#000000'
                         }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[76px] pt-[68px] pb-[56px] relative flex flex-col justify-start shrink-0 mx-auto text-[15px] leading-[1.45]"
                       >
-                        <div className="space-y-4">
-                          {/* Document Header */}
-                          <div className="text-center space-y-0.5 mb-4">
-                            <h2 className="text-[17px] font-bold tracking-tight uppercase text-black">
+                        <div className="text-center mb-5">
+                          <h2 className="text-[22px] font-bold text-black mb-2">
+                            <span style={{ borderBottom: '1.8px solid #000', paddingBottom: '2px', display: 'inline-block' }}>
                               Annexure -A
-                            </h2>
-                            <h3 className="text-[13px] font-bold text-black leading-snug">
-                              Undertaking/Self- Declaration for Domestic Content Requirement fulfillment
-                            </h3>
-                            <p className="text-[12px] text-black">
-                              (On a plain Paper)
-                            </p>
-                          </div>
+                            </span>
+                          </h2>
+                          <h3 className="text-[15.5px] font-bold text-black leading-snug">
+                            Undertaking/Self- Declaration for Domestic Content Requirement fulfillment
+                          </h3>
+                          <p className="text-[15.5px] font-bold text-black">(On a plain Paper)</p>
+                        </div>
 
-                          {/* Point 1: Certification */}
-                          <p className="text-justify leading-relaxed">
-                            1.This is to certify that <strong>{tplVendorName || 'M/S RAREBOX LLP RAIPUR'}</strong> has installed <strong>{tplCapacityKwp || '3'} KW</strong> Grid Connected Rooftop Solar Plant for <strong>{tplConsumerName || 'SHRI GYAN CHAND JAISWAL'}</strong>, at <strong>{tplAddress || 'SHANTI VIHAR COLONY, DANGANIA'}</strong>, District: <strong>{tplDistrict || 'Raipur'}</strong>, State: <strong>{tplState || 'Chhattisgarh'}</strong>. Under application number <strong>{tplApplicationNo || 'NP-CGSPD26-11760274 / 06-05-2026'}</strong> under CSPDCL.
+                        <p className="text-justify mb-4">
+                          1. &nbsp;&nbsp;&nbsp;&nbsp;This is to certify that <strong>{tplVendorName || 'M/S RAREBOX LLP RAIPUR'}</strong> has installed{' '}
+                          <strong className="underline">{tplCapacityKwp || '3'} KW</strong> Grid Connected Rooftop Solar Plant for{' '}
+                          <strong className="underline">{tplConsumerName || 'SHRI GYAN CHAND JAISWAL'}</strong>, at{' '}
+                          <strong className="underline">{tplAddress || 'SHANTI VIHAR COLONY, DANGANIA'}</strong>, District: {tplDistrict || 'Raipur'}, State: {tplState || 'Chhattisgarh'}. Under application number{' '}
+                          <strong className="underline">{tplApplicationNo || 'NP-CGSPD26-11760274 / 06-05-2026'}</strong> under CSPDCL.
+                        </p>
+
+                        <p className="text-justify mb-3">
+                          2. &nbsp;&nbsp;&nbsp;&nbsp;It is hereby undertaken that the PV modules installed for the above-mentioned project are domestically manufactured using domestic manufactured solar cells. The details of installed PV Modules are follows:
+                        </p>
+
+                        <div className="text-[15.5px] leading-[1.5]">
+                          <p>
+                            <strong>PV Module Capacity:</strong>{' '}
+                            <strong className="underline">{tplDcrCapacityWp || '620 Wp'}</strong>
                           </p>
-
-                          {/* Point 2: PV Module Specifications */}
-                          <p className="text-justify leading-relaxed">
-                            2. It is hereby undertaken that the PV modules installed for the above-mentioned project are domestically manufactured using domestic manufactured solar cells. The details of installed PV Modules are follows:
+                          <p className="pl-6">
+                            1. Number of PV Modules:{' '}
+                            <strong className="underline">{tplDcrModuleCount || '05 No’s'}</strong>
                           </p>
+                          <p className="pl-6 mb-1">2. Sr. No of Solar PV Module:</p>
+                        </div>
 
-                          {/* PV Module Parameters */}
-                          <div className="space-y-0.5 text-[12.5px]">
-                            <p><strong>PV Module Capacity:</strong> {tplDcrCapacityWp || '620 Wp'}</p>
-                            <p><strong>Number of PV Modules:</strong> {tplDcrModuleCount || '05 No’s'}</p>
-                            <p>Sr. No of Solar PV Module:</p>
+                        {/* Exact 3-column thin black-bordered grid (CSS Grid avoids html2canvas table border slicing) */}
+                        <div className="pl-20 pr-2 mb-5">
+                          <div
+                            style={{
+                              borderTop: '1px solid #000',
+                              borderLeft: '1px solid #000',
+                              boxSizing: 'border-box'
+                            }}
+                          >
+                            {serialRows.map((row, rowIdx) => (
+                              <div
+                                key={rowIdx}
+                                style={{
+                                  display: 'grid',
+                                  gridTemplateColumns: 'repeat(3, 1fr)',
+                                  width: '100%'
+                                }}
+                              >
+                                {row.map((val, colIdx) => (
+                                  <div
+                                    key={colIdx}
+                                    style={{
+                                      borderRight: '1px solid #000',
+                                      borderBottom: '1px solid #000',
+                                      minHeight: '28px',
+                                      padding: '4px 8px 6px 8px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontSize: '14px',
+                                      lineHeight: '1.2',
+                                      boxSizing: 'border-box'
+                                    }}
+                                  >
+                                    {val}
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
                           </div>
+                        </div>
 
-                          {/* Serial Numbers 2-Column Table */}
-                          <div className="my-2">
-                            <table className="w-full border-collapse border border-slate-500 text-center font-mono text-[11.5px]">
-                              <tbody>
-                                {Array.from({ length: Math.ceil(tplDcrSerials.length / 2) }).map((_, rowIdx) => {
-                                  const s1 = tplDcrSerials[rowIdx * 2];
-                                  const s2 = tplDcrSerials[rowIdx * 2 + 1];
-                                  return (
-                                    <tr key={rowIdx}>
-                                      <td className="border border-slate-500 py-1.5 px-3 w-1/2 font-semibold">
-                                        {s1 || ''}
-                                      </td>
-                                      <td className="border border-slate-500 py-1.5 px-3 w-1/2 font-semibold">
-                                        {s2 || ''}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
+                        <div className="pl-6 space-y-0.5 text-[15.5px] mb-3">
+                          <p>3. &nbsp;PV Module Make: &nbsp;<strong>{tplDcrModuleMake || 'Adani Solar'}</strong></p>
+                          <p>4. &nbsp;Cell manufacturer’s name: <strong>{tplDcrCellManufacturer || 'Mundra Solar PV Limited'}</strong></p>
+                        </div>
 
-                          {/* Module & Cell Manufacturer */}
-                          <div className="space-y-0.5 text-[12.5px]">
-                            <p><strong>PV Module Make:</strong> &nbsp;{tplDcrModuleMake || 'Adani Solar'}</p>
-                            <p><strong>Cell manufacturer’s name:</strong> {tplDcrCellManufacturer || 'Mundra Solar PV Limited'}</p>
-                          </div>
+                        <p className="text-justify mb-1 pl-2">
+                          3.The above undertaking is based on the certificate issued by PV Module manufacturer/supplier while supplying the above mentioned order.
+                        </p>
 
-                          {/* Point 3 */}
-                          <p className="text-justify leading-relaxed">
-                            3.The above undertaking is based on the certificate issued by PV Module manufacturer/supplier while supplying the above mentioned order.
-                          </p>
+                        <p className="text-justify mb-10 pl-2">
+                          4.I, <strong>{tplVendorSignatory || 'SAMEER SAHU'}</strong> on behalf of{' '}
+                          <strong className="underline">{tplVendorName || 'M/S RAREBOX LLP RAIPUR'}</strong> further declare that the information given above is true and correct and nothing has been concealed therein. If anything is found incorrect at any stage, then REC/ MNRE may take any appropriate action against my company for wrong declaration. Supporting documents and proof of the above information will be provided as and when requested by MNRE
+                        </p>
 
-                          {/* Point 4 */}
-                          <p className="text-justify leading-relaxed">
-                            4.I, <strong>{tplVendorSignatory || 'SAMEER SAHU'}</strong> on behalf of <strong>{tplVendorName || 'M/S RAREBOX LLP RAIPUR'}</strong> further declare that the information given above is true and correct and nothing has been concealed therein. If anything is found incorrect at any stage, then REC/ MNRE may take any appropriate action against my company for wrong declaration. Supporting documents and proof of the above information will be provided as and when requested by MNRE
-                          </p>
-
-                          {/* Signatures & Seal */}
-                          <div className="pt-4 border-t-2 border-slate-400 mt-4 flex justify-between items-end">
-                            <div className="text-[12px] space-y-0.5">
-                              <p className="font-bold text-[12.5px]">(Signature with official Seal)</p>
-                              <p className="font-bold text-[12.5px] pt-1">For {tplVendorName || 'M/S RAREBOX LLP'}</p>
-                              <p><strong>Name:</strong> {tplVendorSignatory || 'SAMEER SAHU'}</p>
-                              <p><strong>Designation:</strong> {tplVendorDesignation || 'PROPRIETOR'}</p>
-                              <p><strong>Phone:</strong> {tplVendorPhone || '9630131550'}</p>
-                              <p><strong>Email:</strong> {tplVendorEmail || 'rareboxllp@gmail.com'}</p>
-                            </div>
-
-                            <div className="pb-1 pr-2">
+                        {/* Signature & Official Seal on Right (matches original PDF exactly) */}
+                        <div className="flex justify-end pr-4 mt-2">
+                          <div className="text-[15px] leading-[1.45] w-[240px]">
+                            <div className="flex justify-center mb-2">
                               <img
                                 src={RAREBOX_STAMP_BASE64}
                                 alt="Rarebox LLP Official Seal & Signature"
-                                className="w-32 h-32 object-contain filter contrast-125"
+                                className="w-[116px] h-[116px] object-contain filter contrast-125"
                               />
                             </div>
+                            <p className="mb-3">(Signature with official Seal)</p>
+                            <p>For M/S RAREBOX LLP</p>
+                            <p>Name: {tplVendorSignatory || 'SAMEER SAHU'}</p>
+                            <p>Designation: {tplVendorDesignation || 'PROPRIETOR'}</p>
+                            <p>Phone: {tplVendorPhone || '9630131550'}</p>
+                            <p>Email: {tplVendorEmail || 'rareboxllp@gmail.com'}</p>
                           </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-serif">
-                          <span>MNRE Domestic Content Requirement (DCR) Undertaking • Annexure A</span>
-                          <span className="font-bold">Page 1 of 1</span>
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
 
                   {/* ===================================================== */}
                   {/* TEMPLATE 4: BANK LOAN DISBURSEMENT APPLICATION (HINDI) */}
-                  {/* Matches Letter_For_Bank.docx exactly                  */}
+                  {/* Matches original Letter For Bank PDF page 2           */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'BANK_LOAN_DISBURSEMENT' && (
+                  {selectedTemplateId === 'BANK_LOAN_DISBURSEMENT' && (() => {
+                    const pOffset = frontPageImage ? 1 : 0;
+                    return (
                     <>
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>BANK LOAN DISBURSEMENT APPLICATION — Page 1 of 1</span>
+                          <span>BANK LOAN DISBURSEMENT APPLICATION — Page {1 + pOffset} of {1 + pOffset}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
                           1 Page A4 Formatted
@@ -3007,7 +2551,7 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       </div>
 
                       <div
-                        data-pdf-page="1"
+                        data-pdf-page={String(1 + pOffset)}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
@@ -3095,257 +2639,269 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
 
                   {/* ===================================================== */}
-                  {/* TEMPLATE 5: CSPDCL POWER PURCHASE AGREEMENT (2 PAGES) */}
-                  {/* Matches Power_Purchase_Agreement.docx exactly         */}
+                  {/* TEMPLATE 5: CSPDCL POWER PURCHASE AGREEMENT (4 PAGES) */}
+                  {/* Matches original Power_Purchase_Agreement PDF exactly */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'CSPDCL_PPA_AGREEMENT' && (
+                  {selectedTemplateId === 'CSPDCL_PPA_AGREEMENT' && (() => {
+                    const pOffset = frontPageImage ? 1 : 0;
+                    const totalSheetCount = 4 + pOffset;
+                    const ppaPageStyle: React.CSSProperties = {
+                      width: '794px',
+                      minHeight: '1123px',
+                      boxSizing: 'border-box',
+                      fontFamily: '"Times New Roman", Times, serif',
+                      fontSize: '14.5px',
+                      lineHeight: '1.48',
+                      color: '#000000'
+                    };
+                    const numericCap = String(tplCapacityKwp || '3').replace(/\.00$/, '').trim();
+                    const formattedCap = numericCap.includes('.') ? numericCap : `${numericCap.padStart(2, '0')}.00`;
+                    return (
                     <>
-                      {frontPageImage && (
-                        <>
-                          <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
-                            <span className="flex items-center gap-1.5">
-                              <FileText className="w-4 h-4 text-solar-600" />
-                              <span>SOLAR AGREEMENT — Page 1 of 3 (Uploaded A4 Front Page)</span>
-                            </span>
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                              A4 Sheet 1
-                            </span>
-                          </div>
-                          <div
-                            data-pdf-page="1"
-                            style={{
-                              width: '794px',
-                              height: '1123px',
-                              boxSizing: 'border-box'
-                            }}
-                            className="bg-white shadow-2xl border border-slate-300 rounded-lg overflow-hidden shrink-0 mx-auto flex items-center justify-center"
-                          >
-                            <img
-                              src={frontPageImage}
-                              alt="Solar Agreement Page 1"
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
-                        </>
-                      )}
-
-                      {/* PAGE 1 HEADER BADGE */}
+                      {/* PAGE 1 */}
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>POWER PURCHASE AGREEMENT FOR RTS PLANTS — Page 1 of 2</span>
+                          <span>POWER PURCHASE AGREEMENT — Page {1 + pOffset} of {totalSheetCount}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                          A4 Sheet 1
+                          A4 Sheet {1 + pOffset}
                         </span>
                       </div>
-
-                      {/* PAGE 1 CONTENT SHEET */}
                       <div
-                        data-pdf-page="1"
-                        style={{
-                          width: '794px',
-                          minHeight: '1123px',
-                          boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
-                        }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        data-pdf-page={String(1 + pOffset)}
+                        style={ppaPageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[48px] pt-[46px] pb-[44px] relative flex flex-col justify-start shrink-0 mx-auto"
                       >
-                        <div className="space-y-2.5">
-                          {/* CSPDCL Header */}
-                          <div className="text-center space-y-0.5 mb-2 border-b-2 border-slate-900 pb-2">
-                            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        {/* Official CSPDCL Header */}
+                        <div className="flex items-center gap-4 mb-5">
+                          <CspdclLogo />
+                          <div className="text-center flex-1 pr-4" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+                            <p className="text-[14px] font-bold text-black tracking-wide mb-2">
                               CHHATTISGARH STATE POWER DISTRIBUTION CO.LTD.
-                            </h2>
-                            <p className="text-[10px] text-slate-600 font-medium">
-                              (A Government of Chhattisgarh Undertaking) (A Successor Company of CSEB) CIN-U40108CT2003SGC015822
                             </p>
-                            <h3 className="text-sm font-bold uppercase tracking-tight pt-0.5">
-                              POWER PURCHASE AGREEMENT FOR RTS PLANTS
-                            </h3>
-                          </div>
-
-                          {/* Preamble */}
-                          <div className="space-y-1.5 text-justify text-[11px]">
-                            <p>
-                              This Power Purchase Agreement is made and entered into at <strong>{tplPpaPlace || 'Raipur'}</strong> on the <strong>{tplAgreementDate}</strong> Two Thousand and Twenty Six between <strong>CHHATTISGARH STATE POWER DISTRIBUTION CO.LTD. RAIPUR</strong> (hereinafter referred to as CSPDCL/Licensee), a company incorporated under the provisions of the Companies Act, 2013, having its head office at Vidyut Sewa Bhawan, Dangania, Raipur – 492013, Chhattisgarh, India, which expression shall, unless repugnant to the subject, context or meaning thereof, be deemed to mean and include its successors, authorized representatives and permitted assigns of the <strong>FIRST PART</strong>;
+                            <p className="text-[11.5px] text-black leading-snug">
+                              (A Government of Chhattisgarh Undertaking) (A Successor Company of CSEB)
                             </p>
-                            <p className="text-center font-bold text-xs uppercase my-0.5">And</p>
-                            <p>
-                              <strong>{tplConsumerNumber}</strong> having its premises at, <strong>{tplConsumerName}</strong>, at <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong>. hereinafter referred to the <strong>'Prosumer'</strong> as party on the <strong>SECOND PART</strong>.
-                            </p>
-                          </div>
-
-                          {/* Recitals */}
-                          <div className="space-y-1.5 text-justify text-[11px]">
-                            <p>
-                              The Chhattisgarh State Electricity Regulatory Commission (hereinafter referred to as “the Commission”) has notified Chhattisgarh State Electricity Regulatory Commission (Grid Interactive Distributed Renewable Energy Sources) Regulations, 2019 (hereinafter referred to as “CSERC Distributed Solar energy Regulations 2019”) wherein modalities for purchase annual surplus energy (excess energy injected to CSPDCL’s distribution system by the RTS Plants having capacity 1kWp &amp; above after netting off) by distribution licensee and other related dispensations are suitably addressed. Also, as per provisions in the CSERC Distributed Solar energy Regulations 2019, power generated by such RTS Plants will also qualify for CSPDCL’s renewable purchase obligation.
-                            </p>
-                            <p>
-                              Whereas Prosumer has set up <strong>{tplCapacityKwp}.00 kWp</strong> Roof-Top Solar Power Plant at <strong>{tplConsumerName}</strong>, at <strong>{tplAddress}</strong>, District: <strong>{tplDistrict}</strong>, State: <strong>{tplState}</strong> for their captive use whereas Prosumer has offered annual surplus solar power for sale to the Licensee in accordance to CSERC Distributed Solar energy Regulations 2019, and CEA Technical &amp; Safety Standards.
-                            </p>
-                            <ul className="list-disc pl-5 text-[10.5px] space-y-0.5 text-slate-700">
-                              <li>Central Electricity Authority (Technical Standards for Connectivity of the Distributed Generating Resources) Regulations, 2013.</li>
-                              <li>Central Electricity Authority (Installation and Operation of Meters) Regulations, 2006.</li>
-                              <li>Central Electricity Authority (Measures relating to safety and electric supply) Regulations, 2010.</li>
-                              <li>Chhattisgarh State Electricity Grid Code, 2011 &amp; CSERC Supply Code, 2011.</li>
-                            </ul>
-                            <p className="font-bold text-xs pt-0.5">NOW This agreement witnesses and the parties hereto have agreed as below:</p>
-                          </div>
-
-                          {/* Clauses */}
-                          <div className="space-y-1.5 text-justify text-[11px]">
-                            <p>
-                              <strong>Part 1: Definitions and interpretations:</strong> “Grid Meter/Bidirectional Meter” or “GM” means import and export meter on the basis of which energy bills shall be raised by Distribution licensee. “Solar Meter/Generating Meter” or “SM” means a meter used for accounting and billing of electricity generated by the Rooftop PV Solar Power Plant.
-                            </p>
-                            <p>
-                              <strong>TARIFF:</strong> {tplPpaTariff}. The tariff shall be governed by the modalities specified in related Regulations, guidelines or terms and conditions of power purchase by the licensee from RTS Plants specified by the Commission from time to time.
-                            </p>
-                            <p>
-                              <strong>Payment of Dues:</strong> CSPDCL is obligated to make direct payment of dues into the bank account of Prosumer towards excess electricity, if any, at the end of settlement period by 15th May of ensuing financial year suomotu, provided Bank account / NEFT details have been registered online.
-                            </p>
-                            <p>
-                              <strong>METERING:</strong> The Grid Meter (GM) and Solar meter shall be interface type complying with Time of Day (TOD) requirements and approved by CSPDCL/CSPTCL. Meters shall be jointly tested, inspected, and sealed on behalf of both parties.
-                            </p>
-                            <p>
-                              <strong>Dispute Resolution:</strong> Both parties agree to resolve the dispute arising out of this agreement as per mechanism established under Section 42 of the Electricity Act 2003.
-                            </p>
-                            <p>
-                              <strong>FORCE-MAJEURE AND OUTAGE:</strong> Any event which is beyond the control of the agencies involved which they could not foresee or with a reasonable amount of diligence could not have foreseen, such as Acts of God, floods, droughts, earthquakes, epidemics, government orders, or Grid failure not attributable to agencies involved.
-                            </p>
-                            <p>
-                              <strong>DURATION:</strong> The agreement shall come into effect for all purposes from the date of commercial operation (COD) of the RTS plants and shall remain valid for useful life (25 Years).
-                            </p>
-                            <p>
-                              <strong>LOAD MANAGEMENT:</strong> The licensee shall endeavor to evacuate all the electricity offered by Prosumer as per this agreement.
+                            <p className="text-[11.5px] text-black leading-snug">
+                              CIN-U40108CT2003SGC015822,
                             </p>
                           </div>
                         </div>
 
-                        {/* Page 1 Footer */}
-                        <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-serif">
-                          <span>CSPDCL Power Purchase Agreement for RTS Plants • CSERC Regulations 2019</span>
-                          <span className="font-bold">Page 1 of 2 (Continued on Next Page →)</span>
-                        </div>
+                        <h2 className="text-center font-bold text-[18px] mb-4">
+                          <span style={{ borderBottom: '1.6px solid #000', paddingBottom: '2px', display: 'inline-block' }}>
+                            POWER PURCHASE AGREEMENT FOR RTS PLANTS
+                          </span>
+                        </h2>
+
+                        <p className="text-justify mb-1">
+                          This Power Purchase Agreement is made and entered into at{' '}
+                          <span className="inline-block min-w-[140px]">……………………………</span> on the ……… day of ………. Two Thousand and Twenty Six between CHHATTISGARH STATE POWER DISTRIBUTION CO.LTD. RAIPUR (hereinafter referred to as CSPDCL/Licensee), a company incorporated under the provisions of the Companies Act, 2013, having its head office at Vidyut Sewa Bhawan, Dangania, Raipur – 492013, Chhattisgarh, India, which expression shall, unless repugnant to the subject, context or meaning thereof, be deemed to mean and include its successors, authorized representatives and permitted assigns of the
+                        </p>
+
+                        <p className="text-center font-bold">FIRST PART;</p>
+                        <p className="text-center mb-3">And</p>
+
+                        <p className="text-justify mb-2">
+                          <strong className="underline">{tplConsumerNumber}</strong> having its premises at,{' '}
+                          <strong className="underline">
+                            {tplConsumerName}, at {tplAddress}, District: {tplDistrict}, State: {tplState}
+                          </strong>
+                          . herein after referred to the &apos;Prosumer&apos; as party on the
+                        </p>
+
+                        <p className="text-center font-bold mb-4">SECOND PART.</p>
+
+                        <p className="text-justify mb-4">
+                          The Chhattisgarh State Electricity Regulatory Commission (hereinafter referred to as “the Commission”)has notified Chhattisgarh State Electricity Regulatory Commission(Grid Interactive Distributed Renewable Energy Sources) Regulations, 2019 (hereinafter referred to as- “CSERC Distributed Solar energy Regulations 2019”) wherein modalities for purchase annual surplus energy(excess energy jested to CSPDCL’s distribution system by the RTS Plants having capacity 1kWp &amp; above after netting off) by distribution licensee and other related dispensations are suitably addressed. Also, as per provisions in the CSERC Distributed Solar energy Regulations 2019, power generated by such RTS Plants will also qualify for CSPDCL’s renewable purchase obligation.
+                        </p>
+
+                        <p className="text-justify mb-3">
+                          Whereas Prosumer has set up <strong>{formattedCap} kWp</strong> Roof-Top Solar Power Plant at{' '}
+                          <strong className="underline">
+                            {tplConsumerName}, at {tplAddress}, District: {tplDistrict}, State: {tplState}
+                          </strong>{' '}
+                          . for their captive use whereas Prosumer has offered annual surplus solar power (excess energy injected to CSPDCL’s distribution system by the RTS Plants having capacity 1kWp &amp; above after netting off) for sale to the Licensee in accordance to CSERC Distributed Solar energy Regulations 2019, also the following Regulations and codes, as amended from time to time: -
+                        </p>
+
+                        <ul className="list-disc pl-8 space-y-2 mb-4">
+                          <li>CEA’s (Technical Standards for connectivity of the Distributed Generating Resources) Regulations, 2013. POWER</li>
+                          <li>Central Electricity Authority (Installation and Operation of Meters) Regulations, 2006</li>
+                          <li>Central Electricity Authority (Measures relating to safety and electric supply) Regulations, 2010</li>
+                          <li>Chhattisgarh State Electricity Grid Code, 2011</li>
+                          <li>CSERC Supply Code, 2011</li>
+                        </ul>
+
+                        <p className="mb-2">NOW This agreement witnesses and the parties hereto have agreed as below:</p>
+                        <p className="underline mb-2">Part 1: Definitions and interpretations</p>
+                        <p className="mb-2">
+                          In this Agreement, the following words and expressions shall have the respective meanings set for therein:
+                        </p>
+                        <ul className="list-disc pl-8">
+                          <li className="text-justify">
+                            “Grid Meter/Bidirectional Meter” or “GM” means import and export meter on the basis of which energy bills shall be raised by Distribution licensee;
+                          </li>
+                        </ul>
                       </div>
 
-                      {/* PAGE 2 HEADER BADGE */}
+                      {/* PAGE 2 */}
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>POWER PURCHASE AGREEMENT FOR RTS PLANTS — Page 2 of 2 (Next Page)</span>
+                          <span>POWER PURCHASE AGREEMENT — Page {2 + pOffset} of {totalSheetCount}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
-                          A4 Sheet 2
+                          A4 Sheet {2 + pOffset}
                         </span>
                       </div>
-
-                      {/* PAGE 2 CONTENT SHEET */}
                       <div
-                        data-pdf-page="2"
-                        style={{
-                          width: '794px',
-                          minHeight: '1123px',
-                          boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
-                        }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        data-pdf-page={String(2 + pOffset)}
+                        style={ppaPageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[48px] pt-[52px] pb-[44px] relative flex flex-col justify-start shrink-0 mx-auto"
                       >
-                        <div className="space-y-6">
-                          {/* Mini Header */}
-                          <div className="flex justify-between items-center border-b border-slate-300 pb-2 text-[11px] font-semibold text-slate-700">
-                            <span>POWER PURCHASE AGREEMENT FOR RTS PLANTS (Contd.)</span>
-                            <span>Prosumer: <strong>{tplConsumerName}</strong></span>
+                        <ul className="list-disc pl-8 space-y-2 mb-3 text-justify">
+                          <li>
+                            “Solar Meter/Generating Meter” or “SM” means a meter for used for accounting and billing of electricity generated by the Rooftop PV Solar Power Generating Plant;
+                          </li>
+                          <li>
+                            All other words and phrases shall have the same meaning as defined in the CSERC Distributed Solar Energy Regulations 2019.
+                          </li>
+                        </ul>
+
+                        <div className="space-y-2.5 text-justify pl-2">
+                          <p>1. &nbsp;Regulations, guidelines or terms and conditions of power purchase by the licensee from RTS Plants specified by the Commission from time to time shall be acceptable and binding on both the parties.</p>
+                          <p>2. &nbsp;TARIFF: Rs.________________ per kWh for useful life of RTS plants. The tariff shall be governed by the modalities specified in related Regulations, guidelines or terms and conditions of power purchase by the licensee from RTS Plants specified by the Commission from time to time. The tariff for excess electricity at the end of settlement period shall be settled by the CSPDCL as per regulation 11(c) of Chhattisgarh State Electricity Regulatory Commission (Grid Interactive Distributed Renewable Energy Sources) Regulations, 2019 or its subsequent amendments notified by the Commission from time to time.</p>
+                          <p>3. &nbsp;Payment of Dues: CSPDCL is obligated to make direct payment of dues into the bank account of Prosumer towards excess electricity, if any, at the end of settlement period by 15th May of ensuing financial year. The settlement of excess energy including dues, if any, shall be effected by the CSPDCL suomotu and the Prosumer shall not be required to approach the CSPDCL for this purpose. Provided, Bank account / NEFT details have been registered online in CSPDCL’s web portal by the Prosumer.</p>
+                          <p>4. &nbsp;CSPDCL shall accept the power as per the useful life of the RTS PLANTS unless the prosumer ceases to be a consumer of the licensee or the RTS PLANTS is abandoned, whichever is earlier.</p>
+                          <p>5. &nbsp;In case the prosumer leaves the system, excess electricity shall be considered as inadvertent injection and shall not be paid for by the licensee.</p>
+                          <p>6. &nbsp;Any other generators operating in parallel to the RTS plants shall not be eligible for payment at the tariff as specified in Clause 2.</p>
+                          <p>7. &nbsp;METERING</p>
+                          <div className="pl-6 space-y-2">
+                            <p>i. &nbsp;&nbsp;&nbsp;The Grid Meter (GM) and Solar meter shall be interface type as envisaged in the CEA metering regulations on “Installation and Operation of Meters“. These meters may also comply the Time of Day (TOD) requirements so as to accommodate this type of metering in future course of time.</p>
+                            <p>ii. &nbsp;&nbsp;The specifications of the all Energy</p>
+                            <p>iii. &nbsp;Meters shall be as approved by CSPDCL / CSPTCL.</p>
+                            <p>iv. &nbsp;The meter shall be jointly tested and inspected and sealed on behalf of both the parties and shall not be interfered by either party except in the presence of the other party or its representatives.</p>
                           </div>
-
-                          {/* Final Covenant */}
-                          <div className="space-y-3 text-justify leading-relaxed text-[12px]">
-                            <p>
-                              Both CSPDCL and the Prosumer shall abide by the prevailing rules and regulation issued under the provision of the Act as amended from time to time.
-                            </p>
-                            <p className="font-bold text-[12.5px] pt-1">
-                              IN WITNESS WHEREOF parties through their respective duly authorized Officer/ representative have signed this agreement:
-                            </p>
+                          <p>8. &nbsp;Dispute Resolution: Both parties agree to resolve the dispute arising out of this agreement as per mechanism established under Section 42 of Electricity Act, 2003.</p>
+                          <p>9. &nbsp;FORCE-MAJEURE AND OUTAGE: Any event which is beyond the control of the agencies involved which they could not foresee or with a reasonable amount of diligence could not have foreseen or which could not be prevented and which substantially affect the performance by either agency such as but not limited to:</p>
+                          <div className="pl-6 space-y-2">
+                            <p>i. &nbsp;&nbsp;&nbsp;Acts of God, natural phenomena, including but not limited to floods, droughts, earthquakes and epidemics.</p>
+                            <p>ii. &nbsp;&nbsp;Acts of any Government domestic or foreign, including but not limited to war declared or undeclared, hostilities priorities, quarantines, embargoes;</p>
+                            <p>iii. &nbsp;Riot or Civil Commotion</p>
                           </div>
+                        </div>
+                      </div>
 
-                          {/* Witnesses & Signatures 2-Column Section */}
-                          <div className="pt-6 border-t-2 border-slate-300 grid grid-cols-2 gap-10 text-[12px]">
-                            {/* Prosumer Column */}
-                            <div className="space-y-5">
-                              <div>
-                                <p className="font-bold text-xs uppercase text-slate-900">PROSUMER: -</p>
-                                <p className="text-[11px] text-slate-600">Rooftop Solar Plant Owner</p>
-                                <div className="border-b border-slate-400 w-52 h-10 mt-2"></div>
-                                <div className="text-[11.5px] space-y-0.5 pt-2">
-                                  <p><strong>Name:</strong> {tplConsumerName}</p>
-                                  <p><strong>Address:</strong> {tplAddress}, {tplDistrict}</p>
-                                  <p><strong>Consumer BP No:</strong> {tplConsumerNumber}</p>
-                                </div>
-                              </div>
+                      {/* PAGE 3 */}
+                      <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-solar-600" />
+                          <span>POWER PURCHASE AGREEMENT — Page {3 + pOffset} of {totalSheetCount}</span>
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                          A4 Sheet {3 + pOffset}
+                        </span>
+                      </div>
+                      <div
+                        data-pdf-page={String(3 + pOffset)}
+                        style={ppaPageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[48px] pt-[52px] pb-[44px] relative flex flex-col justify-start shrink-0 mx-auto"
+                      >
+                        <div className="space-y-3 text-justify pl-2">
+                          <p className="pl-6">
+                            iv. &nbsp;Grid’s failure not attributable to agencies involved. During force majeure period neither party shall be entitled for claiming compensation for damages in the event of force majeure.
+                          </p>
+                          <p>10. The Prosumer agrees that in case of a power outage on licensees’ system, Renewable Energy system will disconnect/ isolate automatically and his plant will not inject power into Licensee’s distribution system.</p>
+                          <p>11. The Prosumer shall be under the obligation to regulate its power generation as per the directives given by the CSPDCL. This directive shall be given for maintaining the stability of the system. In case the Prosumer does not comply with the directives to regulate their generation, CSPDCL will be free to isolate their power supply to save their system from collapse and initiate other action as per the provision of State Electricity Grid Code, CERC regulation and provisions under Electricity act 2003. Also, SLDC/CSPDCL shall levy charges as per Commission’s relevant regulations.</p>
+                          <p>12. CSPDCL will no way be responsible for paying compensation whatsoever on outages of Grid and failure of CSPDCL’s system.</p>
+                          <p>13. The Prosumer agrees that the CSPDCL will not be responsible for any damage to Rooftop Solar Photovoltaic power plant resulting from parallel operation of the Grid and the CSPDCL shall not be liable to pay any compensation for such damages, if any.</p>
+                          <p>14. DURATION: The agreement shall come into effect for all purposes from the date of commercial operation (COD) of the RTS plants and shall remain valid for their useful life from the date of COD. Notwithstanding anything contained in this PPA, this agreement shall be terminable during the currency period of the agreement by either party by serving one 14 month notice or on the specific direction from the Commission.</p>
+                          <p>15. LOAD MANAGEMENT: The licensee shall endeavor to evacuate all the electricity offered by Prosumer as per this agreement. However, licensee may ask the Prosumer to temporarily curtail or stop its electricity export to grid when necessary on account</p>
+                          <div className="pl-6 space-y-2">
+                            <p>i. &nbsp;&nbsp;&nbsp;Inspection / repair / maintenance to its transmission network and associated equipment’s</p>
+                            <p>ii. &nbsp;&nbsp;Safety of equipment of the licensee</p>
+                            <p>iii. &nbsp;Force-majeure conditions. No compensation whatsoever shall be paid by the licensee due to non-evacuation of the power due to reasons stated above</p>
+                            <p>iv. &nbsp;Grid’s failure not attributable to agencies involved. During force majeure period neither party shall be entitled for claiming compensation for damages in the event of force majeure.</p>
+                          </div>
+                          <p className="pt-2">16. Both CSPDCL and the Prosumer shall abide by the prevailing rules and regulation issued under the provision of the Act as amended from time to time.</p>
+                          <p className="pt-5">
+                            IN WITNESS WHEREOF parties through their respective duly authorized Officer/ representative have signed this agreement
+                          </p>
+                        </div>
+                      </div>
 
-                              <div className="space-y-3 pt-3 border-t border-slate-200">
-                                <p className="font-bold text-[11.5px] text-slate-800">WITNESSES (Consumer):</p>
-                                <div>
-                                  <p className="text-[11px] text-slate-700">1. Signature: _____________________________________</p>
-                                  <p className="text-[11px] text-slate-500 pl-4">Name &amp; Address: ______________________________</p>
-                                </div>
-                                <div>
-                                  <p className="text-[11px] text-slate-700">2. Signature: _____________________________________</p>
-                                  <p className="text-[11px] text-slate-500 pl-4">Name &amp; Address: ______________________________</p>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* CSPDCL Authority Column */}
-                            <div className="space-y-5">
-                              <div>
-                                <p className="font-bold text-xs uppercase text-slate-900">CSPDCL Authority: -</p>
-                                <p className="text-[11px] text-slate-600">Assistant Engineer (AE) / EE Sub-Division</p>
-                                <div className="border-b border-slate-400 w-52 h-10 mt-2"></div>
-                                <div className="text-[11.5px] space-y-0.5 pt-2">
-                                  <p><strong>Sub-Division:</strong> {tplDiscomSubDivAE}</p>
-                                  <p><strong>Office:</strong> Vidyut Sewa Bhawan, CSPDCL</p>
-                                  <p><strong>Official Seal:</strong> [ DISCOM NET-METERING SEAL ]</p>
-                                </div>
-                              </div>
-
-                              <div className="space-y-3 pt-3 border-t border-slate-200">
-                                <p className="font-bold text-[11.5px] text-slate-800">WITNESSES (CSPDCL):</p>
-                                <div>
-                                  <p className="text-[11px] text-slate-700">1. Signature: _____________________________________</p>
-                                  <p className="text-[11px] text-slate-500 pl-4">Designation: __________________________________</p>
-                                </div>
-                                <div>
-                                  <p className="text-[11px] text-slate-700">2. Signature: _____________________________________</p>
-                                  <p className="text-[11px] text-slate-500 pl-4">Designation: __________________________________</p>
-                                </div>
-                              </div>
-                            </div>
+                      {/* PAGE 4: WITNESSES & SIGNATURES */}
+                      <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400 pt-3">
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-4 h-4 text-solar-600" />
+                          <span>POWER PURCHASE AGREEMENT — Page {4 + pOffset} of {totalSheetCount}</span>
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
+                          A4 Sheet {4 + pOffset}
+                        </span>
+                      </div>
+                      <div
+                        data-pdf-page={String(4 + pOffset)}
+                        style={ppaPageStyle}
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[48px] pt-[240px] pb-[44px] relative flex flex-col justify-start shrink-0 mx-auto"
+                      >
+                        <div className="grid grid-cols-2 gap-12 items-start">
+                          <div className="space-y-12">
+                            <p className="text-[15.5px]">WITNESSES (Consumer)</p>
+                            <p className="text-[15px] tracking-widest">…………………………….</p>
+                            <p className="text-[15px] tracking-widest">…………………………….</p>
+                          </div>
+                          <div className="space-y-8 pl-10">
+                            <p className="text-[15.5px]">PROSUMER: -</p>
+                            <p className="text-[15.5px] font-bold underline uppercase">
+                              {tplConsumerName}
+                            </p>
                           </div>
                         </div>
 
-                        {/* Page 2 Footer */}
-                        <div className="pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-serif">
-                          <span>CSPDCL Power Purchase Agreement for RTS Plants • CSERC Regulations 2019</span>
-                          <span className="font-bold">Page 2 of 2 (Fully Executed &amp; Witnessed)</span>
+                        <div className="grid grid-cols-2 gap-12 items-start mt-28">
+                          <div className="space-y-12">
+                            <p className="text-[15.5px]">WITNESSES (CSPDCL)</p>
+                            <p className="text-[15px] tracking-widest">…………………………….</p>
+                            <p className="text-[15px] tracking-widest">…………………………….</p>
+                          </div>
+                          <div className="pl-10">
+                            <p className="text-[15.5px]">CSPDCL Authority</p>
+                          </div>
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
 
                   {/* ===================================================== */}
                   {/* TEMPLATE 6: WORK COMPLETION REPORT (1 PAGE)           */}
-                  {/* Matches Work_Completion_Report.docx exactly           */}
+                  {/* Matches original Work Completion Report PDF exactly   */}
+                  {/* Uses CSS Grid rows so html2canvas NEVER cuts text     */}
                   {/* ===================================================== */}
-                  {selectedTemplateId === 'WORK_COMPLETION_REPORT' && (
+                  {selectedTemplateId === 'WORK_COMPLETION_REPORT' && (() => {
+                    const pOffset = frontPageImage ? 1 : 0;
+                    const gridTableStyle: React.CSSProperties = {
+                      width: '94%',
+                      marginLeft: 'auto',
+                      marginRight: 'auto',
+                      borderTop: '1px solid #000',
+                      borderLeft: '1px solid #000',
+                      marginBottom: '8px',
+                      boxSizing: 'border-box',
+                      backgroundColor: 'transparent'
+                    };
+                    return (
                     <>
                       <div className="w-full flex items-center justify-between px-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span className="flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-solar-600" />
-                          <span>WORK COMPLETION REPORT — Page 1 of 1</span>
+                          <span>WORK COMPLETION REPORT — Page {1 + pOffset} of {1 + pOffset}</span>
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded bg-slate-300/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-semibold">
                           1 Page A4 Formatted
@@ -3353,215 +2909,104 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                       </div>
 
                       <div
-                        data-pdf-page="1"
+                        data-pdf-page={String(1 + pOffset)}
                         style={{
                           width: '794px',
                           minHeight: '1123px',
                           boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
+                          fontFamily: '"Times New Roman", Times, serif',
+                          color: '#000000'
                         }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        className="bg-white shadow-2xl border border-slate-300 rounded-lg px-[46px] pt-[12px] pb-[20px] relative flex flex-col justify-start shrink-0 mx-auto"
                       >
-                        <RareboxWatermark />
+                        <RareboxWatermark offsetTopPx={90} />
 
-                        <div className="space-y-3 relative z-10">
-                          {/* Official Rarebox Letterhead */}
-                          <RareboxLetterhead />
+                        <div className="relative z-10">
+                          <RareboxLetterhead bleedPx={46} />
 
-                          {/* Document Title matching docx */}
-                          <div className="text-center my-1.5">
-                            <h2 className="text-lg font-serif font-bold tracking-wide uppercase text-slate-900 underline decoration-1 underline-offset-4">
+                          {/* Document Title */}
+                          <h2 className="text-center text-[24px] font-bold text-black mt-0.5 mb-2.5">
+                            <span style={{ borderBottom: '1.8px solid #000', paddingBottom: '1px', display: 'inline-block', lineHeight: '1.12' }}>
                               Work Completion Report
-                            </h2>
+                            </span>
+                          </h2>
+
+                          {/* Applicant Particulars */}
+                          <div className="text-[14.5px] leading-[1.32] font-bold pl-10 mb-2.5">
+                            <p>Name of Applicant: &nbsp;{tplConsumerName}</p>
+                            <p>Application Registration No.: - &nbsp;{tplApplicationNo}</p>
+                            <p>BP No.: &nbsp;{tplConsumerNumber}</p>
+                            <p>Mob. No.: &nbsp;{tplMobile}</p>
                           </div>
 
-                          {/* Applicant Particulars matching docx */}
-                          <div className="space-y-0.5 font-serif text-[11.5px] my-1 text-slate-900">
-                            <p>
-                              <span className="font-bold">Name of Applicant:</span> &nbsp;&nbsp;
-                              <span className="font-bold">{tplConsumerName}</span>
+                          {/* 1. Solar PV System Module Detail */}
+                          <h3 className="text-[15px] font-bold text-black pl-2 mb-1">
+                            1. &nbsp;Solar PV System Module Detail
+                          </h3>
+                          <div style={gridTableStyle}>
+                            <WcrGridRow index="a)" label="Name of manufacturer with address" value={tplWcrModuleManufacturer} valueBold />
+                            <WcrGridRow index="b)" label="Capacity of each Module (Wp)" value={tplWcrModuleWattage} valueBold valueUnderline />
+                            <WcrGridRow index="c)" label="No. of Modules" value={tplWcrModuleCount} valueBold valueUnderline />
+                            <WcrGridRow index="d)" label="Total Capacity (kWp)" value={`${tplCapacityKwp} kw`} valueBold valueUnderline />
+                            <WcrGridRow index="e)" label="Date of installation" value={tplWcrInstallDate} valueBold valueUnderline />
+                            <WcrGridRow index="f)" label="Any other information" value="No" />
+                          </div>
+
+                          {/* 2. Inverter Installed Detail */}
+                          <h3 className="text-[15px] font-bold text-black pl-2 mb-1">
+                            2. &nbsp;Inverter Installed Detail
+                          </h3>
+                          <div style={gridTableStyle}>
+                            <WcrGridRow index="a)" label="Name of manufacturer with address" value={tplWcrInverterManufacturer} valueBold />
+                            <WcrGridRow index="b)" label="Make of the inverter" value={tplWcrInverterManufacturer} valueBold />
+                            <WcrGridRow index="c)" label="AC capacity of individual inverter (KVA)" value={tplWcrInverterCapacity} valueBold />
+                            <WcrGridRow index="d)" label="No. of inverters installed" value={tplWcrInverterCount} valueBold />
+                            <WcrGridRow index="e)" label="Total AC capacity of inverter (KVA)" value={tplWcrInverterCapacity} valueBold />
+                            <WcrGridRow index="f)" label="Serial Nos." value={tplWcrInverterSerial} valueBold valueUnderline />
+                            <WcrGridRow index="g)" label="Applicable Standard (BIS/IEC)" value={tplWcrInverterStandard} valueBold />
+                            <WcrGridRow index="h)" label="Any other information" value="NO" valueBold />
+                          </div>
+
+                          {/* 3. Other Details */}
+                          <h3 className="text-[15px] font-bold text-black pl-2 mb-1">
+                            3. Other Details
+                          </h3>
+                          <div style={gridTableStyle}>
+                            <WcrGridRow index="a)" label="ACDB & DCDB" value={wcrAcdb ? <HollowCheckIcon /> : '—'} centerValue />
+                            <WcrGridRow index="b)" label="LA Earthing Cable" value={wcrLaEarthing ? <HollowCheckIcon /> : '—'} centerValue />
+                            <WcrGridRow index="c)" label="AC Cable" value={wcrAcCable ? <HollowCheckIcon /> : '—'} centerValue />
+                            <WcrGridRow index="d)" label="DC Cable" value={wcrDcCable ? <HollowCheckIcon /> : '—'} centerValue />
+                            <WcrGridRow index="e)" label="METER BOARD" value={wcrMeterBoard ? <HollowCheckIcon /> : '—'} centerValue />
+                            <WcrGridRow index="f)" label="Earthing Cable – ISI Mark" value={wcrEarthingCable ? <HollowCheckIcon /> : '—'} centerValue />
+                          </div>
+
+                          {/* Note & Certification */}
+                          <div className="pl-6 pr-4 space-y-1.5 text-[14px] leading-[1.3] mt-2">
+                            <p className="font-bold text-[15px]">
+                              Note: - The contractor also provides to the consumer Operation and Maintenance Manual at site &amp; the detail of caution signage.
                             </p>
-                            <p>
-                              <span className="font-bold">Application Registration No.: -</span> &nbsp;&nbsp;
-                              <span className="font-mono font-bold">{tplApplicationNo}</span>
-                            </p>
-                            <p>
-                              <span className="font-bold">BP No.:</span> &nbsp;&nbsp;
-                              <span className="font-mono font-bold">{tplConsumerNumber}</span>
-                            </p>
-                            <p>
-                              <span className="font-bold">Mob. No.:</span> &nbsp;&nbsp;
-                              <span className="font-mono font-bold">{tplMobile}</span>
+                            <p className="text-justify">
+                              Certified that the above information for installed Solar Roof Top PV System under net metering arrangement and the equipment used comply with the Technical andSafety standards as specified by the Nigam under net metering system.
                             </p>
                           </div>
 
-                          {/* Section 1: Solar PV System Module Detail */}
-                          <div className="space-y-0.5">
-                            <h3 className="font-serif font-bold text-[12px] text-slate-900">
-                              Solar PV System Module Detail
-                            </h3>
-                            <table className="w-full border-collapse border border-slate-700 text-left font-serif text-[11px] bg-transparent">
-                              <tbody>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold w-1/2">Name of manufacturer with address</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrModuleManufacturer}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Capacity of each Module (Wp)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrModuleWattage}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">No. of Modules</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrModuleCount}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Total Capacity (kWp)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplCapacityKwp} kw</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Date of installation</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInstallDate}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Any other information</td>
-                                  <td className="border border-slate-700 px-3 py-0.5">No</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-
-                          {/* Section 2: Inverter Installed Detail */}
-                          <div className="space-y-0.5">
-                            <h3 className="font-serif font-bold text-[12px] text-slate-900">
-                              Inverter Installed Detail
-                            </h3>
-                            <table className="w-full border-collapse border border-slate-700 text-left font-serif text-[11px] bg-transparent">
-                              <tbody>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold w-1/2">Name of manufacturer with address</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterManufacturer}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Make of the inverter</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterManufacturer}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">AC capacity of individual inverter (KVA)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterCapacity}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">No. of inverters installed</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterCount}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Total AC capacity of inverter (KVA)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterCapacity}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Serial Nos.</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-mono font-bold text-[10.5px]">{tplWcrInverterSerial}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Applicable Standard (BIS/IEC)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">{tplWcrInverterStandard}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center text-slate-400">•</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Any other information</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-bold">NO</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-
-                          {/* Section 3: Other Details */}
-                          <div className="space-y-0.5">
-                            <h3 className="font-serif font-bold text-[12px] text-slate-900">
-                              Other Details
-                            </h3>
-                            <table className="w-full border-collapse border border-slate-700 text-left font-serif text-[11px] bg-transparent">
-                              <tbody>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">a)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold w-1/2">ACDB &amp; DCDB</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrAcdb ? '✅' : '—'}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">b)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">LA Earthing Cable</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrLaEarthing ? '✅' : '—'}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">c)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">AC Cable</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrAcCable ? '✅' : '—'}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">d)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">DC Cable</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrDcCable ? '✅' : '—'}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">e)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">METER BOARD</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrMeterBoard ? '✅' : '—'}</td>
-                                </tr>
-                                <tr className="border border-slate-700">
-                                  <td className="border border-slate-700 px-2 py-0.5 w-8 text-center font-bold">f)</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 font-semibold">Earthing Cable – ISI Mark</td>
-                                  <td className="border border-slate-700 px-3 py-0.5 text-center font-bold text-emerald-600 text-[13px]">{wcrEarthingCable ? '✅' : '—'}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-
-                          {/* Notes & Certification */}
-                          <div className="space-y-1 font-serif text-[10.5px] text-slate-800 leading-snug text-justify mt-1.5">
-                            <p>
-                              <span className="font-bold">Note: -</span> The contractor also provides to the consumer Operation and Maintenance Manual at site &amp; the detail of caution signage.
-                            </p>
-                            <p>
-                              Certified that the above information for installed Solar Roof Top PV System under net metering arrangement and the equipment used comply with the Technical and Safety standards as specified by the Nigam under net metering system.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Signatures & Seal */}
-                        <div className="flex justify-between items-end mt-4 pt-2 font-serif relative z-10">
-                          <div className="text-center">
-                            <div className="h-12 flex items-end justify-center">
-                              <div className="border-b border-slate-600 w-40 mb-1" />
+                          {/* Signatures & Stamp (matching original PDF exactly) */}
+                          <div className="flex justify-between items-end pl-6 pr-6 mt-2">
+                            <p className="font-bold text-[15px] pb-1">Signature of the Customer</p>
+                            <div className="flex flex-col items-center">
+                              <img
+                                src={RAREBOX_STAMP_BASE64}
+                                alt="Rarebox LLP Stamp & Signature"
+                                className="w-[100px] h-[100px] object-contain filter contrast-125 mb-1"
+                              />
+                              <p className="font-bold text-[15px]">Signature of the Installer</p>
                             </div>
-                            <p className="font-bold text-[11.5px] text-slate-900">Signature of the Customer</p>
-                            <p className="text-[10px] text-slate-600">{tplConsumerName}</p>
-                          </div>
-
-                          <div className="text-center flex flex-col items-center">
-                            <img
-                              src={RAREBOX_STAMP_BASE64}
-                              alt="Rarebox LLP Stamp & Signature"
-                              className="w-32 h-20 object-contain mb-1 filter contrast-125"
-                            />
-                            <p className="font-bold text-[11.5px] text-slate-900">Signature of the Installer</p>
-                            <p className="text-[10px] text-slate-700">For M/S RAREBOX LLP RAIPUR</p>
                           </div>
                         </div>
                       </div>
                     </>
-                  )}
+                    );
+                  })()}
                 </div>
               </div>
             </div>

@@ -7,6 +7,8 @@ export interface GeneratePdfOptions {
   format?: 'a4' | 'letter';
   orientation?: 'portrait' | 'landscape';
   fitSinglePage?: boolean;
+  hideFooterStamp?: boolean;
+  foreignObjectRendering?: boolean;
 }
 
 /**
@@ -122,19 +124,62 @@ export async function generatePdfFromElement(
 
       const pageEl = explicitPages[i];
       if (!pageEl) continue;
+      const useForeignObject = options.foreignObjectRendering === true;
       const canvas = await html2canvas(pageEl, {
         scale: 2,
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
         windowWidth: 1024,
+        ...(useForeignObject
+          ? {
+              foreignObjectRendering: true,
+              x: 0,
+              y: 0,
+              scrollX: 0,
+              scrollY: 0
+            }
+          : {}),
         onclone: (clonedDoc, clonedEl) => {
-          if (clonedDoc.documentElement) clonedDoc.documentElement.style.zoom = 'normal';
-          if (clonedDoc.body) clonedDoc.body.style.zoom = 'normal';
+          if (clonedDoc.documentElement) {
+            clonedDoc.documentElement.style.zoom = 'normal';
+            if (useForeignObject) {
+              clonedDoc.documentElement.style.margin = '0';
+              clonedDoc.documentElement.style.padding = '0';
+            }
+          }
+          if (clonedDoc.body) {
+            clonedDoc.body.style.zoom = 'normal';
+            if (useForeignObject) {
+              clonedDoc.body.style.margin = '0';
+              clonedDoc.body.style.padding = '0';
+              clonedDoc.body.className = '';
+              clonedDoc.body.innerHTML = '';
+              clonedDoc.body.appendChild(clonedEl);
+            }
+          }
           clonedDoc.querySelectorAll('*').forEach(n => {
             const el = n as HTMLElement;
             if (el.style && el.style.zoom) el.style.zoom = 'normal';
           });
+          if (!useForeignObject) {
+            // Fix Tailwind v3 preflight `img { display: block }` baseline shift bug in html2canvas 1.4.1
+            const fixStyle = clonedDoc.createElement('style');
+            fixStyle.textContent = `
+              img { display: inline-block !important; }
+              table { border-collapse: separate !important; border-spacing: 0 !important; }
+              th, td { vertical-align: middle !important; }
+            `;
+            clonedDoc.head.appendChild(fixStyle);
+          } else {
+            clonedEl.style.margin = '0';
+            clonedEl.style.position = 'relative';
+            clonedEl.style.top = '0';
+            clonedEl.style.left = '0';
+            clonedEl.style.border = 'none';
+            clonedEl.style.borderRadius = '0';
+            clonedEl.style.boxShadow = 'none';
+          }
           clonedEl.style.width = '794px';
           clonedEl.style.minHeight = '1123px';
           clonedEl.style.boxSizing = 'border-box';
@@ -143,12 +188,21 @@ export async function generatePdfFromElement(
 
       const imgData = canvas.toDataURL('image/jpeg', 0.98);
       // For elements formatted as authentic A4 sheets (794px x 1123px),
-      // render 1:1 onto the exact A4 page without double margins or distortion
-      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+      // render 1:1 onto the exact A4 page without double margins or distortion.
+      // If a sheet is slightly taller than 1123px, scale down proportionally instead of squashing vertically.
+      const naturalAspect = canvas.height / canvas.width;
+      const a4Aspect = pageHeightMm / pageWidthMm;
+      if (naturalAspect > a4Aspect * 1.01) {
+        const fitWidthMm = pageHeightMm / naturalAspect;
+        const offsetX = (pageWidthMm - fitWidthMm) / 2;
+        pdf.addImage(imgData, 'JPEG', offsetX, 0, fitWidthMm, pageHeightMm);
+      } else {
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
+      }
     }
 
     const totalPages = pdf.getNumberOfPages();
-    if (totalPages > 1) {
+    if (totalPages > 1 && !options.hideFooterStamp) {
       for (let p = 1; p <= totalPages; p++) {
         pdf.setPage(p);
         pdf.setFontSize(8);

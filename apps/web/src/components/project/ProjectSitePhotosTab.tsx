@@ -15,9 +15,13 @@ import {
   ExternalLink,
   Barcode,
   Eye,
-  AlertCircle
+  AlertCircle,
+  Trash2,
+  Loader2
 } from 'lucide-react';
-import { apiClient } from '../../lib/api.js';
+import { apiClient, getFullApiUrl } from '../../lib/api.js';
+import { useAuth } from '../../context/AuthContext.js';
+import { ProjectDocumentsChecklist } from './ProjectDocumentsChecklist.js';
 
 interface ProjectSitePhotosTabProps {
   projectId: string;
@@ -35,11 +39,17 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
   projectCode,
   onJcrStatusChange
 }) => {
+  const { hasPermission } = useAuth();
+  const canArchiveDoc = hasPermission('document:archive');
+  const canUpdateInst = hasPermission('installation:update');
+
   const [installation, setInstallation] = useState<any | null>(null);
   const [vaultPhotos, setVaultPhotos] = useState<any[]>([]);
   const [, setJcrDocs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [removingVaultDocId, setRemovingVaultDocId] = useState<string | null>(null);
+  const [removingPhotoIdx, setRemovingPhotoIdx] = useState<number | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string; category: string } | null>(null);
 
   useEffect(() => {
@@ -102,8 +112,62 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
   const panelDetails = installation?.panelDetails;
   const barcodes: any[] = installation?.inventoryRows || [];
 
+  const handleRemoveVaultDoc = async (doc: any) => {
+    const label = doc.safeDisplayName || doc.originalFilename || 'document';
+    if (!window.confirm(`Remove "${label}" from this project?`)) return;
+    setError(null);
+    setRemovingVaultDocId(doc._id);
+    try {
+      await apiClient(`/documents/${doc._id}/archive`, {
+        method: 'PATCH',
+        body: JSON.stringify({ reason: 'Removed from project documents tab' })
+      });
+      setVaultPhotos(prev => prev.filter(d => d._id !== doc._id));
+    } catch (err: any) {
+      setError(err?.message || 'Failed to remove document.');
+    } finally {
+      setRemovingVaultDocId(null);
+    }
+  };
+
+  const handleRemoveSitePhoto = async (idx: number) => {
+    if (!installation?._id) return;
+    const photo = sitePhotos[idx];
+    const label = photo?.title || 'site photo';
+    if (!window.confirm(`Remove "${label}"?`)) return;
+    setError(null);
+    setRemovingPhotoIdx(idx);
+    try {
+      const nextPhotos = sitePhotos.filter((_, i) => i !== idx);
+      const res: any = await apiClient(`/installations/${installation._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ photos: nextPhotos })
+      });
+      const updated = res?.data || res;
+      if (updated) {
+        setInstallation(updated);
+      } else {
+        setInstallation((prev: any) =>
+          prev ? { ...prev, photos: nextPhotos, sitePhotos: undefined } : prev
+        );
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Failed to remove site photo.');
+    } finally {
+      setRemovingPhotoIdx(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
+      {/* 7 Required Project Documents Upload Checklist */}
+      <ProjectDocumentsChecklist
+        projectId={projectId}
+        customerId={customerId}
+        projectCode={projectCode}
+        customerName={customerName}
+      />
+
       {/* Header */}
       <div className="bg-card border border-border/70 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -175,7 +239,7 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
                         );
                         const targetUrl = res?.viewUrl || res?.downloadUrl;
                         if (targetUrl) {
-                          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                          window.open(getFullApiUrl(targetUrl), '_blank', 'noopener,noreferrer');
                         }
                       } catch (err: any) {
                         alert(err?.message || 'Failed to open document');
@@ -185,6 +249,22 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
                   >
                     View
                   </button>
+                  {canArchiveDoc && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveVaultDoc(doc)}
+                      disabled={removingVaultDocId === doc._id}
+                      className="p-1 rounded border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition cursor-pointer disabled:opacity-50"
+                      title={`Remove ${doc.safeDisplayName || doc.originalFilename}`}
+                      aria-label={`Remove ${doc.safeDisplayName || doc.originalFilename}`}
+                    >
+                      {removingVaultDocId === doc._id ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3 h-3" />
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
               );
@@ -271,6 +351,25 @@ export const ProjectSitePhotosTab: React.FC<ProjectSitePhotosTabProps> = ({
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-black/70 text-white backdrop-blur-sm">
                       {photo.category?.replace(/_/g, ' ') || 'INSPECTION'}
                     </span>
+                    {canUpdateInst && (
+                      <button
+                        type="button"
+                        onClick={e => {
+                          e.stopPropagation();
+                          void handleRemoveSitePhoto(idx);
+                        }}
+                        disabled={removingPhotoIdx === idx}
+                        className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white shadow transition cursor-pointer disabled:opacity-50"
+                        title={`Remove ${photo.title || 'photo'}`}
+                        aria-label={`Remove ${photo.title || 'photo'}`}
+                      >
+                        {removingPhotoIdx === idx ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
                   </div>
 
                   <div className="p-3 flex-1 flex flex-col justify-between space-y-2">

@@ -10,11 +10,9 @@ import {
   CheckCircle2,
   UserCheck,
   FileCheck2,
-  MapPin,
   UploadCloud,
   Trash2,
   RotateCw,
-  Navigation,
   Plus,
   Search,
   FileText,
@@ -41,10 +39,6 @@ interface CustomerOption {
     district?: string;
     state?: string;
     postalCode?: string;
-    geoCoordinates?: {
-      latitude?: number;
-      longitude?: number;
-    };
   };
   billingAddress?: {
     addressLine1?: string;
@@ -67,11 +61,6 @@ export interface PhotoSlotConfig {
 export interface PhotoSlotData {
   dataUrl: string | null;
   caption: string;
-  gps: string;
-  latitude: number | null;
-  longitude: number | null;
-  accuracy: number | null;
-  timestamp: string | null;
 }
 
 export interface ExtraPhotoData {
@@ -79,11 +68,6 @@ export interface ExtraPhotoData {
   category: string;
   title: string;
   dataUrl: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  accuracy: number | null;
-  timestamp: string | null;
-  gps: string;
   caption: string;
 }
 
@@ -99,11 +83,11 @@ export interface PanelBarcodeRow {
 export const PHOTO_SLOT_CONFIGS: PhotoSlotConfig[] = [
   {
     id: 'structure',
-    shortTitle: 'Structure Pic with Consumer',
-    officialTitle: '1. Solar Mounting Structure & Array with Consumer',
-    badge: 'Structure & Array',
+    shortTitle: 'Panel Pic with Consumer',
+    officialTitle: '1. Solar Panel Array with Consumer',
+    badge: 'Panel Array',
     infoGuideline:
-      'Clear photo showing rooftop solar module mounting structure (MMS), solar panels array, and beneficiary/consumer standing in front of the rooftop array.',
+      'Clear photo showing the rooftop solar panels, mounting structure (MMS), and beneficiary/consumer standing in front of the panel array.',
     checklist: ['Elevated solar MMS structure', 'ALMM/DCR solar panels visible', 'Consumer / Beneficiary in frame']
   },
   {
@@ -117,12 +101,12 @@ export const PHOTO_SLOT_CONFIGS: PhotoSlotConfig[] = [
   },
   {
     id: 'meter',
-    shortTitle: 'Net Meter with Consumer',
-    officialTitle: '3. Bi-Directional Net Meter with Consumer',
-    badge: 'DISCOM Net Meter',
+    shortTitle: 'Net Meter with Lightning Arrester',
+    officialTitle: '3. Bi-Directional Net Meter & Lightning Arrester',
+    badge: 'Net Meter & LA',
     infoGuideline:
-      'Close-up photograph showing bidirectional meter, meter serial number, seal, and beneficiary standing next to the meter cabinet.',
-    checklist: ['Meter display & serial number', 'DISCOM lead seal intact', 'Consumer standing next to meter']
+      'Clear photograph showing the bi-directional net meter, meter serial number, DISCOM seal, and lightning arrester (LA) installation.',
+    checklist: ['Meter display & serial number', 'DISCOM lead seal intact', 'Lightning arrester (LA) visible']
   },
   {
     id: 'earthing',
@@ -184,48 +168,23 @@ export const parseBarcodesFromText = (text: string): string[] => {
 const createEmptySlots = (): Record<PhotoSlotId, PhotoSlotData> => ({
   structure: {
     dataUrl: null,
-    caption: '1. Rooftop Solar Mounting Structure & PV Array with Beneficiary Consumer',
-    gps: '',
-    latitude: null,
-    longitude: null,
-    accuracy: null,
-    timestamp: null
+    caption: '1. Rooftop Solar Panel Array & Mounting Structure with Beneficiary Consumer'
   },
   inverter: {
     dataUrl: null,
-    caption: '2. On-Grid Solar Inverter & ACDB/DCDB Distribution Junction with Consumer',
-    gps: '',
-    latitude: null,
-    longitude: null,
-    accuracy: null,
-    timestamp: null
+    caption: '2. On-Grid Solar Inverter & ACDB/DCDB Distribution Junction with Consumer'
   },
   meter: {
     dataUrl: null,
-    caption: '3. Bi-Directional Net Meter with Serial Number & Consumer',
-    gps: '',
-    latitude: null,
-    longitude: null,
-    accuracy: null,
-    timestamp: null
+    caption: '3. Bi-Directional Net Meter with Serial Number & Lightning Arrester'
   },
   earthing: {
     dataUrl: null,
-    caption: '4. Chemical Earthing Pits & Heavy-Duty Grounding System with Consumer',
-    gps: '',
-    latitude: null,
-    longitude: null,
-    accuracy: null,
-    timestamp: null
+    caption: '4. Chemical Earthing Pits & Heavy-Duty Grounding System with Consumer'
   },
   lightning: {
     dataUrl: null,
-    caption: '5. Lightning Arrester (LA) Terminal & Terrace Down Conductor with Consumer',
-    gps: '',
-    latitude: null,
-    longitude: null,
-    accuracy: null,
-    timestamp: null
+    caption: '5. Lightning Arrester (LA) Terminal & Terrace Down Conductor with Consumer'
   }
 });
 
@@ -269,14 +228,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
   const [tplCapacityKwp, setTplCapacityKwp] = useState('3.3');
   const [tplAddress, setTplAddress] = useState('Site Address');
   const [tplDistrict, setTplDistrict] = useState('Raipur');
-  const [tplAgreementDate] = useState(() => {
-    const today = new Date();
-    return today.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  });
 
   // 4 Mandatory Photo Slots
   const [photoSlots, setPhotoSlots] = useState<Record<PhotoSlotId, PhotoSlotData>>(createEmptySlots);
@@ -295,10 +246,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     url: string;
     mimeType?: string;
   } | null>(null);
-
-  // GPS loading states
-  const [locatingSlot, setLocatingSlot] = useState<string | null>(null);
-  const [isLocatingAll, setIsLocatingAll] = useState(false);
 
   // Print/Download ref & UI states
   const documentPrintRef = useRef<HTMLDivElement>(null);
@@ -395,14 +342,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
               hasPhotosInDb = true;
               freshSlots[slotKey] = {
                 dataUrl: photo.fileUrl,
-                caption: photo.remarks || photo.title || freshSlots[slotKey].caption,
-                gps: photo.gpsLocation?.latitude
-                  ? `Lat: ${photo.gpsLocation.latitude.toFixed(6)}°, Long: ${photo.gpsLocation.longitude.toFixed(6)}° • Acc: ±${photo.gpsLocation.accuracyMeters || 4}m`
-                  : freshSlots[slotKey].gps,
-                latitude: photo.gpsLocation?.latitude || null,
-                longitude: photo.gpsLocation?.longitude || null,
-                accuracy: photo.gpsLocation?.accuracyMeters || null,
-                timestamp: photo.timestamp ? new Date(photo.timestamp).toLocaleDateString('en-IN') : null
+                caption: photo.remarks || photo.title || freshSlots[slotKey].caption
               };
             }
           });
@@ -416,13 +356,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
               category: 'FINAL_INSTALLATION',
               title: p.title || `Additional Site Photo #${idx + 1}`,
               dataUrl: p.fileUrl,
-              latitude: p.gpsLocation?.latitude || null,
-              longitude: p.gpsLocation?.longitude || null,
-              accuracy: p.gpsLocation?.accuracyMeters || null,
-              timestamp: p.timestamp ? new Date(p.timestamp).toLocaleDateString('en-IN') : null,
-              gps: p.gpsLocation?.latitude
-                ? `Lat: ${p.gpsLocation.latitude.toFixed(6)}°, Long: ${p.gpsLocation.longitude.toFixed(6)}°`
-                : '',
               caption: p.remarks || ''
             }));
           setExtraPhotos(extras);
@@ -435,28 +368,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           setPhotoSlots(freshSlots);
           setExtraPhotos([]);
           setLastSavedAt(null);
-        }
-
-        // Autofill Verified GPS from MongoDB
-        if (fullInst.location?.latitude && fullInst.location?.longitude) {
-          const lat = fullInst.location.latitude;
-          const lng = fullInst.location.longitude;
-          const formatted = `Lat: ${lat.toFixed(6)}°, Long: ${lng.toFixed(6)}° • Acc: ±${fullInst.location.accuracyMeters || 4}m`;
-          setPhotoSlots(prev => {
-            const next = { ...prev };
-            (Object.keys(next) as PhotoSlotId[]).forEach(k => {
-              if (!next[k].latitude) {
-                next[k] = {
-                  ...next[k],
-                  latitude: lat,
-                  longitude: lng,
-                  accuracy: fullInst.location.accuracyMeters || 4,
-                  gps: formatted
-                };
-              }
-            });
-            return next;
-          });
         }
 
         // An installation record with no photos is the database truth.
@@ -653,91 +564,8 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       if (addr.city || addr.district) {
         setTplDistrict(addr.district || addr.city || 'Raipur');
       }
-      if (addr.geoCoordinates?.latitude && addr.geoCoordinates?.longitude) {
-        const lat = addr.geoCoordinates.latitude;
-        const lng = addr.geoCoordinates.longitude;
-        const formatted = `Lat: ${lat.toFixed(6)}°, Long: ${lng.toFixed(6)}° • Acc: ±4m • ${tplAgreementDate}`;
-        setPhotoSlots(prev => {
-          const next = { ...prev };
-          (Object.keys(next) as PhotoSlotId[]).forEach(k => {
-            if (!next[k].latitude) {
-              next[k] = {
-                ...next[k],
-                latitude: lat,
-                longitude: lng,
-                accuracy: 4,
-                timestamp: tplAgreementDate,
-                gps: formatted
-              };
-            }
-          });
-          return next;
-        });
-      }
     }
-  }, [selectedCustomer, tplAgreementDate]);
-
-  // Geolocation Capture
-  const captureDeviceLocation = (): Promise<{
-    latitude: number;
-    longitude: number;
-    accuracy: number;
-    timestamp: string;
-    formatted: string;
-  }> => {
-    return new Promise((resolve, reject) => {
-      if (!('geolocation' in navigator)) {
-        const err = new Error('Geolocation is not supported by your device or browser.');
-        alert(err.message);
-        reject(err);
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const acc = Math.round(pos.coords.accuracy || 4);
-          const now = new Date();
-          const timeStr =
-            now.toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric'
-            }) +
-            ' ' +
-            now.toLocaleTimeString('en-IN', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true
-            });
-          const formatted = `Lat: ${lat.toFixed(6)}°, Long: ${lng.toFixed(6)}° • Acc: ±${acc}m • ${timeStr}`;
-
-          resolve({
-            latitude: lat,
-            longitude: lng,
-            accuracy: acc,
-            timestamp: timeStr,
-            formatted
-          });
-        },
-        (err) => {
-          let msg = 'Failed to fetch device GPS location.';
-          if (err.code === err.PERMISSION_DENIED) {
-            msg = 'GPS Location permission denied. Please allow location access in your browser.';
-          } else if (err.code === err.POSITION_UNAVAILABLE) {
-            msg = 'GPS Position unavailable. Please ensure device location is switched on.';
-          } else if (err.code === err.TIMEOUT) {
-            msg = 'GPS Location request timed out. Please try again.';
-          }
-          console.warn('Geolocation capture notice:', err);
-          alert(msg);
-          reject(err);
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-      );
-    });
-  };
+  }, [selectedCustomer]);
 
   // Process and downscale uploaded photo keeping 100% natural aspect ratio (no forced rotation, no squishing/stretching)
   const processImageFile = (file: File): Promise<string> => {
@@ -834,28 +662,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       };
       setPhotoSlots(withPhoto);
       persistLocalPhotosDraft(custId, withPhoto, extraPhotos);
-
-      const currentSlot = withPhoto[slotId];
-      if (!currentSlot?.latitude) {
-        try {
-          const loc = await captureDeviceLocation();
-          const withGps: Record<PhotoSlotId, PhotoSlotData> = {
-            ...withPhoto,
-            [slotId]: {
-              ...withPhoto[slotId],
-              latitude: loc.latitude,
-              longitude: loc.longitude,
-              accuracy: loc.accuracy,
-              timestamp: loc.timestamp,
-              gps: loc.formatted
-            }
-          };
-          setPhotoSlots(withGps);
-          persistLocalPhotosDraft(custId, withGps, extraPhotos);
-        } catch {
-          // Handled in captureDeviceLocation; uploaded photo stays preserved
-        }
-      }
     } catch (err: any) {
       console.warn('Photo processing error:', err);
       alert('Failed to process uploaded image: ' + (err?.message || 'Unsupported image format'));
@@ -891,51 +697,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     img.src = slot.dataUrl;
   };
 
-  // Geotag Single Slot
-  const handleCaptureGpsForSlot = async (slotId: PhotoSlotId) => {
-    setLocatingSlot(slotId);
-    try {
-      const loc = await captureDeviceLocation();
-      setPhotoSlots(prev => ({
-        ...prev,
-        [slotId]: {
-          ...prev[slotId],
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-          accuracy: loc.accuracy,
-          timestamp: loc.timestamp,
-          gps: loc.formatted
-        }
-      }));
-    } finally {
-      setLocatingSlot(null);
-    }
-  };
-
-  // Geotag All 5 Mandatory Slots
-  const handleGeotagAllSlots = async () => {
-    setIsLocatingAll(true);
-    try {
-      const loc = await captureDeviceLocation();
-      setPhotoSlots(prev => {
-        const next = { ...prev };
-        PHOTO_SLOT_CONFIGS.forEach(cfg => {
-          next[cfg.id] = {
-            ...next[cfg.id],
-            latitude: loc.latitude,
-            longitude: loc.longitude,
-            accuracy: loc.accuracy,
-            timestamp: loc.timestamp,
-            gps: loc.formatted
-          };
-        });
-        return next;
-      });
-    } finally {
-      setIsLocatingAll(false);
-    }
-  };
-
   // --------------------------------------------------------------------------
   // EXTRA / ADDITIONAL SITE PHOTOS LOGIC
   // --------------------------------------------------------------------------
@@ -948,11 +709,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
         category: 'CABLE_TRAY',
         title: `Extra Inspection Photo #${prev.length + 1}`,
         dataUrl: null,
-        latitude: null,
-        longitude: null,
-        accuracy: null,
-        timestamp: null,
-        gps: '',
         caption: `Site verification photo #${prev.length + 1}`
       }
     ]);
@@ -967,22 +723,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     try {
       const finalDataUrl = await processImageFile(file);
       handleUpdateExtraPhoto(id, { dataUrl: finalDataUrl });
-
-      const item = extraPhotos.find(p => p.id === id);
-      if (!item?.latitude) {
-        try {
-          const loc = await captureDeviceLocation();
-          handleUpdateExtraPhoto(id, {
-            latitude: loc.latitude,
-            longitude: loc.longitude,
-            accuracy: loc.accuracy,
-            timestamp: loc.timestamp,
-            gps: loc.formatted
-          });
-        } catch {
-          // handled
-        }
-      }
     } catch (err) {
       console.warn('Extra photo upload error:', err);
     }
@@ -1010,22 +750,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     img.src = photo.dataUrl;
   };
 
-  const handleCaptureGpsForExtra = async (id: string) => {
-    setLocatingSlot(id);
-    try {
-      const loc = await captureDeviceLocation();
-      handleUpdateExtraPhoto(id, {
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        accuracy: loc.accuracy,
-        timestamp: loc.timestamp,
-        gps: loc.formatted
-      });
-    } finally {
-      setLocatingSlot(null);
-    }
-  };
-
   // Helper to compile current photos payload for backend and persistence
   const buildPhotosPayload = (
     slots: Record<PhotoSlotId, PhotoSlotData>,
@@ -1033,9 +757,9 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
   ) => {
     const photosList: any[] = [];
     const slotMappings: Array<{ slot: PhotoSlotId; category: string; title: string }> = [
-      { slot: 'structure', category: 'SOLAR_STRUCTURE', title: 'Solar PV Mounting Structure & Rooftop Array' },
+      { slot: 'structure', category: 'SOLAR_STRUCTURE', title: 'Solar Panel Array with Consumer' },
       { slot: 'inverter', category: 'INVERTER_INSTALLATION', title: 'On-Grid Inverter & ACDB/DCDB' },
-      { slot: 'meter', category: 'METER_INSTALLATION', title: 'Net Meter & Generation Check Meter' },
+      { slot: 'meter', category: 'METER_INSTALLATION', title: 'Net Meter & Lightning Arrester' },
       { slot: 'earthing', category: 'EARTHING_INSTALLATION', title: 'Chemical Earthing Pits & Electrode Chambers' },
       { slot: 'lightning', category: 'LIGHTNING_PROTECTION', title: 'Lightning Arrester & Down Conductor Strip' }
     ];
@@ -1050,13 +774,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           originalFilename: `${m.slot}_photo.jpg`,
           mimeType: 'image/jpeg',
           timestamp: new Date(),
-          gpsLocation: d.latitude
-            ? {
-                latitude: d.latitude,
-                longitude: d.longitude,
-                accuracyMeters: d.accuracy || 4
-              }
-            : undefined,
           remarks: d.caption
         });
       }
@@ -1071,13 +788,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
           originalFilename: `extra_${p.id}.jpg`,
           mimeType: 'image/jpeg',
           timestamp: new Date(),
-          gpsLocation: p.latitude
-            ? {
-                latitude: p.latitude,
-                longitude: p.longitude,
-                accuracyMeters: p.accuracy || 4
-              }
-            : undefined,
           remarks: p.caption
         });
       }
@@ -1223,7 +933,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
     }
   };
 
-  // Persist all 4 Mandatory Site Photos & GPS Location to MongoDB Database and Document Vault
+  // Persist all 4 Mandatory Site Photos to MongoDB Database and Document Vault
   const handleSavePhotosToDb = async () => {
     try {
       setIsSavingInstallation(true);
@@ -1271,14 +981,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
       // 1. Update MongoDB Installation Record
       if (targetInstId) {
         const patchPayload: any = { photos: photosList };
-        if (photoSlots.structure.latitude && photoSlots.structure.longitude) {
-          patchPayload.location = {
-            latitude: photoSlots.structure.latitude,
-            longitude: photoSlots.structure.longitude,
-            accuracyMeters: photoSlots.structure.accuracy || 4,
-            capturedAt: new Date()
-          };
-        }
 
         const res: any = await apiClient<any>(`/installations/${targetInstId}`, {
           method: 'PATCH',
@@ -1632,28 +1334,13 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     </h3>
                     <p className="text-[10px] text-muted-foreground">PM Surya Ghar &amp; DISCOM compliance report</p>
                   </div>
-
-                  <div className="flex items-center space-x-1.5">
-                    <button
-                      type="button"
-                      onClick={handleGeotagAllSlots}
-                      disabled={isLocatingAll}
-                      className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl transition flex items-center space-x-1.5 shadow-sm cursor-pointer disabled:opacity-50"
-                      title="Rooftop ki live GPS location automatically 4 photos par set karein"
-                    >
-                      {isLocatingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Navigation className="w-3.5 h-3.5" />}
-                      <span>📍 Auto-Detect Site GPS</span>
-                    </button>
-                  </div>
                 </div>
 
-                {/* 5 Mandatory Photo Slots Cards */}
+                {/* 4 Mandatory Photo Slots Cards */}
                 <div className="space-y-3.5">
                   {PHOTO_SLOT_CONFIGS.map((cfg, index) => {
                     const slot = photoSlots[cfg.id];
-                    const isLocatingThis = locatingSlot === cfg.id;
                     const hasPhoto = !!slot.dataUrl;
-                    const hasGps = !!slot.latitude && !!slot.longitude;
 
                     return (
                       <div
@@ -1755,34 +1442,8 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                           </label>
                         )}
 
-                        {/* Live Location / GPS Section */}
-                        <div className="p-2.5 bg-background rounded-xl border space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-1.5 text-[11px] font-bold text-foreground">
-                              <MapPin className={`w-3.5 h-3.5 ${hasGps ? 'text-emerald-600' : 'text-amber-500'}`} />
-                              <span>📍 Rooftop GPS</span>
-                              <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${
-                                hasGps ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
-                              }`}>
-                                {hasGps ? '📍 GPS Added' : 'GPS Pending'}
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleCaptureGpsForSlot(cfg.id)}
-                              disabled={isLocatingThis}
-                              className="px-2 py-1 text-[10px] font-bold text-orange-700 bg-orange-50 rounded border border-orange-200 flex items-center space-x-1 cursor-pointer disabled:opacity-50"
-                            >
-                              {isLocatingThis ? <Loader2 className="w-3 h-3 animate-spin" /> : <Navigation className="w-3 h-3" />}
-                              <span>{hasGps ? '🔄 Update GPS' : '📍 Set Location'}</span>
-                            </button>
-                          </div>
-                          {hasGps && (
-                            <div className="text-[10px] font-mono text-muted-foreground bg-muted/30 p-1.5 rounded border flex justify-between items-center">
-                              <span>Lat: {slot.latitude?.toFixed(6)}°, Long: {slot.longitude?.toFixed(6)}°</span>
-                              <span className="text-emerald-600 font-bold">±{slot.accuracy}m</span>
-                            </div>
-                          )}
+                        {/* Remarks / Caption */}
+                        <div className="p-2.5 bg-background rounded-xl border">
                           <input
                             type="text"
                             value={slot.caption}
@@ -1832,8 +1493,6 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     <div className="space-y-3.5">
                       {extraPhotos.map((extra, idx) => {
                         const hasPhoto = !!extra.dataUrl;
-                        const hasGps = !!extra.latitude && !!extra.longitude;
-                        const isLocating = locatingSlot === extra.id;
 
                         return (
                           <div
@@ -1946,29 +1605,8 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                               </label>
                             )}
 
-                            {/* GPS Details */}
-                            <div className="p-2.5 bg-background rounded-xl border space-y-2">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center space-x-1.5 text-[11px] font-bold text-foreground">
-                                  <MapPin className={`w-3.5 h-3.5 ${hasGps ? 'text-emerald-600' : 'text-amber-500'}`} />
-                                  <span>📍 Rooftop GPS</span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCaptureGpsForExtra(extra.id)}
-                                  disabled={isLocating}
-                                  className="px-2 py-1 text-[10px] font-bold text-blue-700 bg-blue-50 rounded border border-blue-200 flex items-center space-x-1 cursor-pointer disabled:opacity-50"
-                                >
-                                  {isLocating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Navigation className="w-3 h-3" />}
-                                  <span>{hasGps ? '🔄 Update GPS' : '📍 Set Location'}</span>
-                                </button>
-                              </div>
-                              {hasGps && (
-                                <div className="text-[10px] font-mono text-muted-foreground bg-muted/30 p-1.5 rounded border flex justify-between items-center">
-                                  <span>Lat: {extra.latitude?.toFixed(6)}°, Long: {extra.longitude?.toFixed(6)}°</span>
-                                  <span className="text-emerald-600 font-bold">±{extra.accuracy}m</span>
-                                </div>
-                              )}
+                            {/* Remarks / Caption */}
+                            <div className="p-2.5 bg-background rounded-xl border">
                               <input
                                 type="text"
                                 value={extra.caption}
@@ -2083,83 +1721,66 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     </div>
                   </div>
 
-                  {/* Single A4 Sheet Container (100% Matches sitepic.docx - Exactly 1 Page) */}
+                  {/* Single A4 Sheet Container (794x1123 exact A4 ratio - full page packed without stretching) */}
                   <div className="bg-slate-300 dark:bg-slate-900/90 p-2 sm:p-5 rounded-xl overflow-x-auto">
                     <div ref={documentPrintRef}>
                       <div
                         data-pdf-page="1"
-                        className="bg-white text-slate-900 mx-auto w-full max-w-[800px] min-h-[1050px] p-5 sm:p-7 shadow-xl rounded-sm flex flex-col justify-start"
+                        className="bg-white text-slate-900 mx-auto w-full max-w-[794px] min-h-[1123px] p-4 shadow-xl rounded-sm flex flex-col box-border"
                         style={{
                           fontFamily: '"Times New Roman", Times, serif',
                           color: '#0f172a'
                         }}
                       >
-                        <div>
-                          {/* Document Header (Times New Roman, Bold, Underlined, Centered - Same to Same as sitepic.docx) */}
-                          <div className="text-center pb-2 mb-2">
-                            <h2 className="text-base sm:text-xl font-bold tracking-wide uppercase text-slate-950 underline decoration-1 underline-offset-4">
-                              SITE PHOTOS AT {tplConsumerName || 'BENEFICIARY CONSUMER'}
-                            </h2>
-                          </div>
+                        {/* Document Header (Times New Roman, Bold, Underlined, Centered) */}
+                        <div className="text-center pb-2.5 shrink-0">
+                          <h2 className="text-base sm:text-xl font-bold tracking-wide uppercase text-slate-950 underline decoration-1 underline-offset-4 leading-tight">
+                            SITE PHOTOS AT {tplConsumerName || 'BENEFICIARY CONSUMER'}
+                          </h2>
+                        </div>
 
-                          {/* 4 Inspection Photos in 2x2 A4 Grid */}
-                          <div className="grid grid-cols-2 gap-3">
-                            {PHOTO_SLOT_CONFIGS.map((cfg, idx) => {
-                              const slot = photoSlots[cfg.id];
-                              return (
-                                <div
-                                  key={cfg.id}
-                                  className="group relative w-full h-[340px] bg-slate-100/70 overflow-hidden border border-slate-300 rounded-xs flex items-center justify-center p-1"
-                                >
-                                  {slot.dataUrl ? (
-                                    <img
-                                      src={slot.dataUrl}
-                                      alt={cfg.shortTitle}
-                                      className="max-h-[330px] max-w-full w-auto h-auto object-contain mx-auto block"
-                                      style={{
-                                        maxHeight: '330px',
-                                        maxWidth: '100%',
-                                        width: 'auto',
-                                        height: 'auto',
-                                        objectFit: 'contain'
-                                      }}
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 text-xs italic font-sans">
-                                      <span>[Photo #{idx + 1}: {cfg.shortTitle} Pending]</span>
-                                    </div>
-                                  )}
-                                  {/* Quick Rotate Button on Document Preview */}
-                                  {slot.dataUrl && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleRotateSlot(cfg.id)}
-                                      className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-black/75 hover:bg-black text-white text-[10px] font-bold rounded flex items-center space-x-1 shadow cursor-pointer z-10"
-                                      title="Rotate 90° Clockwise"
-                                    >
-                                      <RotateCw className="w-3 h-3" />
-                                      <span>Rotate 90°</span>
-                                    </button>
-                                  )}
-                                  {/* Geotag Stamp Watermark in Bottom-Left (NoteCam style) */}
-                                  {(slot.latitude && slot.longitude) ? (
-                                    <div className="absolute bottom-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-white text-[9px] font-mono px-2 py-1 rounded shadow-sm leading-tight text-left z-10">
-                                      <div>Latitude: {slot.latitude.toFixed(6)}°</div>
-                                      <div>Longitude: {slot.longitude.toFixed(6)}°</div>
-                                      {slot.accuracy ? <div>Accuracy: ±{Math.round(slot.accuracy)}m</div> : null}
-                                      {slot.timestamp ? (
-                                        <div>Time: {slot.timestamp}</div>
-                                      ) : null}
-                                    </div>
-                                  ) : slot.gps ? (
-                                    <div className="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-[9px] font-mono px-1.5 py-0.5 rounded shadow-sm z-10">
-                                      📍 {slot.gps}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              );
-                            })}
-                          </div>
+                        {/* 4 Inspection Photos in Full-Page 2x2 A4 Grid (no stretch, natural aspect ratio) */}
+                        <div className="grid grid-cols-2 grid-rows-2 gap-2.5 flex-1">
+                          {PHOTO_SLOT_CONFIGS.map((cfg, idx) => {
+                            const slot = photoSlots[cfg.id];
+                            return (
+                              <div
+                                key={cfg.id}
+                                className="group relative w-full h-[510px] bg-slate-50 overflow-hidden border border-slate-300 rounded-sm flex items-center justify-center p-1 box-border"
+                              >
+                                {slot.dataUrl ? (
+                                  <img
+                                    src={slot.dataUrl}
+                                    alt={cfg.shortTitle}
+                                    className="max-w-full max-h-[502px] w-auto h-auto object-contain mx-auto block"
+                                    style={{
+                                      maxHeight: '502px',
+                                      maxWidth: '100%',
+                                      width: 'auto',
+                                      height: 'auto',
+                                      objectFit: 'contain'
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 text-xs italic font-sans">
+                                    <span>[Photo #{idx + 1}: {cfg.shortTitle} Pending]</span>
+                                  </div>
+                                )}
+                                {/* Quick Rotate Button on Document Preview */}
+                                {slot.dataUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRotateSlot(cfg.id)}
+                                    className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition px-2 py-1 bg-black/75 hover:bg-black text-white text-[10px] font-bold rounded flex items-center space-x-1 shadow cursor-pointer z-10"
+                                    title="Rotate 90° Clockwise"
+                                  >
+                                    <RotateCw className="w-3 h-3" />
+                                    <span>Rotate 90°</span>
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -2437,7 +2058,7 @@ export const SitePhotosPage: React.FC<SitePhotosPageProps> = () => {
                     PDF Preview: SITE PHOTOS AT {tplConsumerName}
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    5 Inspection Categories + {extraPhotos.length} Extra Photos with Geotags
+                    4 Mandatory Inspection Photos + {extraPhotos.length} Extra Photos
                   </p>
                 </div>
               </div>
