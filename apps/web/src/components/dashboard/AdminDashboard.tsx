@@ -550,15 +550,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
               </Link>
               <Link to="/subsidies?status=SUBMITTED" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {subsidies.filter(s => s.status === 'SUBMITTED').length}
+                  {subsidies.filter(s => ['CLAIM_SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'DISBURSEMENT_INITIATED', 'DISBURSED'].includes(s.status)).length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Submitted</div>
               </Link>
-              <Link to="/subsidies?status=DISBURSED" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+              <Link to="/subsidies?status=DISPUTED" className="block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2.5 text-center text-xl font-extrabold text-foreground">
-                  {subsidies.filter(s => s.status === 'DISBURSED').length}
+                  {subsidies.filter(s => ['REJECTED', 'CANCELLED'].includes(s.status)).length}
                 </div>
-                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Disbursed</div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidy Disputed</div>
               </Link>
             </div>
           </div>
