@@ -122,7 +122,11 @@ async function run() {
     }
   }
 
-  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances}`);
+  const resetRes = await Product.updateMany(
+    {},
+    { standardPurchaseRatePaise: 0, standardSellingRatePaise: 0 }
+  );
+  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances} resetPrices=${resetRes.modifiedCount}`);
   await mongoose.disconnect();
 }
 
