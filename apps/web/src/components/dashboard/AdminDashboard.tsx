@@ -552,7 +552,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
                 <div className="bg-sky-50 dark:bg-sky-950/40 py-2 px-3 flex items-center justify-between">
                   <span className="text-xl font-extrabold text-foreground">{subsidies.length}</span>
                   <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                    {subsidies.filter(s => s.status === 'DISBURSED').length} Disbursed · {subsidies.filter(s => s.status !== 'DISBURSED' && s.status !== 'REJECTED').length} Pending
+                    {subsidies.filter(s => s.status === 'SUBMITTED').length} Submitted · {subsidies.filter(s => s.status === 'DISBURSED').length} Disbursed
                   </span>
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidies Status</div>
