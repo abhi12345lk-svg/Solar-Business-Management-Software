@@ -2556,86 +2556,71 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
                           width: '794px',
                           minHeight: '1123px',
                           boxSizing: 'border-box',
-                          fontFamily: '"Times New Roman", Times, serif'
+                          fontFamily: '"Nirmala UI", "Mangal", "Noto Sans Devanagari", Arial, sans-serif',
+                          color: '#000000'
                         }}
-                        className="bg-white text-slate-950 shadow-2xl border border-slate-300 rounded-lg p-10 sm:p-12 relative flex flex-col justify-between shrink-0 mx-auto"
+                        className="bg-white text-black shadow-2xl border border-slate-300 rounded-lg px-[88px] pt-[74px] pb-[64px] relative flex flex-col justify-start shrink-0 mx-auto text-[16px] leading-[1.55]"
                       >
-                        <div className="space-y-5 font-sans">
-                          {/* Document Header */}
-                          <div className="text-center space-y-1 mb-5 border-b-2 border-slate-900 pb-3">
-                            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-950">
-                              PM Surya Ghar योजना के अंतर्गत स्वीकृत ऋण की शेष राशि के वितरण (Disbursement) हेतु आवेदन।
-                            </h2>
-                            <p className="text-[11px] text-slate-600 font-semibold">
-                              (शाखा प्रबंधक को परियोजना पूर्णता एवं अंतिम ऋण वितरण हेतु औपचारिक पत्र)
-                            </p>
-                          </div>
+                        {/* Title (bold, underlined, left-aligned matching original Letter For Bank.pdf) */}
+                        <h2 className="text-[17.5px] font-bold text-black leading-[1.45] mb-10">
+                          <span className="underline">
+                            PM Surya Ghar योजना के अंतर्गत स्वीकृत ऋण की शेष राशि के वितरण (Disbursement) हेतु आवेदन।
+                          </span>
+                        </h2>
 
-                          {/* To: Branch Manager */}
-                          <div className="space-y-0.5 text-[12px]">
-                            <p className="font-bold">सेवा में,</p>
-                            <p className="pl-4 font-bold text-slate-900">शाखा प्रबंधक महोदय,</p>
-                            <p className="pl-4 font-semibold text-slate-800">{tplLoanBankName || 'UNION BANK'}</p>
-                            <p className="pl-4 text-slate-700">{tplLoanBranchName || 'AHIWADA BRANCH'}</p>
-                          </div>
-
-                          {/* Subject */}
-                          <div className="bg-slate-50 p-3 rounded-md border border-slate-300">
-                            <p className="font-bold text-[12.5px] leading-snug">
-                              विषय: PM Surya Ghar योजना के अंतर्गत स्वीकृत ऋण की शेष राशि के वितरण (Disbursement) हेतु आवेदन।
-                            </p>
-                          </div>
-
-                          {/* Body Letter in Hindi */}
-                          <div className="space-y-3 text-justify leading-relaxed text-[12px]">
-                            <p className="font-bold">महोदय,</p>
-                            <p>
-                              सविनय निवेदन है कि मैं <strong>{tplLoanApplicantName || tplConsumerName || 'ATUL SONI'}</strong> आपके बैंक का ग्राहक एवं PM Surya Ghar योजना के अंतर्गत ऋणधारक हूँ। मेरे स्वीकृत ऋण की <strong>{tplLoanDisbursedPercent || '100%'}</strong> राशि का वितरण पहले ही किया जा चुका है। परियोजना का कार्य पूर्ण हो चुका है
-                            </p>
-                            <p>
-                              अतः आपसे विनम्र अनुरोध है कि आवश्यक अभिलेखों एवं औपचारिकताओं का निरीक्षण कर सकते है
-                            </p>
-                            <p className="pt-1">इसके लिए मैं आपका सदैव आभारी रहूँगा।</p>
-                          </div>
-
-                          {/* Applicant & Contractor Verification */}
-                          <div className="pt-6 mt-6 border-t-2 border-slate-300 grid grid-cols-2 gap-8 text-[12px]">
-                            {/* Applicant Details */}
-                            <div className="space-y-2">
-                              <p className="font-bold uppercase text-slate-900">भवदीय,</p>
-                              <div className="space-y-1 pt-1 text-[11.5px]">
-                                <p><strong>नाम: -</strong> {tplLoanApplicantName || tplConsumerName || 'ATUL SONI'}</p>
-                                <p><strong>मोबाइल नंबर: -</strong> {tplLoanMobile || tplMobile || '9201042828'}</p>
-                                <p><strong>दिनांक: -</strong> {tplAgreementDate}</p>
-                                <p className="pt-4"><strong>हस्ताक्षर:</strong> ____________________</p>
-                              </div>
-                            </div>
-
-                            {/* Installer Verification Seal */}
-                            <div className="space-y-1 text-right">
-                              <p className="font-bold text-[11px] uppercase">Certified Solar Vendor</p>
-                              <p className="text-[10px] text-slate-600">For {tplVendorName}</p>
-
-                              <div className="flex justify-end py-1">
-                                <img
-                                  src={RAREBOX_STAMP_BASE64}
-                                  alt="Rarebox LLP Stamp & Signature"
-                                  className="w-28 h-28 object-contain filter contrast-125"
-                                />
-                              </div>
-
-                              <div className="text-[11px] space-y-0.5 text-right font-medium">
-                                <p><strong>Signatory:</strong> {tplVendorSignatory}</p>
-                                <p><strong>Phone:</strong> {tplVendorPhone}</p>
-                              </div>
-                            </div>
-                          </div>
+                        {/* To: Branch Manager */}
+                        <div className="space-y-3 text-[16px] text-black mb-10">
+                          <p>सेवा में,</p>
+                          <p>शाखा प्रबंधक महोदय,</p>
+                          <p className="font-bold uppercase">{tplLoanBankName || 'UNION BANK'}</p>
+                          <p className="font-bold uppercase">{tplLoanBranchName || 'AHIWADA BRANCH'}</p>
                         </div>
 
-                        {/* Footer */}
-                        <div className="pt-4 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500 font-sans">
-                          <span>PM Surya Ghar Muft Bijli Yojana • बैंक ऋण अंतिम वितरण आवेदन</span>
-                          <span className="font-bold">Page 1 of 1</span>
+                        {/* Subject (plain text, no box) */}
+                        <p className="text-[16px] text-black leading-[1.45] mb-4">
+                          विषय: PM Surya Ghar योजना के अंतर्गत स्वीकृत ऋण की शेष राशि के वितरण (Disbursement) हेतु आवेदन।
+                        </p>
+
+                        {/* Salutation */}
+                        <p className="text-[16px] text-black mb-3">महोदय,</p>
+
+                        {/* Body Paragraph 1 */}
+                        <p className="text-[16px] text-black leading-[1.55] mb-10">
+                          सविनय निवेदन है कि मैं{' '}
+                          <strong className="uppercase">
+                            {tplLoanApplicantName || tplConsumerName || 'ATUL SONI'}
+                          </strong>{' '}
+                          आपके बैंक का ग्राहक एवं PM Surya Ghar योजना के अंतर्गत ऋणधारक हूँ। मेरे स्वीकृत ऋण की{' '}
+                          {tplLoanDisbursedPercent || '100%'} राशि का वितरण पहले ही किया जा चुका है। परियोजना का कार्य पूर्ण हो चुका है
+                        </p>
+
+                        {/* Body Paragraph 2 */}
+                        <p className="text-[16px] text-black leading-[1.55] mb-3">
+                          अतः आपसे विनम्र अनुरोध है कि आवश्यक अभिलेखों एवं औपचारिकताओं का निरीक्षण कर सकते है
+                        </p>
+
+                        {/* Closing */}
+                        <p className="text-[16px] text-black mb-6">
+                          इसके लिए मैं आपका सदैव आभारी रहूँगा।
+                        </p>
+
+                        {/* Sign-off Block (centered भवदीय, right-aligned details) */}
+                        <div className="text-[16px] text-black">
+                          <p className="text-center mb-4">भवदीय,</p>
+                          <div className="ml-auto w-[250px] space-y-3">
+                            <p>
+                              नाम:-{' '}
+                              <strong className="uppercase">
+                                {tplLoanApplicantName || tplConsumerName || 'ATUL SONI'}
+                              </strong>
+                            </p>
+                            <p>
+                              मोबाइल नंबर:-{' '}
+                              <strong>{tplLoanMobile || tplMobile || '9201042828'}</strong>
+                            </p>
+                            <p>दिनांक:- {tplAgreementDate || ''}</p>
+                            <p>हस्ताक्षर: ______</p>
+                          </div>
                         </div>
                       </div>
                     </>
