@@ -813,8 +813,8 @@ export function CustomerInvoicesPage() {
 
       {/* STATUTORY GST TAX INVOICE PRINT-READY MODAL */}
       {activeInvoice && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-white text-slate-900 rounded-xl shadow-2xl max-w-4xl w-full my-6 overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:overflow-visible print:block">
+          <div className="bg-white text-slate-900 rounded-xl shadow-2xl max-w-4xl w-full my-6 overflow-hidden flex flex-col max-h-[92vh] print:max-w-none print:w-full print:my-0 print:rounded-none print:shadow-none print:max-h-none print:overflow-visible print:block">
             {/* Modal Top Control Bar (Hidden during print) */}
             <div className="print:hidden flex items-center justify-between px-6 py-3.5 bg-slate-900 text-white border-b border-slate-800">
               <div className="flex items-center gap-2">
@@ -843,7 +843,7 @@ export function CustomerInvoicesPage() {
             </div>
 
             {/* Printable Statutory Document Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-[12px] leading-relaxed font-sans bg-white text-slate-900">
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-[12px] leading-relaxed font-sans bg-white text-slate-900 print:p-2 print:overflow-visible print:space-y-4">
               {/* Header: Company & Tax Invoice Badge */}
               <div className="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
@@ -930,33 +930,33 @@ export function CustomerInvoicesPage() {
               </div>
 
               {/* Line Items Table */}
-              <div className="border border-slate-200 rounded overflow-hidden">
-                <table className="w-full text-left border-collapse text-[11px]">
+              <div className="border border-slate-200 rounded overflow-x-auto print:overflow-visible">
+                <table className="w-full text-left border-collapse text-[10.5px] print:text-[9.5px]">
                   <thead className="bg-slate-100 border-b border-slate-200 font-bold text-slate-700">
                     <tr>
-                      <th className="py-2 px-2.5 text-center w-8">#</th>
-                      <th className="py-2 px-2.5">Description of Goods / Services</th>
-                      <th className="py-2 px-2.5 text-center">HSN/SAC</th>
-                      <th className="py-2 px-2.5 text-center">Qty</th>
-                      <th className="py-2 px-2.5 text-right">Unit Rate (₹)</th>
-                      <th className="py-2 px-2.5 text-right">Taxable (₹)</th>
+                      <th className="py-1.5 px-1.5 text-center w-6">#</th>
+                      <th className="py-1.5 px-1.5">Description of Goods / Services</th>
+                      <th className="py-1.5 px-1.5 text-center whitespace-nowrap">HSN/SAC</th>
+                      <th className="py-1.5 px-1.5 text-center whitespace-nowrap">Qty</th>
+                      <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Unit Rate (₹)</th>
+                      <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Taxable (₹)</th>
                       {activeInvoice.isInterState ? (
-                        <th className="py-2 px-2.5 text-right">IGST (₹)</th>
+                        <th className="py-1.5 px-1.5 text-right whitespace-nowrap">IGST (₹)</th>
                       ) : (
                         <>
-                          <th className="py-2 px-2.5 text-right">CGST (₹)</th>
-                          <th className="py-2 px-2.5 text-right">SGST (₹)</th>
+                          <th className="py-1.5 px-1.5 text-right whitespace-nowrap">CGST (₹)</th>
+                          <th className="py-1.5 px-1.5 text-right whitespace-nowrap">SGST (₹)</th>
                         </>
                       )}
-                      <th className="py-2 px-2.5 text-right">Total (₹)</th>
+                      <th className="py-1.5 px-1.5 text-right whitespace-nowrap">Total (₹)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {activeInvoice.lineItems.map((item, idx) => (
                       <tr key={idx}>
-                        <td className="py-2 px-2.5 text-center text-slate-500">{idx + 1}</td>
-                        <td className="py-2 px-2.5 font-medium text-slate-900">{item.description}</td>
-                        <td className="py-2 px-2.5 text-center font-mono font-semibold text-slate-700">
+                        <td className="py-1.5 px-1.5 text-center text-slate-500">{idx + 1}</td>
+                        <td className="py-1.5 px-1.5 font-medium text-slate-900">{item.description}</td>
+                        <td className="py-1.5 px-1.5 text-center font-mono font-semibold text-slate-700 whitespace-nowrap">
                           {item.hsnSacCode}
                         </td>
                         <td className="py-2 px-2.5 text-center font-mono font-medium">
