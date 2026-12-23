@@ -694,7 +694,14 @@ export const CreateDocumentPage: React.FC<CreateDocumentPageProps> = ({ defaultT
       });
 
       if (!uploadRes.ok) {
-        console.warn('PDF blob storage upload notice:', uploadRes.statusText);
+        let uploadErrMsg = uploadRes.statusText || `HTTP ${uploadRes.status}`;
+        try {
+          const errBody = await uploadRes.json();
+          uploadErrMsg = errBody?.error?.message || errBody?.message || uploadErrMsg;
+        } catch {
+          // ignore non-JSON error body
+        }
+        throw new Error(`PDF file upload failed (${uploadErrMsg}). Document metadata was created but the file is missing.`);
       }
 
       setVaultSaveSuccess(
