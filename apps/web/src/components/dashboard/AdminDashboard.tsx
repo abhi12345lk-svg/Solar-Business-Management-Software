@@ -119,6 +119,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
     }
   });
 
+  // 6. Fetch Subsidies
+  const { data: subsidies = [] } = useQuery<any[]>({
+    queryKey: ['adminSubsidies'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient<any>('/subsidies?limit=100');
+        return Array.isArray(res) ? res : res?.data || res?.items || [];
+      } catch {
+        return [];
+      }
+    }
+  });
+
   // 6. Fetch Inventory Balances
   const { data: inventoryBalances = [] } = useQuery<any[]>({
     queryKey: ['adminInventoryBalances'],
@@ -534,6 +547,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ dateRange }) => 
                   {employees.length}
                 </div>
                 <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Employees</div>
+              </Link>
+              <Link to="/subsidies" className="col-span-2 block rounded-lg border border-sky-200 dark:border-sky-900 overflow-hidden hover:shadow-sm transition">
+                <div className="bg-sky-50 dark:bg-sky-950/40 py-2 px-3 flex items-center justify-between">
+                  <span className="text-xl font-extrabold text-foreground">{subsidies.length}</span>
+                  <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                    {subsidies.filter(s => s.status === 'DISBURSED').length} Disbursed · {subsidies.filter(s => s.status !== 'DISBURSED' && s.status !== 'REJECTED').length} Pending
+                  </span>
+                </div>
+                <div className="bg-sky-600 text-white text-[11px] font-semibold text-center py-1">Subsidies Status</div>
               </Link>
             </div>
           </div>
