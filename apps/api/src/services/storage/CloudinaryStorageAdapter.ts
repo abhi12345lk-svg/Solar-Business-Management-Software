@@ -107,11 +107,16 @@ export class CloudinaryStorageAdapter implements IObjectStorageAdapter {
     }
   }
 
-  async generatePresignedDownloadUrl(storageKey: string, _expiresInSeconds: number): Promise<string> {
+  async generatePresignedDownloadUrl(storageKey: string, expiresInSeconds: number): Promise<string> {
     const resourceType = this.getResourceType(undefined, storageKey);
-    return cloudinary.url(storageKey, {
+    const expiresAt = Math.floor(Date.now() / 1000) + Math.max(1, expiresInSeconds || 300);
+    // Use Cloudinary's signed private download API endpoint so:
+    // 1. Raw PDFs bypass public/CDN delivery ACL restrictions (which otherwise return 401).
+    // 2. Image public_ids that include file extensions (e.g. .jpeg) resolve accurately instead of 404.
+    return cloudinary.utils.private_download_url(storageKey, '', {
       resource_type: resourceType,
-      secure: true
+      type: 'upload',
+      expires_at: expiresAt
     });
   }
 

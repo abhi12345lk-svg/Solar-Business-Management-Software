@@ -6,6 +6,11 @@ import { SequenceService } from './services/sequenceService.js';
 import { bootstrapDefaultUsers } from './db/bootstrap.js';
 
 export async function startServer(): Promise<any> {
+  logger.info(
+    { port: config.PORT, env: config.NODE_ENV, prefix: config.API_PREFIX },
+    'Starting INS Solar API server...'
+  );
+
   // 1. Initialize Database Connection (Fail-fast before opening HTTP listener)
   const dbState = await dbManager.connect();
   if (config.NODE_ENV === 'production' || config.NODE_ENV === 'staging') {

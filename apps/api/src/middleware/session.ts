@@ -8,13 +8,27 @@ import { AppError } from '../errors/AppError.js';
 let sessionStore: session.Store;
 
 if (config.MONGODB_URI) {
-  sessionStore = MongoStore.create({
+  const isServerless = Boolean(
+    process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
+  const mongoStore = MongoStore.create({
     mongoUrl: config.MONGODB_URI,
     collectionName: 'sessions',
     ttl: Math.floor(config.SESSION_MAX_AGE_MS / 1000),
     autoRemove: 'native',
-    touchAfter: 24 * 3600 // touch only once per day unless data changed
+    touchAfter: 24 * 3600, // touch only once per day unless data changed
+    mongoOptions: {
+      serverSelectionTimeoutMS: isServerless ? 5000 : 20000
+    }
   });
+  // Prevent an unhandled promise rejection from crashing the dev process when MongoDB is unreachable
+  mongoStore.collectionP.catch(err => {
+    logger.error(
+      { err: err instanceof Error ? err.message : String(err) },
+      'MongoDB session store initialization failed.'
+    );
+  });
+  sessionStore = mongoStore;
   logger.info('Initialized MongoDB session store.');
 } else {
   const isServerlessOrVercel = Boolean(

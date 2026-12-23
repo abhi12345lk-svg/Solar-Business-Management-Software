@@ -490,31 +490,33 @@ export class SequenceService {
         }
       ];
 
-      for (const item of entitiesToSync) {
-        try {
-          const docs = await mongoose.connection
-            .collection(item.coll)
-            .find({ [item.field]: { $regex: `^${item.prefix}-${currentFY}-` } })
-            .project({ [item.field]: 1 })
-            .sort({ [item.field]: -1 })
-            .limit(1)
-            .toArray();
+      await Promise.all(
+        entitiesToSync.map(async item => {
+          try {
+            const docs = await mongoose.connection
+              .collection(item.coll)
+              .find({ [item.field]: { $regex: `^${item.prefix}-${currentFY}-` } })
+              .project({ [item.field]: 1 })
+              .sort({ [item.field]: -1 })
+              .limit(1)
+              .toArray();
 
-          const firstDoc = docs[0];
-          if (firstDoc && firstDoc[item.field]) {
-            const val = String(firstDoc[item.field]);
-            const match = val.match(/-(\d+)$/);
-            if (match && match[1]) {
-              const highestNumber = parseInt(match[1], 10);
-              if (!isNaN(highestNumber) && highestNumber > 0) {
-                await SequenceService.ensureCounterAtLeast(item.type, highestNumber, currentFY);
+            const firstDoc = docs[0];
+            if (firstDoc && firstDoc[item.field]) {
+              const val = String(firstDoc[item.field]);
+              const match = val.match(/-(\d+)$/);
+              if (match && match[1]) {
+                const highestNumber = parseInt(match[1], 10);
+                if (!isNaN(highestNumber) && highestNumber > 0) {
+                  await SequenceService.ensureCounterAtLeast(item.type, highestNumber, currentFY);
+                }
               }
             }
+          } catch {
+            // If collection does not exist yet, continue safely
           }
-        } catch {
-          // If collection does not exist yet, continue safely
-        }
-      }
+        })
+      );
 
       logger.info('Sequence counters synchronized successfully with database records.');
     } catch (err: any) {
