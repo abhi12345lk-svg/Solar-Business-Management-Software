@@ -6,6 +6,7 @@ import { Product } from '../models/Product.js';
 import { ProductCategory } from '../models/ProductCategory.js';
 import { Warehouse } from '../models/Warehouse.js';
 import { StockBalance } from '../models/StockBalance.js';
+import { StockMovement } from '../models/StockMovement.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
@@ -122,11 +123,22 @@ async function run() {
     }
   }
 
+  const usedIds = await StockMovement.distinct('productId');
+  const oldDupes = await Product.find(
+    { sku: { $not: /^SOL-/ }, _id: { $nin: usedIds } },
+    { _id: 1 }
+  ).lean();
+  const oldIds = oldDupes.map(d => d._id);
+  if (oldIds.length > 0) {
+    await StockBalance.deleteMany({ productId: { $in: oldIds } });
+    await Product.deleteMany({ _id: { $in: oldIds } });
+  }
+
   const resetRes = await Product.updateMany(
     {},
     { standardPurchaseRatePaise: 0, standardSellingRatePaise: 0 }
   );
-  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances} resetPrices=${resetRes.modifiedCount}`);
+  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances} cleanedDupes=${oldIds.length} resetPrices=${resetRes.modifiedCount}`);
   await mongoose.disconnect();
 }
 

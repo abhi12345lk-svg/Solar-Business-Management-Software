@@ -97,6 +97,20 @@ export const EmployeesPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Create Login User Modal
+  const [createUserModalOpen, setCreateUserModalOpen] = useState(false);
+  const [newUserForm, setNewUserForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+    role: 'SALES_EXECUTIVE',
+    department: 'OPERATIONS'
+  });
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [userFormError, setUserFormError] = useState<string | null>(null);
+
   // Deactivation Form
   const [reassignUserId, setReassignUserId] = useState('');
   const [deactivationReason, setDeactivationReason] = useState('');
@@ -141,6 +155,41 @@ export const EmployeesPage: React.FC = () => {
       fetchAvailableUsers();
     }
   }, [createModalOpen]);
+
+  const handleCreateLoginUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUserForm.firstName.trim() || !newUserForm.email.trim() || newUserForm.password.length < 6) {
+      setUserFormError('First name, valid email, and password (min 6 chars) are required.');
+      return;
+    }
+    try {
+      setCreatingUser(true);
+      setUserFormError(null);
+      const created = await apiClient<any>('/employees/create-user', {
+        method: 'POST',
+        body: JSON.stringify(newUserForm)
+      });
+      setCreateUserModalOpen(false);
+      setNewUserForm({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        password: '',
+        role: 'SALES_EXECUTIVE',
+        department: 'OPERATIONS'
+      });
+      await fetchAvailableUsers();
+      if (created?._id) {
+        setUserIdInput(created._id);
+        setCreateModalOpen(true);
+      }
+    } catch (err: any) {
+      setUserFormError(err?.message || 'Failed to create login user.');
+    } finally {
+      setCreatingUser(false);
+    }
+  };
 
   const handleCreateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,17 +281,30 @@ export const EmployeesPage: React.FC = () => {
         subtitle="Internal operations staff, crew assignments, real-time workload, and skills inventory."
         icon={<Users className="w-6 h-6" />}
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              setFormError(null);
-              setCreateModalOpen(true);
-            }}
-            className={ERP_BTN_PRIMARY}
-          >
-            <Plus className="w-4 h-4" />
-            <span>Link New Employee</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setUserFormError(null);
+                setCreateUserModalOpen(true);
+              }}
+              className={ERP_BTN_SECONDARY}
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Login User</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFormError(null);
+                setCreateModalOpen(true);
+              }}
+              className={ERP_BTN_PRIMARY}
+            >
+              <Plus className="w-4 h-4" />
+              <span>Link New Employee</span>
+            </button>
+          </div>
         }
       />
 
@@ -482,6 +544,125 @@ export const EmployeesPage: React.FC = () => {
           </tbody>
         </table>
       </DataTableContainer>
+
+      <ErpModal
+        open={createUserModalOpen}
+        onClose={() => setCreateUserModalOpen(false)}
+        title="Create Staff Login User"
+        subtitle="Create a new login account (email & password) for staff, then link their employee profile."
+        icon={<Users className="w-5 h-5 text-solar-500" />}
+        maxWidth="md"
+      >
+        {userFormError && (
+          <div className="p-3 bg-destructive/10 text-destructive border border-destructive/20 text-xs rounded-lg flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{userFormError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleCreateLoginUser} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="First Name" required>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Rahul"
+                value={newUserForm.firstName}
+                onChange={e => setNewUserForm(prev => ({ ...prev, firstName: e.target.value }))}
+                className={ERP_INPUT_CLASS}
+              />
+            </FormField>
+            <FormField label="Last Name">
+              <input
+                type="text"
+                placeholder="e.g. Sharma"
+                value={newUserForm.lastName}
+                onChange={e => setNewUserForm(prev => ({ ...prev, lastName: e.target.value }))}
+                className={ERP_INPUT_CLASS}
+              />
+            </FormField>
+          </div>
+
+          <FormField label="Email" required>
+            <input
+              type="email"
+              required
+              placeholder="e.g. rahul@inssolar.com"
+              value={newUserForm.email}
+              onChange={e => setNewUserForm(prev => ({ ...prev, email: e.target.value }))}
+              className={ERP_INPUT_CLASS}
+            />
+          </FormField>
+
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Phone">
+              <input
+                type="text"
+                placeholder="e.g. 9876543210"
+                value={newUserForm.phone}
+                onChange={e => setNewUserForm(prev => ({ ...prev, phone: e.target.value }))}
+                className={ERP_INPUT_CLASS}
+              />
+            </FormField>
+            <FormField label="Password (min 6 chars)" required>
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="••••••••"
+                value={newUserForm.password}
+                onChange={e => setNewUserForm(prev => ({ ...prev, password: e.target.value }))}
+                className={ERP_INPUT_CLASS}
+              />
+            </FormField>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Role">
+              <select
+                value={newUserForm.role}
+                onChange={e => setNewUserForm(prev => ({ ...prev, role: e.target.value }))}
+                className={`w-full ${ERP_SELECT_CLASS}`}
+              >
+                <option value="SALES_EXECUTIVE">Sales Executive</option>
+                <option value="ACCOUNTS_OFFICER">Accounts Officer</option>
+                <option value="INSTALLATION_CREW">Installation Crew</option>
+                <option value="SURVEYOR">Surveyor</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </FormField>
+            <FormField label="Department">
+              <select
+                value={newUserForm.department}
+                onChange={e => setNewUserForm(prev => ({ ...prev, department: e.target.value }))}
+                className={`w-full ${ERP_SELECT_CLASS}`}
+              >
+                <option value="OPERATIONS">Operations</option>
+                <option value="SALES">Sales</option>
+                <option value="ACCOUNTS">Accounts</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </FormField>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-border/70">
+            <button
+              type="button"
+              onClick={() => setCreateUserModalOpen(false)}
+              className={ERP_BTN_SECONDARY}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={creatingUser}
+              className={ERP_BTN_PRIMARY}
+            >
+              {creatingUser ? 'Creating...' : 'Create User'}
+            </button>
+          </div>
+        </form>
+      </ErpModal>
 
       <ErpModal
         open={createModalOpen}
