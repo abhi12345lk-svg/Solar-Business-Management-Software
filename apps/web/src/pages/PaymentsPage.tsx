@@ -256,11 +256,13 @@ export const PaymentsPage: React.FC = () => {
     id: '',
     receiptNumber: '',
     amountRupees: '',
+    status: 'RECORDED',
     customerName: '',
     paymentMethod: 'BANK_TRANSFER',
     transactionReference: '',
     paymentDate: '',
-    notes: ''
+    notes: '',
+    internalNotes: ''
   });
 
   // Reverse Payment Modal
@@ -705,11 +707,13 @@ export const PaymentsPage: React.FC = () => {
       id: p._id,
       receiptNumber: p.receiptNumber,
       amountRupees: (p.amountPaise / 100).toFixed(2),
+      status: p.status || 'RECORDED',
       customerName: p.customerId?.name || 'Customer',
       paymentMethod: p.paymentMethod || 'BANK_TRANSFER',
       transactionReference: p.transactionReference || '',
       paymentDate: p.paymentDate ? (new Date(p.paymentDate).toISOString().split('T')[0] ?? '') : '',
-      notes: p.notes || ''
+      notes: p.notes || '',
+      internalNotes: p.internalNotes || ''
     });
     setShowEditModal(true);
   };
@@ -729,10 +733,12 @@ export const PaymentsPage: React.FC = () => {
         method: 'PATCH',
         body: JSON.stringify({
           amountPaise: Math.round(parsedAmount * 100),
+          status: editForm.status,
           paymentMethod: editForm.paymentMethod,
           transactionReference: editForm.transactionReference.trim() || undefined,
           paymentDate: editForm.paymentDate ? new Date(editForm.paymentDate) : undefined,
-          notes: editForm.notes.trim() || undefined
+          notes: editForm.notes.trim() || undefined,
+          internalNotes: editForm.internalNotes.trim() || undefined
         })
       });
       setShowEditModal(false);
@@ -2155,6 +2161,18 @@ export const PaymentsPage: React.FC = () => {
               </div>
 
               <div>
+                <label className="block font-semibold mb-1 text-foreground">Payment Status</label>
+                <select
+                  value={editForm.status}
+                  onChange={e => setEditForm(prev => ({ ...prev, status: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
+                >
+                  <option value="RECORDED">RECORDED</option>
+                  <option value="VERIFIED">VERIFIED</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block font-semibold mb-1 text-foreground">Payment Mode</label>
                 <select
                   value={editForm.paymentMethod}
@@ -2197,6 +2215,17 @@ export const PaymentsPage: React.FC = () => {
                   type="text"
                   value={editForm.notes}
                   onChange={e => setEditForm(prev => ({ ...prev, notes: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1 text-foreground">Internal Notes (Admin Only)</label>
+                <textarea
+                  rows={2}
+                  value={editForm.internalNotes}
+                  onChange={e => setEditForm(prev => ({ ...prev, internalNotes: e.target.value }))}
+                  placeholder="Internal accounting/audit remarks..."
                   className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
                 />
               </div>

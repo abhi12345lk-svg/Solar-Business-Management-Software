@@ -204,6 +204,7 @@ paymentRouter.patch(
         paymentId,
         {
           amountPaise,
+          status: req.body.status,
           paymentMethod: req.body.paymentMethod,
           transactionReference: req.body.transactionReference,
           notes: req.body.notes,

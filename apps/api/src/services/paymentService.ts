@@ -279,6 +279,7 @@ export class PaymentService {
     paymentId: string,
     input: {
       amountPaise?: number;
+      status?: CustomerPaymentStatus;
       paymentMethod?: PaymentMethod;
       transactionReference?: string;
       notes?: string;
@@ -303,6 +304,7 @@ export class PaymentService {
     const previousState = {
       amountPaise: payment.amountPaise,
       unallocatedAmountPaise: payment.unallocatedAmountPaise,
+      status: payment.status,
       paymentMethod: payment.paymentMethod,
       transactionReference: payment.transactionReference,
       notes: payment.notes,
@@ -324,6 +326,13 @@ export class PaymentService {
       payment.unallocatedAmountPaise = input.amountPaise - committedPaise;
     }
 
+    if (
+      input.status &&
+      (input.status === CustomerPaymentStatus.RECORDED ||
+        input.status === CustomerPaymentStatus.VERIFIED)
+    ) {
+      payment.status = input.status;
+    }
     if (input.paymentMethod) payment.paymentMethod = input.paymentMethod;
     if (input.transactionReference !== undefined) payment.transactionReference = input.transactionReference.trim();
     if (input.notes !== undefined) payment.notes = input.notes.trim();
