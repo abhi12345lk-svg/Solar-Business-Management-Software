@@ -10,7 +10,8 @@ import {
   reverseAllocationSchema,
   reversePaymentSchema,
   refundPaymentSchema,
-  paymentFilterSchema
+  paymentFilterSchema,
+  UserRole
 } from '@ins-solar/shared';
 import { PaymentService } from '../services/paymentService.js';
 import { requireAuth, requireEmployee, requirePermission } from '../middleware/authorize.js';
@@ -175,17 +176,34 @@ paymentRouter.patch(
 
 /**
  * PATCH /api/v1/payments/:id
- * Update editable metadata on an existing payment (payment method, ref, notes, date).
+ * Admin-only correction/edit of an existing payment (amount, method, ref, notes, date).
  */
 paymentRouter.patch(
   '/:id',
-  requirePermission('payment:create'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const role = req.session.user?.role;
+      if (role !== UserRole.ADMIN && role !== UserRole.SUPERADMIN) {
+        return next(
+          AppError.forbidden('Only Admin / Superadmin can edit or correct received payments.')
+        );
+      }
+
       const paymentId = String(req.params.id || '');
+      const rawAmountPaise = req.body.amountPaise;
+      const amountPaise =
+        rawAmountPaise !== undefined && rawAmountPaise !== null && rawAmountPaise !== ''
+          ? Math.round(Number(rawAmountPaise))
+          : undefined;
+
+      if (amountPaise !== undefined && (!Number.isFinite(amountPaise) || amountPaise <= 0)) {
+        return next(AppError.validation('Payment amount must be a positive number.'));
+      }
+
       const payment = await PaymentService.updatePayment(
         paymentId,
         {
+          amountPaise,
           paymentMethod: req.body.paymentMethod,
           transactionReference: req.body.transactionReference,
           notes: req.body.notes,

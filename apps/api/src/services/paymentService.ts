@@ -272,18 +272,20 @@ export class PaymentService {
   }
 
   /**
-   * Updates an existing customer payment's metadata (method, transaction ref, notes, date).
+   * Updates an existing customer payment (Admin-only correction: amount, method, ref, notes, date).
+   * Keeps allocated / unallocated balances consistent and records an audit log.
    */
   public static async updatePayment(
     paymentId: string,
     input: {
+      amountPaise?: number;
       paymentMethod?: PaymentMethod;
       transactionReference?: string;
       notes?: string;
       internalNotes?: string;
       paymentDate?: Date;
     },
-    _actor: UserContext
+    actor: UserContext
   ): Promise<ICustomerPaymentDocument> {
     if (!mongoose.Types.ObjectId.isValid(paymentId)) {
       throw AppError.validation(`Invalid payment ID '${paymentId}'.`);
@@ -298,6 +300,30 @@ export class PaymentService {
       throw AppError.businessRule('Cannot edit a reversed payment record.');
     }
 
+    const previousState = {
+      amountPaise: payment.amountPaise,
+      unallocatedAmountPaise: payment.unallocatedAmountPaise,
+      paymentMethod: payment.paymentMethod,
+      transactionReference: payment.transactionReference,
+      notes: payment.notes,
+      internalNotes: payment.internalNotes,
+      paymentDate: payment.paymentDate
+    };
+
+    if (input.amountPaise !== undefined) {
+      if (!Number.isInteger(input.amountPaise) || input.amountPaise <= 0) {
+        throw AppError.validation('Payment amount must be a positive integer (in paise).');
+      }
+      const committedPaise = (payment.allocatedAmountPaise || 0) + (payment.refundAmountPaise || 0);
+      if (input.amountPaise < committedPaise) {
+        throw AppError.businessRule(
+          `Amount cannot be less than already allocated/refunded amount (₹${(committedPaise / 100).toFixed(2)}).`
+        );
+      }
+      payment.amountPaise = input.amountPaise;
+      payment.unallocatedAmountPaise = input.amountPaise - committedPaise;
+    }
+
     if (input.paymentMethod) payment.paymentMethod = input.paymentMethod;
     if (input.transactionReference !== undefined) payment.transactionReference = input.transactionReference.trim();
     if (input.notes !== undefined) payment.notes = input.notes.trim();
@@ -305,6 +331,32 @@ export class PaymentService {
     if (input.paymentDate && !isNaN(input.paymentDate.getTime())) payment.paymentDate = input.paymentDate;
 
     await payment.save();
+
+    await AuditService.recordEvent({
+      action: AuditAction.PAYMENT_RECORDED,
+      outcome: AuditOutcome.SUCCESS,
+      actorId: actor.userId || 'system',
+      actorType: actor.isCustomer ? ActorType.CUSTOMER : ActorType.EMPLOYEE,
+      correlationId: actor.correlationId || 'pay-edit',
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+      targetEntity: 'CustomerPayment',
+      targetId: payment._id.toString(),
+      details: {
+        operation: 'PAYMENT_UPDATED',
+        receiptNumber: payment.receiptNumber,
+        previousState,
+        newState: {
+          amountPaise: payment.amountPaise,
+          unallocatedAmountPaise: payment.unallocatedAmountPaise,
+          paymentMethod: payment.paymentMethod,
+          transactionReference: payment.transactionReference,
+          notes: payment.notes,
+          internalNotes: payment.internalNotes,
+          paymentDate: payment.paymentDate
+        }
+      }
+    });
 
     return payment;
   }

@@ -94,7 +94,7 @@ export const PaymentsPage: React.FC = () => {
   const canVerifyPayment = isAdmin || hasPermission('payment:verify');
   const canAllocatePayment = isAdmin || hasPermission('payment:allocate');
   const canReversePayment = isAdmin || hasPermission('payment:reverse');
-  const canEditPayment = isAdmin || hasPermission('payment:create');
+  const canEditPayment = isAdmin;
 
   const [searchParams] = useSearchParams();
   const paramOrderId = searchParams.get('orderId');
@@ -714,15 +714,21 @@ export const PaymentsPage: React.FC = () => {
     setShowEditModal(true);
   };
 
-  // Save Edit
+  // Save Edit (Admin-only full correction including amount)
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editForm.id) return;
+    const parsedAmount = Number(editForm.amountRupees);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      alert('Please enter a valid positive payment amount.');
+      return;
+    }
     try {
       setSubmitting(true);
       await apiClient(`/payments/${editForm.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
+          amountPaise: Math.round(parsedAmount * 100),
           paymentMethod: editForm.paymentMethod,
           transactionReference: editForm.transactionReference.trim() || undefined,
           paymentDate: editForm.paymentDate ? new Date(editForm.paymentDate) : undefined,
@@ -2130,6 +2136,24 @@ export const PaymentsPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-3.5 mt-4 text-xs">
+              <div>
+                <label className="block font-semibold mb-1 text-foreground">
+                  Amount (₹) <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  value={editForm.amountRupees}
+                  onChange={e => setEditForm(prev => ({ ...prev, amountRupees: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-xl bg-background font-mono font-bold focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  Admin-only correction. Amount cannot be below already allocated/refunded funds.
+                </p>
+              </div>
+
               <div>
                 <label className="block font-semibold mb-1 text-foreground">Payment Mode</label>
                 <select
