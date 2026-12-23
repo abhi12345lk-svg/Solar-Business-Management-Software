@@ -132,7 +132,7 @@ export const QuotationsPage: React.FC = () => {
   }, [capacityKwp, topology, catalogProducts]);
   const [additionalDiscountRs, setAdditionalDiscountRs] = useState('0');
   const [totalProjectCostRs, setTotalProjectCostRs] = useState('');
-  const [validDays, setValidDays] = useState('15');
+  const [validDays, setValidDays] = useState('10');
 
   const [searchParams] = useSearchParams();
   const paramDesignId = searchParams.get('designId');
@@ -1078,10 +1078,6 @@ export const QuotationsPage: React.FC = () => {
                       <option value="3">3 Days</option>
                       <option value="5">5 Days</option>
                       <option value="10">10 Days</option>
-                      <option value="15">15 Days</option>
-                      <option value="20">20 Days</option>
-                      <option value="30">30 Days</option>
-                      <option value="60">60 Days</option>
                     </select>
                   </div>
                 </div>
