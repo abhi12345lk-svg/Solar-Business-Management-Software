@@ -41,6 +41,7 @@ import { User } from '../models/User.js';
 import { SequenceService } from './sequenceService.js';
 import { AuditService } from './auditService.js';
 import { PaymentService } from './paymentService.js';
+import { CustomerPayment } from '../models/CustomerPayment.js';
 import { NotificationCenterService } from './notificationCenterService.js';
 import { AppError } from '../errors/AppError.js';
 
@@ -110,7 +111,19 @@ export class MaterialDispatchService {
       });
 
       const minRequiredPaise = PaymentService.preDispatchMinimumPaise(order);
-      const allocatedPaise = receivables.allocatedAmountPaise || 0;
+      const directPaidAgg = await CustomerPayment.aggregate([
+        {
+          $match: {
+            customerId: order.customerId,
+            status: { $in: ['VERIFIED', 'RECORDED'] }
+          }
+        },
+        { $group: { _id: null, total: { $sum: '$amountPaise' } } }
+      ]);
+      const allocatedPaise = Math.max(
+        receivables.allocatedAmountPaise || 0,
+        directPaidAgg[0]?.total || 0
+      );
 
       if (allocatedPaise + 100 < minRequiredPaise) {
         if (!input.overridePaymentBlock) {
