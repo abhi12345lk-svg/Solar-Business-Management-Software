@@ -103,16 +103,6 @@ export class GoodsReceiptService {
         );
       }
 
-      if (
-        receiptItem.serialNumbers &&
-        receiptItem.serialNumbers.length > 0 &&
-        receiptItem.serialNumbers.length !== receiptItem.acceptedQuantity
-      ) {
-        throw AppError.validation(
-          `Serial numbers (${receiptItem.serialNumbers.length}) must match the accepted quantity (${receiptItem.acceptedQuantity}) for SKU '${poLine.sku}'.`
-        );
-      }
-
       const product = await Product.findById(receiptItem.productId);
       if (!product || !product.isActive) {
         throw AppError.businessRule(`Product SKU '${poLine.sku}' is inactive or not found.`);
