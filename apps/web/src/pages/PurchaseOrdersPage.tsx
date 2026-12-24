@@ -436,10 +436,10 @@ export function PurchaseOrdersPage() {
               <div>
                 <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <FileText className="w-5 h-5 text-solar-600" />
-                  Raise Purchase Order (PO)
+                  Create Purchase Order
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Procure modules, inverters, cables, and BOS mounting hardware into inventory depot.
+                  Order solar items from a supplier into your warehouse.
                 </p>
               </div>
               <button
@@ -465,7 +465,7 @@ export function PurchaseOrdersPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-foreground mb-1">
-                    Select Supplier / Vendor *
+                    Supplier / Vendor *
                   </label>
                   <select
                     required
@@ -487,7 +487,7 @@ export function PurchaseOrdersPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-foreground mb-1">
-                    Destination Warehouse Depot *
+                    Warehouse (Where stock will arrive) *
                   </label>
                   <select
                     required
@@ -518,7 +518,7 @@ export function PurchaseOrdersPage() {
                   className="rounded border-input text-solar-600 focus:ring-solar-500 w-4 h-4 cursor-pointer"
                 />
                 <label htmlFor="interstate" className="text-xs text-foreground cursor-pointer font-medium">
-                  Inter-State Procurement (Apply Integrated GST [IGST] instead of Intra-state CGST + SGST)
+                  Outside State Purchase (Apply IGST instead of CGST + SGST)
                 </label>
               </div>
 
@@ -528,7 +528,7 @@ export function PurchaseOrdersPage() {
                   <div className="flex items-center gap-2">
                     <Package className="w-4 h-4 text-solar-600" />
                     <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                      Ordered Solar Hardware Items
+                      Order Items
                     </h3>
                   </div>
                   <button
@@ -537,7 +537,7 @@ export function PurchaseOrdersPage() {
                     className="inline-flex items-center gap-1 px-3 py-1 text-xs text-solar-600 dark:text-solar-400 font-bold bg-solar-500/10 hover:bg-solar-500/20 rounded-lg transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>+ Add Product Line</span>
+                    <span>Add Item</span>
                   </button>
                 </div>
 
@@ -654,19 +654,19 @@ export function PurchaseOrdersPage() {
               {/* Commercial Estimation Summary */}
               <div className="p-4 rounded-xl border border-solar-500/30 bg-solar-500/5 space-y-1.5 text-xs">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Taxable Base Value:</span>
+                  <span>Subtotal (Before GST):</span>
                   <span className="font-mono">
                     ₹{baseSubtotalInr.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>{isInterState ? 'IGST (Integrated Tax)' : 'CGST + SGST (Intra-State)'}:</span>
+                  <span>{isInterState ? 'IGST' : 'CGST + SGST'}:</span>
                   <span className="font-mono">
                     ₹{totalGstInr.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-foreground border-t border-border pt-1.5">
-                  <span>Estimated Total PO Value (with GST):</span>
+                  <span>Total Amount (with GST):</span>
                   <span className="text-base text-solar-600 font-mono">
                     ₹{estimatedTotalInr.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
@@ -676,11 +676,11 @@ export function PurchaseOrdersPage() {
               {/* Commercial Notes */}
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1">
-                  Commercial Notes & Freight Terms
+                  Notes (Optional)
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="e.g. Delivery terms: CIF Raipur Central Depot. Inspection certificate & packing list required before dispatch."
+                  placeholder="e.g. Delivery date, transport or payment notes..."
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs focus:ring-2 focus:ring-solar-500 focus:outline-none"
