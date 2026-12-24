@@ -453,7 +453,7 @@ export function PurchaseOrderDetailPage() {
             <div className="flex justify-between items-center border-b border-border pb-3">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <PackageCheck className="w-5 h-5 text-primary" />
-                Goods Receipt Note (GRN) Entry
+                Receive Stock (GRN)
               </h2>
               <button
                 onClick={() => setIsGrnModalOpen(false)}
@@ -467,7 +467,7 @@ export function PurchaseOrderDetailPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1">
-                    Delivery Challan / Bill of Lading
+                    Bill / Challan No. (Optional)
                   </label>
                   <input
                     type="text"
@@ -479,7 +479,7 @@ export function PurchaseOrderDetailPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1">
-                    Transport Vehicle Number
+                    Vehicle No. (Optional)
                   </label>
                   <input
                     type="text"
@@ -493,7 +493,7 @@ export function PurchaseOrderDetailPage() {
 
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">
-                  Received Quantities & Quality Inspection
+                  Received Items
                 </h3>
 
                 {grnLineItems.map((item, idx) => (
@@ -583,7 +583,7 @@ export function PurchaseOrderDetailPage() {
 
                     <div>
                       <label className="block text-[11px] text-muted-foreground mb-0.5">
-                        Serial Numbers (Comma-separated barcodes for solar panels/inverters)
+                        Serial Numbers (Optional, for Panels/Inverters)
                       </label>
                       <input
                         type="text"
@@ -616,7 +616,7 @@ export function PurchaseOrderDetailPage() {
                   disabled={actionLoading}
                   className="px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition disabled:opacity-50"
                 >
-                  {actionLoading ? 'Recording...' : 'Confirm Goods Receipt & Add Stock'}
+                  {actionLoading ? 'Saving...' : 'Save & Add to Stock'}
                 </button>
               </div>
             </form>
