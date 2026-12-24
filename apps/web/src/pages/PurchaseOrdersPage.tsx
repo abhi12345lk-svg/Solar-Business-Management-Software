@@ -582,9 +582,15 @@ export function PurchaseOrdersPage() {
                             type="number"
                             required
                             min="1"
-                            value={line.orderedQuantity}
+                            placeholder="1"
+                            value={line.orderedQuantity === 0 ? '' : line.orderedQuantity}
+                            onFocus={e => e.target.select()}
                             onChange={e =>
-                              handleLineChange(idx, 'orderedQuantity', Number(e.target.value))
+                              handleLineChange(
+                                idx,
+                                'orderedQuantity',
+                                e.target.value === '' ? 0 : Number(e.target.value)
+                              )
                             }
                             className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-background text-xs font-mono focus:ring-2 focus:ring-solar-500 focus:outline-none"
                           />
@@ -599,9 +605,15 @@ export function PurchaseOrdersPage() {
                             required
                             min="0"
                             step="0.01"
-                            value={line.unitPurchaseRateInr}
+                            placeholder="0"
+                            value={line.unitPurchaseRateInr === 0 ? '' : line.unitPurchaseRateInr}
+                            onFocus={e => e.target.select()}
                             onChange={e =>
-                              handleLineChange(idx, 'unitPurchaseRateInr', Number(e.target.value))
+                              handleLineChange(
+                                idx,
+                                'unitPurchaseRateInr',
+                                e.target.value === '' ? 0 : Number(e.target.value)
+                              )
                             }
                             className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-background text-xs font-mono focus:ring-2 focus:ring-solar-500 focus:outline-none"
                           />
@@ -616,12 +628,16 @@ export function PurchaseOrdersPage() {
                             min="0"
                             max="100"
                             step="0.01"
-                            value={line.gstRate}
+                            placeholder="0"
+                            value={line.gstRate === 0 ? '' : line.gstRate}
+                            onFocus={e => e.target.select()}
                             onChange={e =>
                               handleLineChange(
                                 idx,
                                 'gstRate',
-                                Math.max(0, Math.min(100, Number(e.target.value) || 0))
+                                e.target.value === ''
+                                  ? 0
+                                  : Math.max(0, Math.min(100, Number(e.target.value) || 0))
                               )
                             }
                             className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-background text-xs font-mono focus:ring-2 focus:ring-solar-500 focus:outline-none"
