@@ -1010,10 +1010,20 @@ export class ProjectService {
         { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
       ]);
       const allocatedPaise = allocAgg[0]?.total || 0;
-      if (allocatedPaise < order.netTotalPaise) {
-        const outstandingPaise = order.netTotalPaise - allocatedPaise;
+      const directPaidAgg = await CustomerPayment.aggregate([
+        {
+          $match: {
+            customerId: order.customerId,
+            status: { $in: ['VERIFIED', 'RECORDED'] }
+          }
+        },
+        { $group: { _id: null, total: { $sum: '$amountPaise' } } }
+      ]);
+      const effectivePaidPaise = Math.max(allocatedPaise, directPaidAgg[0]?.total || 0);
+      if (effectivePaidPaise < order.netTotalPaise) {
+        const outstandingPaise = order.netTotalPaise - effectivePaidPaise;
         throw AppError.businessRule(
-          `Cannot complete Handover & Subsidy (Stage 8): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(allocatedPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
+          `Cannot complete Handover & Subsidy (Stage 8): Full 100% payment required (₹${(order.netTotalPaise / 100).toLocaleString('en-IN')}). Received ₹${(effectivePaidPaise / 100).toLocaleString('en-IN')}; final handover balance due: ₹${(outstandingPaise / 100).toLocaleString('en-IN')}.`
         );
       }
     }
