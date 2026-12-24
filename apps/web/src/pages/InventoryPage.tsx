@@ -20,7 +20,8 @@ import {
   Tag,
   Search,
   Loader2,
-  ChevronDown
+  ChevronDown,
+  Edit3
 } from 'lucide-react';
 import { apiClient } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.js';
@@ -125,6 +126,15 @@ export const InventoryPage: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [productSearch, setProductSearch] = useState('');
+  const [editProduct, setEditProduct] = useState<{
+    id: string;
+    sku: string;
+    name: string;
+    brand: string;
+    purchaseRate: string;
+    sellingPrice: string;
+  } | null>(null);
+  const [savingProductEdit, setSavingProductEdit] = useState(false);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [savingProduct, setSavingProduct] = useState(false);
   const [newProductName, setNewProductName] = useState('');
@@ -309,6 +319,35 @@ export const InventoryPage: React.FC = () => {
       alert(err?.message || 'Failed to create product.');
     } finally {
       setSavingProduct(false);
+    }
+  };
+
+  const handleSaveProductEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editProduct) return;
+    const pRate = Number(editProduct.purchaseRate || 0);
+    const sPrice = Number(editProduct.sellingPrice || 0);
+    if (!Number.isFinite(pRate) || pRate < 0 || !Number.isFinite(sPrice) || sPrice < 0) {
+      alert('Please enter valid non-negative purchase and selling prices.');
+      return;
+    }
+    try {
+      setSavingProductEdit(true);
+      await apiClient(`/catalog/products/${editProduct.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          name: editProduct.name.trim(),
+          brand: editProduct.brand.trim() || undefined,
+          standardPurchaseRatePaise: Math.round(pRate * 100),
+          standardSellingRatePaise: Math.round(sPrice * 100)
+        })
+      });
+      setEditProduct(null);
+      fetchCatalogProducts();
+    } catch (err: any) {
+      alert(`Failed to update product: ${err?.message || 'Error'}`);
+    } finally {
+      setSavingProductEdit(false);
     }
   };
 
@@ -800,6 +839,7 @@ export const InventoryPage: React.FC = () => {
                     <th className="px-6 py-3 text-right">Purchase Rate</th>
                     <th className="px-6 py-3 text-right">Selling Price</th>
                     <th className="px-6 py-3 text-center">Tracking</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -868,6 +908,30 @@ export const InventoryPage: React.FC = () => {
                             ) : (
                               <span className="text-xs text-muted-foreground">Bulk Batch</span>
                             )}
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditProduct({
+                                  id: p._id || (p as any).id,
+                                  sku: p.sku,
+                                  name: p.name,
+                                  brand: p.brand || '',
+                                  purchaseRate: String(
+                                    (p.purchaseRatePaise ?? (p as any).standardPurchaseRatePaise ?? 0) / 100
+                                  ),
+                                  sellingPrice: String(
+                                    (p.sellingPricePaise ?? (p as any).standardSellingRatePaise ?? 0) / 100
+                                  )
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border hover:bg-muted text-xs font-semibold text-foreground cursor-pointer"
+                              title="Edit Product & Price"
+                            >
+                              <Edit3 className="w-3.5 h-3.5 text-amber-500" />
+                              <span>Edit</span>
+                            </button>
                           </td>
                         </tr>
                       ))
@@ -1521,6 +1585,95 @@ export const InventoryPage: React.FC = () => {
                   className="px-4 py-2 rounded-lg bg-solar-600 hover:bg-solar-500 text-white text-sm font-medium disabled:opacity-50"
                 >
                   {submitting ? 'Processing...' : 'Confirm Operation'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {editProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-card border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <Edit3 className="w-4 h-4 text-amber-500" />
+                  Edit Product &amp; Pricing
+                </h2>
+                <p className="text-xs font-mono text-muted-foreground mt-0.5">{editProduct.sku}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditProduct(null)}
+                className="p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProductEdit} className="space-y-3.5 mt-4 text-xs">
+              <div>
+                <label className="block font-semibold mb-1 text-foreground">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editProduct.name}
+                  onChange={e => setEditProduct({ ...editProduct, name: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1 text-foreground">Brand / Mfr</label>
+                <input
+                  type="text"
+                  value={editProduct.brand}
+                  onChange={e => setEditProduct({ ...editProduct, brand: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-xl bg-background focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold mb-1 text-foreground">Purchase Rate (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={editProduct.purchaseRate}
+                    onFocus={e => e.target.select()}
+                    onChange={e => setEditProduct({ ...editProduct, purchaseRate: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-xl bg-background font-mono focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1 text-foreground">Selling Price (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={editProduct.sellingPrice}
+                    onFocus={e => e.target.select()}
+                    onChange={e => setEditProduct({ ...editProduct, sellingPrice: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-xl bg-background font-mono font-bold focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditProduct(null)}
+                  className="px-4 py-2 border rounded-xl hover:bg-muted font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProductEdit}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {savingProductEdit ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
