@@ -265,7 +265,8 @@ export class PurchaseOrderService {
       ? (po.createdBy as any)._id.toString()
       : po.createdBy.toString();
 
-    if (createdById === user.userId) {
+    const isAdminUser = user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN;
+    if (createdById === user.userId && !isAdminUser) {
       throw AppError.permissionDenied(
         'Anti-Self-Approval Violation: Requesters cannot approve their own purchase orders.'
       );
