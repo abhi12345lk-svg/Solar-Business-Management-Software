@@ -769,8 +769,8 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                                 );
                                 const avail = stockRow?.availableQuantity ?? 0;
                                 return (
-                                  <option key={s.productId} value={s.productId}>
-                                    {s.name} ({s.sku}) — {s.remainingQuantity} remaining ·{' '}
+                                  <option key={s.productId} value={s.productId} disabled={avail <= 0}>
+                                    {s.name} ({s.sku}) —{' '}
                                     {avail > 0 ? `${avail} in stock` : 'Out of Stock (0)'}
                                   </option>
                                 );
