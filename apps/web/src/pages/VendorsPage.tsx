@@ -272,7 +272,6 @@ export function VendorsPage() {
                 <th className="py-3 px-4 font-semibold">Vendor / Supplier</th>
                 <th className="py-3 px-4 font-semibold">Contact Details</th>
                 <th className="py-3 px-4 font-semibold">GSTIN / Tax</th>
-                <th className="py-3 px-4 font-semibold">Credit Terms</th>
                 <th className="py-3 px-4 font-semibold">Status</th>
                 <th className="py-3 px-4 text-right font-semibold">Actions</th>
               </tr>
@@ -321,9 +320,6 @@ export function VendorsPage() {
                       </td>
                       <td className="py-3 px-4 font-mono text-xs text-foreground">
                         {vendor.gstin || '—'}
-                      </td>
-                      <td className="py-3 px-4 text-xs font-medium text-foreground">
-                        {vendor.paymentTermsDays} Days Net
                       </td>
                       <td className="py-3 px-4">
                         {vendor.isActive ? (
@@ -457,22 +453,6 @@ export function VendorsPage() {
                       placeholder="orders@supplier.com"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs focus:ring-2 focus:ring-solar-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1">
-                      Payment Terms (Days Net)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="365"
-                      placeholder="30"
-                      value={formData.paymentTermsDays}
-                      onChange={e =>
-                        setFormData({ ...formData, paymentTermsDays: Number(e.target.value) })
-                      }
                       className="w-full px-3 py-2 rounded-lg border border-input bg-background text-xs focus:ring-2 focus:ring-solar-500 focus:outline-none"
                     />
                   </div>
