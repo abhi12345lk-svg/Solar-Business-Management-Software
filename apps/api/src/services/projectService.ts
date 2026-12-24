@@ -1186,7 +1186,7 @@ export class ProjectService {
         const directPaidAgg = await CustomerPayment.aggregate([
           {
             $match: {
-              salesOrderId: order._id,
+              customerId: order.customerId,
               status: { $in: ['VERIFIED', 'RECORDED'] }
             }
           },
