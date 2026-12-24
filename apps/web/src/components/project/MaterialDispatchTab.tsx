@@ -763,11 +763,18 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                           <option value="">Select Product...</option>
                           {summary.length > 0 && (
                             <optgroup label="Project BOM Items">
-                              {summary.map(s => (
-                                <option key={s.productId} value={s.productId}>
-                                  {s.name} ({s.sku}) — {s.remainingQuantity} remaining
-                                </option>
-                              ))}
+                              {summary.map(s => {
+                                const stockRow = inventoryStock.find(
+                                  (b: any) => (b.productId?._id || b.productId) === s.productId
+                                );
+                                const avail = stockRow?.availableQuantity ?? 0;
+                                return (
+                                  <option key={s.productId} value={s.productId}>
+                                    {s.name} ({s.sku}) — {s.remainingQuantity} remaining ·{' '}
+                                    {avail > 0 ? `${avail} in stock` : 'Out of Stock (0)'}
+                                  </option>
+                                );
+                              })}
                             </optgroup>
                           )}
                           {inventoryStock.length > 0 && (
