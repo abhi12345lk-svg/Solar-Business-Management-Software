@@ -106,9 +106,8 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
       setVaultNetDocs(
         vaultList.filter((d: any) => {
           if (d.isArchived || d.reviewStatus === 'REJECTED') return false;
-          const slotId = d.metadata?.checklistSlotId;
-          if (slotId && slotId !== 'net_metering_agreement') return false;
-          return true;
+          const label = `${d.safeDisplayName || ''} ${d.originalFilename || ''}`;
+          return /net[\s_-]*metering/i.test(label);
         })
       );
     } catch (err: any) {
