@@ -609,18 +609,23 @@ export function PurchaseOrdersPage() {
 
                         <div className="sm:col-span-2">
                           <label className="block text-xs font-medium text-muted-foreground mb-1">
-                            GST Rate
+                            GST (%)
                           </label>
-                          <select
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
                             value={line.gstRate}
-                            onChange={e => handleLineChange(idx, 'gstRate', Number(e.target.value))}
-                            className="w-full px-2 py-1.5 rounded-lg border border-input bg-background text-xs focus:ring-2 focus:ring-solar-500 focus:outline-none cursor-pointer"
-                          >
-                            <option value="5">5% (Solar Components)</option>
-                            <option value="12">12% (Standard Solar PV)</option>
-                            <option value="18">18% (Cables & BOS)</option>
-                            <option value="28">28% (Specialized Goods)</option>
-                          </select>
+                            onChange={e =>
+                              handleLineChange(
+                                idx,
+                                'gstRate',
+                                Math.max(0, Math.min(100, Number(e.target.value) || 0))
+                              )
+                            }
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-input bg-background text-xs font-mono focus:ring-2 focus:ring-solar-500 focus:outline-none"
+                          />
                         </div>
 
                         <div className="sm:col-span-1 text-right flex items-center justify-end">
