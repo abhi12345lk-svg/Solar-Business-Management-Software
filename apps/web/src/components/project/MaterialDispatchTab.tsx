@@ -761,42 +761,44 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                           className="w-full text-xs rounded border bg-background px-2.5 py-1.5 text-foreground"
                         >
                           <option value="">Select Product...</option>
-                          {summary.length > 0 && (
-                            <optgroup label="Project BOM Items">
-                              {summary.map(s => {
-                                const stockRow = inventoryStock.find(
-                                  (b: any) => (b.productId?._id || b.productId) === s.productId
-                                );
-                                const avail = stockRow?.availableQuantity ?? 0;
-                                return (
-                                  <option key={s.productId} value={s.productId} disabled={avail <= 0}>
-                                    {s.name} ({s.sku}) —{' '}
-                                    {avail > 0 ? `${avail} in stock` : 'Out of Stock (0)'}
-                                  </option>
-                                );
-                              })}
-                            </optgroup>
-                          )}
-                          {inventoryStock.length > 0 && (
-                            <optgroup label="Warehouse Inventory Stock">
-                              {inventoryStock
-                                .filter((b: any) => {
-                                  const pid = b.productId?._id || b.productId;
-                                  return pid && !summary.some(s => s.productId === pid);
-                                })
-                                .map((b: any) => {
-                                  const p = b.productId || {};
-                                  const pid = p._id || b.productId;
-                                  const avail = b.availableQuantity ?? 0;
-                                  return (
-                                    <option key={pid} value={pid} disabled={avail <= 0}>
-                                      {p.name || 'Solar Item'} ({p.sku || 'SKU'}) —{' '}
-                                      {avail > 0 ? `${avail} in stock` : 'Out of Stock (0)'}
-                                    </option>
-                                  );
-                                })}
-                            </optgroup>
-                          )}
+                          {(() => {
+                            const mergedMap = new Map<
+                              string,
+                              { id: string; name: string; sku: string; avail: number }
+                            >();
+                            for (const s of summary) {
+                              const stockRow = inventoryStock.find(
+                                (b: any) => (b.productId?._id || b.productId) === s.productId
+                              );
+                              mergedMap.set(s.productId, {
+                                id: s.productId,
+                                name: s.name,
+                                sku: s.sku,
+                                avail: stockRow?.availableQuantity ?? 0
+                              });
+                            }
+                            for (const b of inventoryStock) {
+                              const p = b.productId || {};
+                              const pid = p._id || b.productId;
+                              if (pid && !mergedMap.has(pid)) {
+                                mergedMap.set(pid, {
+                                  id: pid,
+                                  name: p.name || 'Solar Item',
+                                  sku: p.sku || 'SKU',
+                                  avail: b.availableQuantity ?? 0
+                                });
+                              }
+                            }
+                            const items = Array.from(mergedMap.values()).sort(
+                              (a, b) => Number(b.avail > 0) - Number(a.avail > 0)
+                            );
+                            return items.map(item => (
+                              <option key={item.id} value={item.id} disabled={item.avail <= 0}>
+                                {item.name} ({item.sku}) —{' '}
+                                {item.avail > 0 ? `${item.avail} in stock` : 'Out of Stock (0)'}
+                              </option>
+                            ));
+                          })()}
                         </select>
                       </div>
 
