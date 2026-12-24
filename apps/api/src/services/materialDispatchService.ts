@@ -218,20 +218,6 @@ export class MaterialDispatchService {
           alreadyDispatchedMap.set(pId, (alreadyDispatchedMap.get(pId) || 0) + item.issuedQuantity);
         }
       }
-
-      for (const reqItem of input.lineItems) {
-        const orderLine = order.lineItems.find(
-          (ol: any) => ol.productId && ol.productId.toString() === reqItem.productId
-        );
-        if (orderLine) {
-          const priorIssued = alreadyDispatchedMap.get(reqItem.productId) || 0;
-          if (priorIssued + reqItem.requestedQuantity > orderLine.quantity) {
-            throw AppError.businessRule(
-              `Cumulative dispatch for product '${reqItem.productId}' (${priorIssued + reqItem.requestedQuantity}) exceeds ordered quantity (${orderLine.quantity}).`
-            );
-          }
-        }
-      }
     }
 
     const processedLineItems: any[] = [];
