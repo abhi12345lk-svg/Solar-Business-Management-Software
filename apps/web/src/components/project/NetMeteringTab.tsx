@@ -103,7 +103,14 @@ export const NetMeteringTab: React.FC<NetMeteringTabProps> = ({
       const vaultList = Array.isArray(docsRes)
         ? docsRes
         : docsRes?.items || docsRes?.documents || [];
-      setVaultNetDocs(vaultList.filter((d: any) => !d.isArchived && d.reviewStatus !== 'REJECTED'));
+      setVaultNetDocs(
+        vaultList.filter((d: any) => {
+          if (d.isArchived || d.reviewStatus === 'REJECTED') return false;
+          const slotId = d.metadata?.checklistSlotId;
+          if (slotId && slotId !== 'net_metering_agreement') return false;
+          return true;
+        })
+      );
     } catch (err: any) {
       setError(err.message || 'Failed to load net metering status.');
     } finally {
