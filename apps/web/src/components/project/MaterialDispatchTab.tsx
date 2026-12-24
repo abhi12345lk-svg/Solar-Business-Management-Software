@@ -775,14 +775,16 @@ export const MaterialDispatchTab: React.FC<MaterialDispatchTabProps> = ({
                               {inventoryStock
                                 .filter((b: any) => {
                                   const pid = b.productId?._id || b.productId;
-                                  return pid && (b.availableQuantity ?? 0) > 0 && !summary.some(s => s.productId === pid);
+                                  return pid && !summary.some(s => s.productId === pid);
                                 })
                                 .map((b: any) => {
                                   const p = b.productId || {};
                                   const pid = p._id || b.productId;
+                                  const avail = b.availableQuantity ?? 0;
                                   return (
-                                    <option key={pid} value={pid}>
-                                      {p.name || 'Solar Item'} ({p.sku || 'SKU'}) — {b.availableQuantity} in stock
+                                    <option key={pid} value={pid} disabled={avail <= 0}>
+                                      {p.name || 'Solar Item'} ({p.sku || 'SKU'}) —{' '}
+                                      {avail > 0 ? `${avail} in stock` : 'Out of Stock (0)'}
                                     </option>
                                   );
                                 })}

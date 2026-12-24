@@ -134,11 +134,21 @@ async function run() {
     await Product.deleteMany({ _id: { $in: oldIds } });
   }
 
+  const resetBalRes = await StockBalance.updateMany(
+    {},
+    {
+      onHandQuantity: 0,
+      reservedQuantity: 0,
+      availableQuantity: 0,
+      damagedQuantity: 0,
+      inTransitQuantity: 0
+    }
+  );
   const resetRes = await Product.updateMany(
     {},
     { standardPurchaseRatePaise: 0, standardSellingRatePaise: 0 }
   );
-  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances} cleanedDupes=${oldIds.length} resetPrices=${resetRes.modifiedCount}`);
+  console.log(`SEED_DONE createdProducts=${createdProducts} createdBalances=${createdBalances} cleanedDupes=${oldIds.length} resetPrices=${resetRes.modifiedCount} resetBalances=${resetBalRes.modifiedCount}`);
   await mongoose.disconnect();
 }
 
