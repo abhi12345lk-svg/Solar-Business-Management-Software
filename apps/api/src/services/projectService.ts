@@ -40,6 +40,7 @@ import { Project, IProjectDocument } from '../models/Project.js';
 import { Customer } from '../models/Customer.js';
 import { SalesOrder } from '../models/SalesOrder.js';
 import { PaymentAllocation } from '../models/PaymentAllocation.js';
+import { CustomerPayment } from '../models/CustomerPayment.js';
 import { SiteSurvey } from '../models/SiteSurvey.js';
 import { User } from '../models/User.js';
 import { InstallationModel } from '../models/Installation.js';
@@ -1182,11 +1183,21 @@ export class ProjectService {
           { $group: { _id: null, total: { $sum: '$allocatedAmountPaise' } } }
         ]);
         const allocatedPaise = allocAgg[0]?.total || 0;
+        const directPaidAgg = await CustomerPayment.aggregate([
+          {
+            $match: {
+              salesOrderId: order._id,
+              status: { $in: ['VERIFIED', 'RECORDED'] }
+            }
+          },
+          { $group: { _id: null, total: { $sum: '$amountPaise' } } }
+        ]);
+        const effectivePaidPaise = Math.max(allocatedPaise, directPaidAgg[0]?.total || 0);
         const requiredAdvancePaise = PaymentService.preDispatchMinimumPaise(order);
-        if (allocatedPaise + 100 < requiredAdvancePaise) {
-          const shortfallPaise = requiredAdvancePaise - allocatedPaise;
+        if (effectivePaidPaise + 100 < requiredAdvancePaise) {
+          const shortfallPaise = requiredAdvancePaise - effectivePaidPaise;
           throw AppError.businessRule(
-            `Cannot advance to Material Dispatch: contract pre-dispatch payment of ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')} is required. Allocated so far: ₹${(allocatedPaise / 100).toLocaleString('en-IN')} (shortfall ₹${(shortfallPaise / 100).toLocaleString('en-IN')}).`
+            `Cannot advance to Material Dispatch: contract pre-dispatch payment of ₹${(requiredAdvancePaise / 100).toLocaleString('en-IN')} is required. Allocated so far: ₹${(effectivePaidPaise / 100).toLocaleString('en-IN')} (shortfall ₹${(shortfallPaise / 100).toLocaleString('en-IN')}).`
           );
         }
 
